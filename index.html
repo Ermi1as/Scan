@@ -313,6 +313,28 @@
       font-size: 0.88rem; outline: none;
     }
 
+
+    /* ---------- ID Card Maker ---------- */
+    .id-intro { font-size: 0.84rem; color: var(--muted); margin-bottom: 12px; line-height: 1.45; }
+    .id-slots { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+    .id-slot-label { font-size: 0.76rem; font-weight: 800; color: #e5e7eb; margin-bottom: 6px; }
+    .id-slot {
+      width: 100%; aspect-ratio: 1.586; border-radius: 12px; cursor: pointer; overflow: hidden;
+      background: var(--surface-2); border: 1.5px dashed #4b5563; color: var(--muted);
+      display: grid; place-items: center; font-size: 0.74rem; font-weight: 700; padding: 0;
+    }
+    .id-slot.filled { border: 1.5px solid #10b981; background: #fff; }
+    .id-slot canvas { width: 100%; height: 100%; display: block; }
+    .id-slot-actions { display: flex; gap: 6px; margin-top: 6px; }
+    .id-mini-btn {
+      flex: 1; border: 1px solid var(--border); background: var(--surface-2); color: #e5e7eb;
+      border-radius: 9px; padding: 7px 4px; font-size: 0.74rem; font-weight: 700; cursor: pointer;
+    }
+    .id-mini-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .id-preview-wrap { background: #0f1115; border-radius: 14px; padding: 12px; margin: 12px 0; text-align: center; }
+    .id-preview-wrap canvas { width: min(100%, 250px); height: auto; border-radius: 4px; box-shadow: 0 6px 20px rgba(0,0,0,.55); }
+    .btn-emerald:disabled { opacity: 0.45; cursor: not-allowed; }
+
     .toast {
       position: fixed; bottom: 86px; left: 50%; transform: translateX(-50%);
       background: #10b981; color: #052e16; padding: 9px 16px; border-radius: 999px;
@@ -327,8 +349,9 @@
   <!-- Hidden Native Camera & Gallery Inputs -->
   <input type="file" id="cameraCaptureInput" accept="image/*" capture="environment" style="display:none;" />
   <input type="file" id="galleryImportInput" accept="image/*" multiple style="display:none;" />
-  <input type="file" id="idCardFrontInput" accept="image/*" capture="environment" style="display:none;" />
-  <input type="file" id="idCardBackInput" accept="image/*" capture="environment" style="display:none;" />
+  <input type="file" id="idCardFrontInput" accept="image/*" style="display:none;" />
+  <input type="file" id="idCardBackInput" accept="image/*" style="display:none;" />
+  <input type="file" id="idCardBothInput" accept="image/*" multiple style="display:none;" />
 
   <!-- Top Search Bar -->
   <header class="topbar">
@@ -944,29 +967,6 @@
       });
     }
 
-    function composeIdCardSheet(frontImg, backImg) {
-      const canvas = document.createElement('canvas');
-      canvas.width = 1240;
-      canvas.height = 1754;
-      const ctx = canvas.getContext('2d');
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-      const cardW = 760;
-      const cardH = 480;
-      const x = Math.round((canvas.width - cardW) / 2);
-      ctx.drawImage(frontImg, x, 260, cardW, cardH);
-      ctx.strokeStyle = '#cbd5e1';
-      ctx.lineWidth = 3;
-      ctx.strokeRect(x, 260, cardW, cardH);
-
-      if (backImg) {
-        ctx.drawImage(backImg, x, 880, cardW, cardH);
-        ctx.strokeRect(x, 880, cardW, cardH);
-      }
-      return canvas.toDataURL('image/jpeg', 0.88);
-    }
-
     // =========================================================================
     // INTERACTIVE EDGE-DETECTION STUDIO (Matches Screenshots 1000068879 & 8880)
     // =========================================================================
@@ -1553,46 +1553,339 @@
       e.target.value = '';
     });
 
-    let stagedIdFront = null;
-    document.getElementById('idCardFrontInput').addEventListener('change', async (e) => {
-      const f = e.target.files && e.target.files[0];
-      e.target.value = '';
-      if (!f) return;
-      const rawFront = await loadImageFromFile(f);
-      const frontCorners = detectDocumentCorners(rawFront);
-      const croppedFrontUrl = warpAndFilterDocument(rawFront, frontCorners, 'magic', 900);
-      stagedIdFront = await loadImageFromUrl(croppedFrontUrl);
+    // =========================================================================
+    // ID CARD MAKER — front + back → auto edge detect → crop → one A4 page
+    // =========================================================================
+    const ID_PAGE = { w: 1240, h: 1754 };      // A4 @ 150 dpi
+    const ID_CARD = { w: 760, h: 479 };         // ID-1 card ratio (85.6 x 53.98 mm)
+    const ID_GAP = 44;                          // small space between front and back
+    let idMaker = { front: null, back: null, busy: false };
 
-      docModalTitle.textContent = 'ID Card Maker — Step 2';
+    /**
+     * Finds the 4 corners [TL, TR, BR, BL] (normalized 0..1) of a card lying on a plain surface.
+     * Separates the card from the surface by colour, keeps the largest blob, then fits a straight
+     * line to each of its 4 sides and intersects them (so rounded corners are not cut off).
+     */
+    function detectCardCorners(img) {
+      const W = 320;
+      const H = Math.max(80, Math.round(W * (img.height / img.width)));
+      const c = document.createElement('canvas');
+      c.width = W; c.height = H;
+      const ctx = c.getContext('2d');
+      ctx.drawImage(img, 0, 0, W, H);
+      const d = ctx.getImageData(0, 0, W, H).data;
+      const N = W * H;
+
+      // Background colour = median colour of the outer frame
+      const ring = Math.max(3, Math.round(Math.min(W, H) * 0.035));
+      const rs = [], gs = [], bs = [];
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+        if (x < ring || x >= W - ring || y < ring || y >= H - ring) {
+          const i = (y * W + x) * 4; rs.push(d[i]); gs.push(d[i + 1]); bs.push(d[i + 2]);
+        }
+      }
+      const med = (a) => { a.sort((p, q) => p - q); return a[a.length >> 1]; };
+      const br = med(rs), bg = med(gs), bb = med(bs);
+
+      // Colour distance from background, then Otsu threshold
+      const dist = new Float32Array(N);
+      const hist = new Float64Array(256);
+      for (let i = 0; i < N; i++) {
+        const k = i * 4;
+        const v = Math.min(255, Math.hypot(d[k] - br, d[k + 1] - bg, d[k + 2] - bb) * 0.58);
+        dist[i] = v; hist[v | 0]++;
+      }
+      let sumAll = 0; for (let t = 0; t < 256; t++) sumAll += t * hist[t];
+      let wB = 0, sumB = 0, best = 0, thr = 40;
+      for (let t = 0; t < 256; t++) {
+        wB += hist[t]; if (!wB) continue;
+        const wF = N - wB; if (!wF) break;
+        sumB += t * hist[t];
+        const mB = sumB / wB, mF = (sumAll - sumB) / wF;
+        const between = wB * wF * (mB - mF) * (mB - mF);
+        if (between > best) { best = between; thr = t; }
+      }
+      thr = Math.max(thr, 22);
+      let mask = new Uint8Array(N);
+      for (let i = 0; i < N; i++) mask[i] = dist[i] > thr ? 1 : 0;
+
+      // Morphological close (dilate then erode) to bridge text/photo gaps
+      const morph = (src, grow) => {
+        const out = new Uint8Array(N);
+        const r = 2;
+        for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+          let hit = grow ? 0 : 1;
+          for (let dy = -r; dy <= r && (grow ? !hit : hit); dy++) {
+            const yy = y + dy; if (yy < 0 || yy >= H) { if (!grow) hit = 0; continue; }
+            for (let dx = -r; dx <= r; dx++) {
+              const xx = x + dx; if (xx < 0 || xx >= W) { if (!grow) hit = 0; break; }
+              const v = src[yy * W + xx];
+              if (grow && v) { hit = 1; break; }
+              if (!grow && !v) { hit = 0; break; }
+            }
+          }
+          out[y * W + x] = hit;
+        }
+        return out;
+      };
+      mask = morph(morph(mask, true), false);
+
+      // Fill holes: anything not reachable from the border through background belongs to the card
+      const reach = new Uint8Array(N);
+      const stack = [];
+      const push = (x, y) => { const i = y * W + x; if (!mask[i] && !reach[i]) { reach[i] = 1; stack.push(i); } };
+      for (let x = 0; x < W; x++) { push(x, 0); push(x, H - 1); }
+      for (let y = 0; y < H; y++) { push(0, y); push(W - 1, y); }
+      while (stack.length) {
+        const i = stack.pop(), x = i % W, y = (i / W) | 0;
+        if (x > 0) push(x - 1, y); if (x < W - 1) push(x + 1, y);
+        if (y > 0) push(x, y - 1); if (y < H - 1) push(x, y + 1);
+      }
+      for (let i = 0; i < N; i++) mask[i] = reach[i] ? 0 : 1;
+
+      // Largest connected blob
+      const label = new Int32Array(N);
+      let bestLabel = 0, bestSize = 0, cur = 0;
+      for (let i = 0; i < N; i++) {
+        if (!mask[i] || label[i]) continue;
+        cur++; let size = 0; stack.length = 0; stack.push(i); label[i] = cur;
+        while (stack.length) {
+          const j = stack.pop(); size++;
+          const x = j % W, y = (j / W) | 0;
+          if (x > 0 && mask[j - 1] && !label[j - 1]) { label[j - 1] = cur; stack.push(j - 1); }
+          if (x < W - 1 && mask[j + 1] && !label[j + 1]) { label[j + 1] = cur; stack.push(j + 1); }
+          if (y > 0 && mask[j - W] && !label[j - W]) { label[j - W] = cur; stack.push(j - W); }
+          if (y < H - 1 && mask[j + W] && !label[j + W]) { label[j + W] = cur; stack.push(j + W); }
+        }
+        if (size > bestSize) { bestSize = size; bestLabel = cur; }
+      }
+      if (!bestLabel || bestSize < N * 0.06) return { corners: null, found: false };
+
+      // Boundary pixels of that blob
+      const pts = [];
+      for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) {
+        const i = y * W + x;
+        if (label[i] !== bestLabel) continue;
+        if (label[i - 1] !== bestLabel || label[i + 1] !== bestLabel || label[i - W] !== bestLabel || label[i + W] !== bestLabel) pts.push([x, y]);
+      }
+      if (pts.length < 40) return { corners: null, found: false };
+
+      // Approximate corners from extremes, then refine each side with a line fit
+      let tl = pts[0], tr = pts[0], brr = pts[0], bl = pts[0];
+      for (const p of pts) {
+        if (p[0] + p[1] < tl[0] + tl[1]) tl = p;
+        if (p[0] - p[1] > tr[0] - tr[1]) tr = p;
+        if (p[0] + p[1] > brr[0] + brr[1]) brr = p;
+        if (p[0] - p[1] < bl[0] - bl[1]) bl = p;
+      }
+      const approx = [tl, tr, brr, bl];
+
+      const fitSide = (A, B) => {
+        const dx = B[0] - A[0], dy = B[1] - A[1], len = Math.hypot(dx, dy) || 1;
+        const ux = dx / len, uy = dy / len;
+        let sel = pts.filter((p) => {
+          const t = ((p[0] - A[0]) * ux + (p[1] - A[1]) * uy) / len;
+          const off = Math.abs((p[0] - A[0]) * -uy + (p[1] - A[1]) * ux);
+          return t > 0.18 && t < 0.82 && off < Math.max(6, len * 0.09);
+        });
+        if (sel.length < 8) return null;
+        let line = null;
+        for (let it = 0; it < 3; it++) {
+          let mx = 0, my = 0; sel.forEach((p) => { mx += p[0]; my += p[1]; });
+          mx /= sel.length; my /= sel.length;
+          let sxx = 0, sxy = 0, syy = 0;
+          sel.forEach((p) => { const a = p[0] - mx, b = p[1] - my; sxx += a * a; sxy += a * b; syy += b * b; });
+          const ang = 0.5 * Math.atan2(2 * sxy, sxx - syy);
+          line = { x: mx, y: my, dx: Math.cos(ang), dy: Math.sin(ang) };
+          const errs = sel.map((p) => Math.abs((p[0] - mx) * -line.dy + (p[1] - my) * line.dx));
+          const mean = errs.reduce((q, r) => q + r, 0) / errs.length;
+          const keep = sel.filter((_, k) => errs[k] <= mean * 2 + 0.5);
+          if (keep.length < 8) break;
+          sel = keep;
+        }
+        return line;
+      };
+      const inter = (L1, L2) => {
+        const det = L1.dx * -L2.dy - L1.dy * -L2.dx;
+        if (Math.abs(det) < 1e-6) return null;
+        const rx = L2.x - L1.x, ry = L2.y - L1.y;
+        const t = (rx * -L2.dy - ry * -L2.dx) / det;
+        return [L1.x + L1.dx * t, L1.y + L1.dy * t];
+      };
+
+      const top = fitSide(tl, tr), right = fitSide(tr, brr), bottom = fitSide(brr, bl), left = fitSide(bl, tl);
+      let quad = approx;
+      if (top && right && bottom && left) {
+        const q = [inter(left, top), inter(top, right), inter(right, bottom), inter(bottom, left)];
+        const ok = q.every((p, k) => p && Math.hypot(p[0] - approx[k][0], p[1] - approx[k][1]) < Math.min(W, H) * 0.12);
+        if (ok) quad = q;
+      }
+      // Pull corners in ~1% so shadows / table edge never show on the cropped card
+      const cx = quad.reduce((a, p) => a + p[0], 0) / 4, cy = quad.reduce((a, p) => a + p[1], 0) / 4;
+      quad = quad.map((p) => [p[0] + (cx - p[0]) * 0.012, p[1] + (cy - p[1]) * 0.012]);
+      const clamp = (v) => Math.min(0.995, Math.max(0.005, v));
+      return {
+        corners: quad.map((p) => ({ x: clamp(p[0] / W), y: clamp(p[1] / H) })),
+        found: true
+      };
+    }
+
+    function idRoundRectPath(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    // Draws one cropped card (rotated by item.rot quarter-turns) inside the box x,y,w,h
+    function idDrawCard(ctx, item, x, y, w, h) {
+      const r = Math.round(h * 0.055);
+      ctx.save();
+      idRoundRectPath(ctx, x, y, w, h, r);
+      ctx.clip();
+      ctx.translate(x + w / 2, y + h / 2);
+      ctx.rotate((item.rot * Math.PI) / 2);
+      const odd = item.rot % 2 === 1;
+      const dw = odd ? h : w, dh = odd ? w : h;
+      ctx.drawImage(item.warped, -dw / 2, -dh / 2, dw, dh);
+      ctx.restore();
+      ctx.save();
+      ctx.strokeStyle = '#c7ced8';
+      ctx.lineWidth = 2;
+      idRoundRectPath(ctx, x, y, w, h, r);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function idComposeSheet() {
+      const canvas = document.createElement('canvas');
+      canvas.width = ID_PAGE.w; canvas.height = ID_PAGE.h;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      const x = Math.round((ID_PAGE.w - ID_CARD.w) / 2);
+      const y1 = 170;
+      const y2 = y1 + ID_CARD.h + ID_GAP;
+      if (idMaker.front) idDrawCard(ctx, idMaker.front, x, y1, ID_CARD.w, ID_CARD.h);
+      if (idMaker.back) idDrawCard(ctx, idMaker.back, x, y2, ID_CARD.w, ID_CARD.h);
+      if (!idMaker.back) {
+        ctx.save();
+        ctx.setLineDash([14, 10]); ctx.strokeStyle = '#d1d5db'; ctx.lineWidth = 3;
+        idRoundRectPath(ctx, x, y2, ID_CARD.w, ID_CARD.h, 26); ctx.stroke();
+        ctx.restore();
+      }
+      return canvas;
+    }
+
+    function idRenderUI() {
+      const f = idMaker.front, b = idMaker.back;
+      const slot = (side, label, item) => `
+        <div>
+          <div class="id-slot-label">${label}</div>
+          <button type="button" class="id-slot ${item ? 'filled' : ''}" data-id-pick="${side}">
+            ${item ? `<canvas width="380" height="240" data-id-thumb="${side}"></canvas>` : '📷 Tap to capture<br>or choose photo'}
+          </button>
+          <div class="id-slot-actions">
+            <button type="button" class="id-mini-btn" data-id-rot="${side}" ${item ? '' : 'disabled'}>↻ Rotate</button>
+            <button type="button" class="id-mini-btn" data-id-pick="${side}">${item ? 'Retake' : 'Add'}</button>
+          </div>
+        </div>`;
+      docModalTitle.textContent = 'ID Card Maker';
       docModalBody.innerHTML = `
-        <p style="font-size:0.86rem;color:var(--muted);margin-bottom:14px;">
-          Front edges auto-cropped! Now capture the <strong>Back Side</strong> of the ID card to place both on one A4 sheet.
-        </p>
-        <button type="button" class="btn-emerald" id="captureIdBackBtn">📷 Capture Back Side</button>
+        <p class="id-intro">Add the <strong>front</strong> and <strong>back</strong> of the ID card. Edges are detected and cropped automatically, then both sides are placed on one A4 page.</p>
+        <div class="id-slots">${slot('front', 'Front side', f)}${slot('back', 'Back side', b)}</div>
+        <button type="button" class="btn-dark" id="idBothBtn">🖼️ Select both photos at once</button>
+        <div class="id-preview-wrap"><canvas id="idPreviewCanvas"></canvas></div>
+        <button type="button" class="btn-emerald" id="idSaveBtn" ${f && b ? '' : 'disabled'}>Save A4 Page</button>
       `;
-      docModalBody.querySelector('#captureIdBackBtn').addEventListener('click', () => {
-        document.getElementById('idCardBackInput').click();
+      ['front', 'back'].forEach((side) => {
+        const item = idMaker[side];
+        const t = docModalBody.querySelector(`canvas[data-id-thumb="${side}"]`);
+        if (item && t) {
+          const tc = t.getContext('2d');
+          tc.fillStyle = '#fff'; tc.fillRect(0, 0, t.width, t.height);
+          idDrawCard(tc, item, 0, 0, t.width, t.height);
+        }
       });
+      const prev = docModalBody.querySelector('#idPreviewCanvas');
+      const sheet = idComposeSheet();
+      prev.width = 500; prev.height = Math.round(500 * ID_PAGE.h / ID_PAGE.w);
+      prev.getContext('2d').drawImage(sheet, 0, 0, prev.width, prev.height);
+
+      docModalBody.querySelectorAll('[data-id-pick]').forEach((el) => {
+        el.addEventListener('click', () => {
+          document.getElementById(el.dataset.idPick === 'front' ? 'idCardFrontInput' : 'idCardBackInput').click();
+        });
+      });
+      docModalBody.querySelectorAll('[data-id-rot]').forEach((el) => {
+        el.addEventListener('click', () => {
+          const item = idMaker[el.dataset.idRot];
+          if (!item) return;
+          item.rot = (item.rot + 1) % 4;
+          idRenderUI();
+        });
+      });
+      docModalBody.querySelector('#idBothBtn').addEventListener('click', () => document.getElementById('idCardBothInput').click());
+      docModalBody.querySelector('#idSaveBtn').addEventListener('click', idSaveSheet);
+    }
+
+    function openIdMaker() {
+      idMaker = { front: null, back: null, busy: false };
+      idRenderUI();
       docModal.classList.add('open');
+    }
+
+    async function idLoadSide(side, file) {
+      if (!file) return;
+      showToast('Detecting card edges…');
+      try {
+        const img = await readImageFile(file);
+        const det = detectCardCorners(img);
+        const corners = det.found ? det.corners : [
+          { x: 0.06, y: 0.06 }, { x: 0.94, y: 0.06 }, { x: 0.94, y: 0.94 }, { x: 0.06, y: 0.94 }
+        ];
+        const url = warpAndFilterDocument(img, corners, 'original', 1500);
+        const warped = await loadImageFromUrl(url);
+        // Back/front shot in portrait → turn it so the card lies flat (landscape)
+        idMaker[side] = { warped, rot: warped.height > warped.width ? 1 : 0 };
+        if (!det.found) showToast('Edges not clear — retake on a plain, contrasting surface');
+        else showToast(`${side === 'front' ? 'Front' : 'Back'} cropped ✓ — tap Rotate if upside down`);
+      } catch (err) {
+        showToast('Could not read that photo. Please try again.');
+      }
+      idRenderUI();
+    }
+
+    document.getElementById('idCardFrontInput').addEventListener('change', async (e) => {
+      const f = e.target.files && e.target.files[0]; e.target.value = '';
+      await idLoadSide('front', f);
+    });
+    document.getElementById('idCardBackInput').addEventListener('change', async (e) => {
+      const f = e.target.files && e.target.files[0]; e.target.value = '';
+      await idLoadSide('back', f);
+    });
+    document.getElementById('idCardBothInput').addEventListener('change', async (e) => {
+      const files = Array.from(e.target.files || []).filter((f) => f.type && f.type.startsWith('image/'));
+      e.target.value = '';
+      if (!files.length) return;
+      if (files.length === 1) { await idLoadSide(idMaker.front && !idMaker.back ? 'back' : 'front', files[0]); return; }
+      await idLoadSide('front', files[0]);
+      await idLoadSide('back', files[1]);
+      if (files.length > 2) showToast('Only the first 2 photos were used (front, back)');
     });
 
-    document.getElementById('idCardBackInput').addEventListener('change', async (e) => {
-      const f = e.target.files && e.target.files[0];
-      e.target.value = '';
-      if (!f || !stagedIdFront) return;
-      const rawBack = await loadImageFromFile(f);
-      const backCorners = detectDocumentCorners(rawBack);
-      const croppedBackUrl = warpAndFilterDocument(rawBack, backCorners, 'magic', 900);
-      const croppedBack = await loadImageFromUrl(croppedBackUrl);
-
-      const sheetUrl = composeIdCardSheet(stagedIdFront, croppedBack);
-      stagedIdFront = null;
+    function idSaveSheet() {
+      if (!idMaker.front || !idMaker.back) return;
+      const sheetUrl = idComposeSheet().toDataURL('image/jpeg', 0.9);
       const now = Date.now();
       const idDoc = {
         id: 'doc_' + now,
         title: `ID_Card_${formatScanTimestamp(now)}`,
         createdAt: now,
-        filter: 'magic',
+        filter: 'original',
         pages: [sheetUrl],
         rawPages: [sheetUrl],
         ocrText: ''
@@ -1601,7 +1894,8 @@
       saveState();
       renderAll();
       openDocumentViewer(idDoc.id);
-    });
+      showToast('ID card page saved');
+    }
 
     function handleAction(act) {
       if (act === 'smart-scan') document.getElementById('cameraCaptureInput').click();
@@ -1611,8 +1905,7 @@
       } else if (act === 'import-images' || act === 'import-files') {
         document.getElementById('galleryImportInput').click();
       } else if (act === 'id-cards') {
-        showToast('Step 1: Capture Front of ID Card');
-        document.getElementById('idCardFrontInput').click();
+        openIdMaker();
       } else if (act === 'extract-text' || act === 'pdf-tools' || act === 'to-word' || act === 'add-watermark') {
         if (!state.docs.length) {
           showToast('Scan or import a document first');
