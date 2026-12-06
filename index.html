@@ -1,0 +1,1111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#16181d" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>SmartScan Pro — Document Scanner, PDF &amp; OCR Studio</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='26' fill='%2310b981'/%3E%3Cpath d='M30 42V30h12M90 42V30H78M30 78v12h12M90 78v12H78' fill='none' stroke='%23fff' stroke-width='7' stroke-linecap='round'/%3E%3Crect x='36' y='46' width='48' height='28' rx='4' fill='none' stroke='%23fff' stroke-width='6'/%3E%3Cline x1='26' y1='60' x2='94' y2='60' stroke='%23a7f3d0' stroke-width='5'/%3E%3C/svg%3E" />
+  <!-- Client-side PDF & OCR Libraries (CDN with graceful offline fallback) -->
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js" defer></script>
+  <style>
+    :root {
+      --bg-dark: #141619;
+      --bg-frame: #0b0c0e;
+      --surface-1: #1e2126;
+      --surface-2: #272b32;
+      --surface-3: #323741;
+      --emerald: #14b8a6;
+      --emerald-bright: #10b981;
+      --emerald-soft: rgba(20, 184, 166, 0.16);
+      --blue-accent: #3b82f6;
+      --amber-accent: #f59e0b;
+      --rose-accent: #f43f5e;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --border: #2e333c;
+      --phone-max: 480px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html { background: var(--bg-frame); font-size: 16px; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg-dark);
+      color: var(--text);
+      min-height: 100dvh;
+      width: 100%;
+      max-width: var(--phone-max);
+      margin: 0 auto;
+      position: relative;
+      box-shadow: 0 0 44px rgba(0, 0, 0, 0.65);
+      overflow-x: hidden;
+      padding-bottom: 88px;
+    }
+
+    /* ---------- Top Search & Status Header ---------- */
+    .topbar {
+      position: sticky; top: 0; z-index: 30;
+      background: var(--bg-dark);
+      padding: 12px 14px 10px;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .search-pill {
+      flex: 1; display: flex; align-items: center; gap: 8px;
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 12px; padding: 9px 12px;
+    }
+    .search-pill input {
+      width: 100%; border: none; outline: none; background: transparent;
+      color: var(--text); font-size: 0.9rem;
+    }
+    .search-pill input::placeholder { color: var(--muted); }
+    .top-icon-btn {
+      width: 38px; height: 38px; border-radius: 11px; border: none;
+      background: var(--surface-2); color: #60a5fa;
+      display: grid; place-items: center; cursor: pointer; flex-shrink: 0;
+    }
+    .top-icon-btn.pro { color: #fbbf24; background: rgba(251, 191, 36, 0.14); }
+
+    .container { padding: 4px 14px 20px; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* ---------- 8-Tool Quick Action Grid (Matches Screenshot) ---------- */
+    .tools-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px 6px;
+      margin: 6px 0 18px;
+    }
+    .tool-tile {
+      border: none; background: transparent; color: var(--text);
+      display: flex; flex-direction: column; align-items: center; gap: 7px;
+      cursor: pointer; padding: 4px 2px;
+    }
+    .tool-icon-box {
+      width: 48px; height: 48px; border-radius: 15px;
+      background: var(--surface-1); border: 1px solid var(--border);
+      display: grid; place-items: center;
+      transition: transform .12s, background .15s;
+    }
+    .tool-tile:active .tool-icon-box { transform: scale(0.94); background: var(--surface-2); }
+    .tool-lbl { font-size: 0.72rem; font-weight: 600; color: #e5e7eb; text-align: center; line-height: 1.2; }
+
+    /* ---------- Recents & Document Cards ---------- */
+    .sec-head {
+      display: flex; align-items: center; justify-content: space-between;
+      margin: 6px 0 12px;
+    }
+    .sec-head h3 { font-size: 1.05rem; font-weight: 800; color: #fff; }
+    .sec-link { border: none; background: none; color: var(--muted); font-size: 0.8rem; font-weight: 600; cursor: pointer; }
+
+    .doc-card {
+      background: var(--surface-1); border: 1px solid var(--border);
+      border-radius: 16px; padding: 12px; margin-bottom: 11px;
+    }
+    .doc-main-row {
+      display: flex; align-items: center; gap: 12px;
+    }
+    .doc-thumb {
+      width: 58px; height: 72px; border-radius: 9px; object-fit: cover;
+      background: #2c313a; border: 1px solid #3c424d; flex-shrink: 0;
+    }
+    .doc-info { flex: 1; min-width: 0; }
+    .doc-title {
+      font-size: 0.92rem; font-weight: 700; color: #fff;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .doc-meta {
+      font-size: 0.75rem; color: var(--muted); margin-top: 5px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .page-badge {
+      display: inline-flex; align-items: center; gap: 3px;
+      background: var(--surface-2); padding: 2px 6px; border-radius: 5px;
+      font-size: 0.7rem; font-weight: 700; color: #cbd5e1;
+    }
+    .doc-chk {
+      width: 20px; height: 20px; accent-color: var(--emerald-bright); cursor: pointer; flex-shrink: 0;
+    }
+
+    /* Quick Action Pills below latest scan (Share | To Word | View) */
+    .doc-quick-bar {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+      margin-top: 11px; padding-top: 10px; border-top: 1px solid var(--border);
+    }
+    .doc-pill-btn {
+      border: none; border-radius: 10px; padding: 8px 6px;
+      background: var(--surface-2); color: #e5e7eb;
+      font-size: 0.78rem; font-weight: 700; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 5px;
+    }
+    .doc-pill-btn:active { background: var(--surface-3); }
+
+    /* ---------- Me / Account Tab (Matches Second Screenshot) ---------- */
+    .pro-banner {
+      background: linear-gradient(135deg, #23272f 0%, #191c22 100%);
+      border: 1px solid #383e4a; border-radius: 18px; padding: 16px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      margin-bottom: 12px;
+    }
+    .pro-banner h4 { font-size: 0.98rem; font-weight: 800; color: #fff; }
+    .pro-banner p { font-size: 0.73rem; color: var(--muted); margin-top: 3px; }
+    .btn-gold {
+      border: none; border-radius: 999px; padding: 9px 15px;
+      background: linear-gradient(135deg, #fde68a, #f59e0b);
+      color: #1f1600; font-weight: 800; font-size: 0.8rem; cursor: pointer; flex-shrink: 0;
+    }
+
+    .me-stats-card {
+      background: var(--surface-1); border: 1px solid var(--border);
+      border-radius: 16px; padding: 14px 8px;
+      display: grid; grid-template-columns: repeat(3, 1fr); text-align: center;
+      margin-bottom: 12px;
+    }
+    .me-stat-item { display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer; }
+    .me-stat-lbl { font-size: 0.8rem; font-weight: 700; color: #e5e7eb; }
+    .me-stat-sub { font-size: 0.68rem; color: var(--muted); }
+
+    .promo-strip {
+      background: linear-gradient(135deg, #2563eb, #38bdf8);
+      border-radius: 16px; padding: 14px 16px; margin-bottom: 12px; color: #fff;
+    }
+    .promo-strip h4 { font-size: 0.96rem; font-weight: 800; }
+    .promo-tags { display: flex; gap: 6px; margin-top: 7px; }
+    .promo-tag { background: rgba(255,255,255,0.22); padding: 3px 8px; border-radius: 6px; font-size: 0.7rem; font-weight: 700; }
+
+    .menu-group {
+      background: var(--surface-1); border: 1px solid var(--border);
+      border-radius: 16px; padding: 4px 14px; margin-bottom: 12px;
+    }
+    .menu-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 13px 0; border-bottom: 1px solid var(--border); cursor: pointer;
+    }
+    .menu-row:last-child { border-bottom: none; }
+    .menu-left { display: flex; align-items: center; gap: 12px; font-size: 0.9rem; font-weight: 600; color: #f3f4f6; }
+    .menu-right { font-size: 0.78rem; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+
+    /* ---------- Floating Camera Button & Bottom Nav ---------- */
+    .fab-cam {
+      position: fixed; bottom: 82px; right: calc(50% - min(240px, 50vw) + 18px);
+      z-index: 45; width: 58px; height: 58px; border-radius: 50%; border: none;
+      background: linear-gradient(135deg, #10b981, #0d9488);
+      color: #fff; box-shadow: 0 8px 24px rgba(16, 185, 129, 0.42);
+      display: grid; place-items: center; cursor: pointer;
+    }
+    .fab-cam:active { transform: scale(0.94); }
+
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+      width: 100%; max-width: var(--phone-max); z-index: 40;
+      background: #191c21; border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      padding: 6px 4px calc(8px + env(safe-area-inset-bottom));
+    }
+    .nav-btn {
+      border: none; background: transparent; color: var(--muted);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 4px; min-height: 48px; font-size: 0.72rem; font-weight: 700; cursor: pointer;
+    }
+    .nav-btn.active { color: var(--emerald); }
+
+    /* ---------- Modals & Document Editor Sheet ---------- */
+    .modal-backdrop {
+      position: fixed; inset: 0; max-width: var(--phone-max); margin: 0 auto;
+      background: rgba(0, 0, 0, 0.75); z-index: 70;
+      display: none; align-items: flex-end; justify-content: center; padding: 10px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-sheet {
+      width: 100%; background: var(--surface-1); border: 1px solid var(--border);
+      border-radius: 22px; padding: 18px; max-height: 90dvh; overflow-y: auto; color: var(--text);
+    }
+    .btn-emerald {
+      width: 100%; border: none; border-radius: 12px; padding: 12px;
+      background: linear-gradient(135deg, #10b981, #0d9488);
+      color: #fff; font-weight: 800; font-size: 0.9rem; cursor: pointer;
+    }
+    .btn-dark {
+      width: 100%; border: 1px solid var(--border); border-radius: 12px; padding: 11px;
+      background: var(--surface-2); color: #fff; font-weight: 700; font-size: 0.85rem; cursor: pointer;
+    }
+    .filter-row {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 10px 0;
+    }
+    .filter-pill {
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--muted);
+      border-radius: 10px; padding: 8px 4px; font-size: 0.75rem; font-weight: 700; cursor: pointer;
+    }
+    .filter-pill.active { border-color: var(--emerald); color: var(--emerald); background: var(--emerald-soft); }
+
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 0.76rem; font-weight: 700; color: var(--muted); margin-bottom: 5px; }
+    .field input, .field textarea, .field select {
+      width: 100%; padding: 10px 12px; border-radius: 11px;
+      border: 1px solid var(--border); background: var(--surface-2); color: #fff;
+      font-size: 0.88rem; outline: none;
+    }
+
+    .toast {
+      position: fixed; bottom: 84px; left: 50%; transform: translateX(-50%);
+      background: #10b981; color: #052e16; padding: 9px 16px; border-radius: 999px;
+      font-size: 0.8rem; font-weight: 800; z-index: 150; opacity: 0; pointer-events: none;
+      transition: opacity .2s; max-width: calc(var(--phone-max) - 32px); text-align: center;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+
+  <!-- Hidden Native Camera & File Inputs -->
+  <input type="file" id="cameraCaptureInput" accept="image/*" capture="environment" style="display:none;" />
+  <input type="file" id="galleryImportInput" accept="image/*" multiple style="display:none;" />
+  <input type="file" id="idCardFrontInput" accept="image/*" capture="environment" style="display:none;" />
+  <input type="file" id="idCardBackInput" accept="image/*" capture="environment" style="display:none;" />
+
+  <!-- Top Search Bar -->
+  <header class="topbar">
+    <div class="search-pill">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="search" id="docSearchInput" placeholder="Search scanned documents..." />
+    </div>
+    <button type="button" class="top-icon-btn" id="cloudBackupTopBtn" title="Export Backup">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><path d="M19.35 10.04A7.49 7.49 0 0 0 12 4C9.11 4 6.6 5.64 5.35 8.04A5.994 5.994 0 0 0 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96z"/></svg>
+    </button>
+    <button type="button" class="top-icon-btn pro" id="proCrownTopBtn" title="SmartScan Studio">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M5 16L3 5l5.5 5L12 4l3.5 6L21 5l-2 11H5zm14 3c0 .6-.4 1-1 1H6c-.6 0-1-.4-1-1v-1h14v1z"/></svg>
+    </button>
+  </header>
+
+  <main class="container">
+    <!-- ==================== TAB 1: HOME ==================== -->
+    <section id="tab-home" class="tab-panel active">
+      <!-- 8-Tool Icon Grid -->
+      <div class="tools-grid">
+        <button type="button" class="tool-tile" data-action="smart-scan">
+          <div class="tool-icon-box" style="color:#10b981;">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><line x1="7" y1="12" x2="17" y2="12"/></svg>
+          </div>
+          <span class="tool-lbl">Smart Scan</span>
+        </button>
+
+        <button type="button" class="tool-tile" data-action="pdf-tools">
+          <div class="tool-icon-box" style="color:#f43f5e;">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M9 15h6"/></svg>
+          </div>
+          <span class="tool-lbl">PDF Tools</span>
+        </button>
+
+        <button type="button" class="tool-tile" data-action="import-images">
+          <div class="tool-icon-box" style="color:#3b82f6;">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+          </div>
+          <span class="tool-lbl">Import Images</span>
+        </button>
+
+        <button type="button" class="tool-tile" data-action="import-files">
+          <div class="tool-icon-box" style="color:#60a5fa;">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+          </div>
+          <span class="tool-lbl">Import Files</span>
+        </button>
+
+        <button type="button" class="tool-tile" data-action="id-cards">
+          <div class="tool-icon-box" style="color:#2dd4bf;">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="8" cy="11" r="2"/><path d="M14 10h4M14 14h4"/></svg>
+          </div>
+          <span class="tool-lbl">ID Cards</span>
+        </button>
+
+        <button type="button" class="tool-tile" data-action="extract-text">
+          <div class="tool-icon-box" style="color:#10b981;">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/></svg>
+          </div>
+          <span class="tool-lbl">Extract Text</span>
+        </button>
+
+        <button type="button" class="tool-tile" data-action="merge-pdf">
+          <div class="tool-icon-box" style="color:#34d399;">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/><path d="M13 7h4v4M7 13v4h4"/></svg>
+          </div>
+          <span class="tool-lbl">Merge Docs</span>
+        </button>
+
+        <button type="button" class="tool-tile" data-action="all-tools">
+          <div class="tool-icon-box" style="color:#38bdf8;">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+          </div>
+          <span class="tool-lbl">All Tools</span>
+        </button>
+      </div>
+
+      <!-- Recents Header -->
+      <div class="sec-head">
+        <h3>Recents</h3>
+        <button type="button" class="sec-link" id="viewAllFilesBtn">View All &gt;</button>
+      </div>
+
+      <div id="recentsListContainer"></div>
+    </section>
+
+    <!-- ==================== TAB 2: FILES ==================== -->
+    <section id="tab-files" class="tab-panel">
+      <div class="sec-head">
+        <h3>All Scanned Documents (<span id="filesTotalCount">0</span>)</h3>
+        <div style="display:flex; gap:6px;">
+          <button type="button" class="doc-pill-btn" id="mergeSelectedBtn" style="padding:6px 10px;background:#10b981;color:#052e16;">Merge Selected</button>
+          <button type="button" class="doc-pill-btn" id="deleteSelectedBtn" style="padding:6px 10px;color:#fda4af;">Delete</button>
+        </div>
+      </div>
+      <div id="allFilesContainer"></div>
+    </section>
+
+    <!-- ==================== TAB 3: TOOLS ==================== -->
+    <section id="tab-tools" class="tab-panel">
+      <div class="sec-head">
+        <h3>Document &amp; PDF Toolkit</h3>
+      </div>
+
+      <div class="menu-group">
+        <div class="menu-row" data-action="smart-scan">
+          <div class="menu-left"><span>📷</span><span>Smart Document Camera Scan</span></div>
+          <span class="menu-right">&rsaquo;</span>
+        </div>
+        <div class="menu-row" data-action="id-cards">
+          <div class="menu-left"><span>🪪</span><span>ID Card Maker (Front &amp; Back on 1 Page)</span></div>
+          <span class="menu-right">&rsaquo;</span>
+        </div>
+        <div class="menu-row" data-action="extract-text">
+          <div class="menu-left"><span>📝</span><span>OCR Extract Text from Image</span></div>
+          <span class="menu-right">&rsaquo;</span>
+        </div>
+        <div class="menu-row" data-action="pdf-tools">
+          <div class="menu-left"><span>📄</span><span>Export Selected Scans to PDF</span></div>
+          <span class="menu-right">&rsaquo;</span>
+        </div>
+        <div class="menu-row" data-action="merge-pdf">
+          <div class="menu-left"><span>🔗</span><span>Merge Multiple Scans into One Document</span></div>
+          <span class="menu-right">&rsaquo;</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: ME / SETTINGS ==================== -->
+    <section id="tab-me" class="tab-panel">
+      <div class="pro-banner">
+        <div>
+          <h4>SmartScan Studio</h4>
+          <p>Offline PDF, OCR Text &amp; ID Card Layout</p>
+        </div>
+        <button type="button" class="btn-gold" id="quickNewScanMeBtn">+ New Scan</button>
+      </div>
+
+      <div class="me-stats-card">
+        <div class="me-stat-item" id="meDocsStatBtn">
+          <span style="font-size:1.25rem;">☁️</span>
+          <span class="me-stat-lbl" id="meDocsCount">0 Docs</span>
+          <span class="me-stat-sub">Local Vault</span>
+        </div>
+        <div class="me-stat-item" id="mePagesStatBtn">
+          <span style="font-size:1.25rem;">📑</span>
+          <span class="me-stat-lbl" id="mePagesCount">0 Pages</span>
+          <span class="me-stat-sub">Total Scanned</span>
+        </div>
+        <div class="me-stat-item" id="meExportAllBtn">
+          <span style="font-size:1.25rem;">💾</span>
+          <span class="me-stat-lbl">Backup</span>
+          <span class="me-stat-sub">Export JSON</span>
+        </div>
+      </div>
+
+      <div class="promo-strip">
+        <h4>SmartScan Document Engine</h4>
+        <div class="promo-tags">
+          <span class="promo-tag">B&amp;W Magic Filter</span>
+          <span class="promo-tag">PDF &amp; Word Export</span>
+          <span class="promo-tag">CR80 ID Layout</span>
+        </div>
+      </div>
+
+      <div class="menu-group">
+        <div class="menu-row" id="meDefaultFilterRow">
+          <div class="menu-left"><span>🎨</span><span>Default Scan Filter</span></div>
+          <span class="menu-right"><span id="defaultFilterLabel">Magic Color</span> &rsaquo;</span>
+        </div>
+        <div class="menu-row" id="mePageSizeRow">
+          <div class="menu-left"><span>📐</span><span>PDF Page Size</span></div>
+          <span class="menu-right"><span id="pdfPageSizeLabel">A4</span> &rsaquo;</span>
+        </div>
+        <div class="menu-row" data-action="smart-scan">
+          <div class="menu-left"><span>📷</span><span>Scan New Document</span></div>
+          <span class="menu-right">&rsaquo;</span>
+        </div>
+        <div class="menu-row" id="meClearAllRow">
+          <div class="menu-left"><span style="color:#fda4af;">🗑️</span><span style="color:#fda4af;">Clear All Local Scans</span></div>
+          <span class="menu-right">&rsaquo;</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Floating Green Camera Button -->
+  <button type="button" class="fab-cam" id="fabCameraBtn" title="Scan Document">
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+  </button>
+
+  <!-- Bottom 4-Tab Bar (Home, Files, Tools, Me) -->
+  <nav class="bottom-nav">
+    <button type="button" class="nav-btn active" data-tab="home">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+      <span>Home</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="files">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+      <span>Files</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="tools">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+      <span>Tools</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="me">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <span>Me</span>
+    </button>
+  </nav>
+
+  <!-- ==================== DOCUMENT EDITOR / VIEWER MODAL ==================== -->
+  <div class="modal-backdrop" id="docModal">
+    <div class="modal-sheet">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h3 style="font-size:1rem; font-weight:800;" id="docModalTitle">Document Viewer</h3>
+        <button type="button" id="closeDocModalBtn" style="border:none;background:none;color:#fff;font-size:1.3rem;cursor:pointer;">✕</button>
+      </div>
+      <div id="docModalBody"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    // =========================================================================
+    // STORAGE & STATE
+    // =========================================================================
+    const STORAGE_KEY = 'smartscan_pro_docs_v1';
+    let state = {
+      docs: [],
+      selectedIds: [],
+      defaultFilter: 'magic',
+      pageSize: 'a4'
+    };
+
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+      if (saved && Array.isArray(saved.docs)) {
+        state = Object.assign(state, saved);
+        state.selectedIds = [];
+      }
+    } catch (_) {}
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          docs: state.docs,
+          defaultFilter: state.defaultFilter,
+          pageSize: state.pageSize
+        }));
+      } catch (_) {
+        showToast('Storage full — export old scans to PDF');
+      }
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove('show'), 2800);
+    }
+
+    function formatScanTimestamp(ts) {
+      const d = new Date(ts || Date.now());
+      const pad = (n) => String(n).padStart(2, '0');
+      return `${pad(d.getMonth() + 1)}-${pad(d.getDate())}-${d.getFullYear()} ${pad(d.getHours())}.${pad(d.getMinutes())}`;
+    }
+
+    function formatMetaDate(ts) {
+      const d = new Date(ts || Date.now());
+      const pad = (n) => String(n).padStart(2, '0');
+      return `${pad(d.getMonth() + 1)}/${pad(d.getDate())}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    // =========================================================================
+    // IMAGE PROCESSING ENGINE (Original | Magic Color | B&W Document | Grayscale)
+    // =========================================================================
+    function readImageFile(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('Failed to read image'));
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => reject(new Error('Invalid image'));
+          img.onload = () => resolve(img);
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function renderFilteredDataUrl(img, filterMode = 'magic', maxDim = 1280) {
+      let w = img.width || 800;
+      let h = img.height || 1000;
+      if (w > maxDim || h > maxDim) {
+        if (w >= h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+        else { w = Math.round((w * maxDim) / h); h = maxDim; }
+      }
+      const canvas = document.createElement('canvas');
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, w, h);
+
+      if (filterMode !== 'original') {
+        const imgData = ctx.getImageData(0, 0, w, h);
+        const d = imgData.data;
+        for (let i = 0; i < d.length; i += 4) {
+          const r = d[i], g = d[i + 1], b = d[i + 2];
+          if (filterMode === 'grayscale') {
+            const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+            d[i] = d[i + 1] = d[i + 2] = lum;
+          } else if (filterMode === 'bw') {
+            const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+            const v = lum > 138 ? 255 : (lum < 85 ? 15 : Math.min(255, Math.max(0, (lum - 110) * 3.2 + 128)));
+            d[i] = d[i + 1] = d[i + 2] = v;
+          } else if (filterMode === 'magic') {
+            // Boost document contrast & brighten paper background while keeping ink crisp
+            const boost = (c) => Math.min(255, Math.max(0, (c - 118) * 1.38 + 136));
+            d[i] = boost(r);
+            d[i + 1] = boost(g);
+            d[i + 2] = boost(b);
+          }
+        }
+        ctx.putImageData(imgData, 0, 0);
+      }
+      return canvas.toDataURL('image/jpeg', 0.84);
+    }
+
+    // Create side-by-side / top-and-bottom CR80 ID Card sheet on a single A4 page
+    function composeIdCardSheet(frontImg, backImg) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 1240;
+      canvas.height = 1754; // A4 proportion
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      const cardW = 760;
+      const cardH = 480; // CR80 85.6mm x 54mm ratio
+      const x = Math.round((canvas.width - cardW) / 2);
+
+      // Front Card
+      ctx.drawImage(frontImg, x, 260, cardW, cardH);
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(x, 260, cardW, cardH);
+
+      // Back Card
+      if (backImg) {
+        ctx.drawImage(backImg, x, 880, cardW, cardH);
+        ctx.strokeRect(x, 880, cardW, cardH);
+      }
+      return canvas.toDataURL('image/jpeg', 0.88);
+    }
+
+    // =========================================================================
+    // RENDER RECENTS, ALL FILES & STATS
+    // =========================================================================
+    function renderAll() {
+      const q = (document.getElementById('docSearchInput').value || '').toLowerCase().trim();
+      const filtered = state.docs.filter(d => !q || (d.title || '').toLowerCase().includes(q) || (d.ocrText || '').toLowerCase().includes(q));
+
+      const totalPages = state.docs.reduce((s, d) => s + (d.pages ? d.pages.length : 1), 0);
+      document.getElementById('filesTotalCount').textContent = state.docs.length;
+      document.getElementById('meDocsCount').textContent = `${state.docs.length} Docs`;
+      document.getElementById('mePagesCount').textContent = `${totalPages} Pages`;
+      document.getElementById('defaultFilterLabel').textContent = ({ magic: 'Magic Color', bw: 'B&W Crisp', grayscale: 'Grayscale', original: 'Original' })[state.defaultFilter] || 'Magic Color';
+      document.getElementById('pdfPageSizeLabel').textContent = state.pageSize.toUpperCase();
+
+      renderDocList(document.getElementById('recentsListContainer'), filtered, true);
+      renderDocList(document.getElementById('allFilesContainer'), filtered, false);
+    }
+
+    function renderDocList(container, docs, showQuickBarOnFirst) {
+      if (!docs.length) {
+        container.innerHTML = `<div class="doc-card" style="text-align:center;color:var(--muted);padding:28px 16px;">No scanned documents yet. Tap the green camera button below to scan.</div>`;
+        return;
+      }
+
+      container.innerHTML = docs.map((doc, idx) => {
+        const thumb = (doc.pages && doc.pages[0]) || '';
+        const pageCount = doc.pages ? doc.pages.length : 1;
+        const checked = state.selectedIds.includes(doc.id) ? 'checked' : '';
+        return `
+          <div class="doc-card" data-doc-card="${doc.id}">
+            <div class="doc-main-row">
+              <img class="doc-thumb" src="${thumb}" alt="${doc.title}" data-open-doc="${doc.id}" />
+              <div class="doc-info" data-open-doc="${doc.id}">
+                <div class="doc-title">${doc.title}</div>
+                <div class="doc-meta">
+                  <span>${formatMetaDate(doc.createdAt)}</span>
+                  <span class="page-badge">📄 ${pageCount}</span>
+                </div>
+              </div>
+              <input type="checkbox" class="doc-chk" data-chk-doc="${doc.id}" ${checked} />
+            </div>
+            ${showQuickBarOnFirst && idx === 0 ? `
+              <div class="doc-quick-bar">
+                <button type="button" class="doc-pill-btn" data-share-doc="${doc.id}">Share</button>
+                <button type="button" class="doc-pill-btn" data-word-doc="${doc.id}"><span style="color:#38bdf8;">✦</span> To Word</button>
+                <button type="button" class="doc-pill-btn" data-open-doc="${doc.id}">View</button>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+
+      container.querySelectorAll('[data-open-doc]').forEach(el => {
+        el.addEventListener('click', () => openDocumentViewer(el.dataset.openDoc));
+      });
+
+      container.querySelectorAll('[data-chk-doc]').forEach(chk => {
+        chk.addEventListener('change', () => {
+          const id = chk.dataset.chkDoc;
+          if (chk.checked && !state.selectedIds.includes(id)) state.selectedIds.push(id);
+          else state.selectedIds = state.selectedIds.filter(x => x !== id);
+        });
+      });
+
+      container.querySelectorAll('[data-share-doc]').forEach(btn => {
+        btn.addEventListener('click', () => exportDocAsPdf(btn.dataset.shareDoc, true));
+      });
+
+      container.querySelectorAll('[data-word-doc]').forEach(btn => {
+        btn.addEventListener('click', () => exportDocToWord(btn.dataset.wordDoc));
+      });
+    }
+
+    // =========================================================================
+    // DOCUMENT VIEWER, FILTER TUNER, OCR & EXPORT (PDF / WORD)
+    // =========================================================================
+    const docModal = document.getElementById('docModal');
+    const docModalTitle = document.getElementById('docModalTitle');
+    const docModalBody = document.getElementById('docModalBody');
+    document.getElementById('closeDocModalBtn').addEventListener('click', () => docModal.classList.remove('open'));
+
+    function openDocumentViewer(docId) {
+      const doc = state.docs.find(d => d.id === docId);
+      if (!doc) return;
+      docModalTitle.textContent = doc.title;
+
+      docModalBody.innerHTML = `
+        <div class="field">
+          <label for="editDocTitleInput">Document Name</label>
+          <input type="text" id="editDocTitleInput" value="${doc.title.replace(/"/g, '&quot;')}" />
+        </div>
+
+        <div style="display:grid; gap:10px; max-height:42dvh; overflow-y:auto; background:#0f1115; padding:10px; border-radius:14px; margin-bottom:10px;">
+          ${(doc.pages || []).map((p, i) => `
+            <div style="position:relative;">
+              <img src="${p}" style="width:100%; border-radius:10px; display:block;" />
+              <span style="position:absolute;bottom:8px;right:8px;background:rgba(0,0,0,0.7);color:#fff;padding:2px 8px;border-radius:999px;font-size:0.72rem;font-weight:700;">Page ${i + 1}</span>
+            </div>
+          `).join('')}
+        </div>
+
+        <div class="filter-row">
+          <button type="button" class="filter-pill ${doc.filter === 'original' ? 'active' : ''}" data-re-filter="original">Original</button>
+          <button type="button" class="filter-pill ${doc.filter === 'magic' ? 'active' : ''}" data-re-filter="magic">Magic</button>
+          <button type="button" class="filter-pill ${doc.filter === 'bw' ? 'active' : ''}" data-re-filter="bw">B&amp;W</button>
+          <button type="button" class="filter-pill ${doc.filter === 'grayscale' ? 'active' : ''}" data-re-filter="grayscale">Gray</button>
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
+          <button type="button" class="btn-emerald" id="exportPdfModalBtn">📄 Export PDF</button>
+          <button type="button" class="btn-dark" id="exportWordModalBtn">📝 To Word (.doc)</button>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <button type="button" class="btn-dark" id="ocrModalBtn">🔍 Extract OCR Text</button>
+          <button type="button" class="btn-dark" id="deleteDocModalBtn" style="color:#fda4af;border-color:#7f1d1d;">🗑️ Delete</button>
+        </div>
+        <div id="ocrResultWrap" style="display:${doc.ocrText ? 'block' : 'none'}; margin-top:12px;">
+          <div class="field">
+            <label>Extracted Text (Editable)</label>
+            <textarea id="ocrTextArea" rows="5">${doc.ocrText || ''}</textarea>
+          </div>
+          <button type="button" class="btn-dark" id="copyOcrBtn">Copy Extracted Text</button>
+        </div>
+      `;
+
+      docModalBody.querySelector('#editDocTitleInput').addEventListener('change', (e) => {
+        doc.title = e.target.value.trim() || doc.title;
+        docModalTitle.textContent = doc.title;
+        saveState();
+        renderAll();
+      });
+
+      docModalBody.querySelectorAll('[data-re-filter]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const mode = btn.dataset.reFilter;
+          if (!doc.rawPages || !doc.rawPages.length) {
+            showToast('Filter applied on new captures');
+            return;
+          }
+          showToast('Applying filter...');
+          const updatedPages = [];
+          for (const rawUrl of doc.rawPages) {
+            const img = await new Promise((res) => { const im = new Image(); im.onload = () => res(im); im.src = rawUrl; });
+            updatedPages.push(renderFilteredDataUrl(img, mode, 1280));
+          }
+          doc.pages = updatedPages;
+          doc.filter = mode;
+          saveState();
+          renderAll();
+          openDocumentViewer(doc.id);
+        });
+      });
+
+      docModalBody.querySelector('#exportPdfModalBtn').addEventListener('click', () => exportDocAsPdf(doc.id, false));
+      docModalBody.querySelector('#exportWordModalBtn').addEventListener('click', () => exportDocToWord(doc.id));
+
+      docModalBody.querySelector('#ocrModalBtn').addEventListener('click', async () => {
+        const btn = docModalBody.querySelector('#ocrModalBtn');
+        btn.disabled = true;
+        btn.textContent = 'Reading text...';
+        try {
+          if (!window.Tesseract) throw new Error('OCR library still loading — try again in a moment');
+          const res = await window.Tesseract.recognize(doc.pages[0], 'eng');
+          const txt = (res && res.data && res.data.text ? res.data.text : '').trim();
+          doc.ocrText = txt || 'No readable text detected.';
+          saveState();
+          const wrap = docModalBody.querySelector('#ocrResultWrap');
+          const area = docModalBody.querySelector('#ocrTextArea');
+          wrap.style.display = 'block';
+          area.value = doc.ocrText;
+          showToast('Text extracted');
+        } catch (err) {
+          showToast(err.message || 'OCR failed');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = '🔍 Extract OCR Text';
+        }
+      });
+
+      const copyBtn = docModalBody.querySelector('#copyOcrBtn');
+      if (copyBtn) {
+        copyBtn.addEventListener('click', () => {
+          const val = docModalBody.querySelector('#ocrTextArea').value;
+          navigator.clipboard.writeText(val).then(() => showToast('Copied to clipboard')).catch(() => {});
+        });
+      }
+
+      docModalBody.querySelector('#deleteDocModalBtn').addEventListener('click', () => {
+        state.docs = state.docs.filter(d => d.id !== doc.id);
+        saveState();
+        renderAll();
+        docModal.classList.remove('open');
+        showToast('Document deleted');
+      });
+
+      docModal.classList.add('open');
+    }
+
+    async function exportDocAsPdf(docId, shareMode = false) {
+      const doc = state.docs.find(d => d.id === docId);
+      if (!doc) return;
+      if (!window.jspdf || !window.jspdf.jsPDF) {
+        showToast('PDF engine loading — check internet connection');
+        return;
+      }
+      const { jsPDF } = window.jspdf;
+      const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: state.pageSize || 'a4' });
+      const pageW = pdf.internal.pageSize.getWidth();
+      const pageH = pdf.internal.pageSize.getHeight();
+
+      (doc.pages || []).forEach((dataUrl, idx) => {
+        if (idx > 0) pdf.addPage();
+        pdf.addImage(dataUrl, 'JPEG', 8, 8, pageW - 16, pageH - 16, undefined, 'FAST');
+      });
+
+      const fileName = `${doc.title.replace(/[^a-z0-9_-]+/gi, '_')}.pdf`;
+      if (shareMode && navigator.share && navigator.canShare) {
+        const blob = pdf.output('blob');
+        const file = new File([blob], fileName, { type: 'application/pdf' });
+        if (navigator.canShare({ files: [file] })) {
+          try {
+            await navigator.share({ title: doc.title, files: [file] });
+            return;
+          } catch (_) {}
+        }
+      }
+      pdf.save(fileName);
+      showToast(`Saved ${fileName}`);
+    }
+
+    async function exportDocToWord(docId) {
+      const doc = state.docs.find(d => d.id === docId);
+      if (!doc) return;
+      let textContent = doc.ocrText || '';
+      if (!textContent && window.Tesseract && doc.pages && doc.pages[0]) {
+        showToast('Extracting text for Word document...');
+        try {
+          const res = await window.Tesseract.recognize(doc.pages[0], 'eng');
+          textContent = (res && res.data && res.data.text ? res.data.text : '').trim();
+          doc.ocrText = textContent;
+          saveState();
+        } catch (_) {}
+      }
+      const htmlDoc = `
+        <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word'>
+        <head><meta charset='utf-8'><title>${doc.title}</title></head>
+        <body style="font-family:Calibri,Arial,sans-serif;padding:24px;">
+          <h2>${doc.title}</h2>
+          <p style="color:#666;font-size:12px;">Scanned on ${new Date(doc.createdAt).toLocaleString()}</p>
+          <pre style="white-space:pre-wrap;font-family:Calibri,Arial,sans-serif;font-size:14px;">${textContent || '[Scanned Document Image]'}</pre>
+          ${(doc.pages || []).map(p => `<p><img src="${p}" style="max-width:560px;" /></p>`).join('')}
+        </body></html>`;
+      const blob = new Blob(['\ufeff', htmlDoc], { type: 'application/msword' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${doc.title.replace(/[^a-z0-9_-]+/gi, '_')}.doc`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast('Exported to Word (.doc)');
+    }
+
+    // =========================================================================
+    // CAPTURE, IMPORT & ID CARD WORKFLOWS
+    // =========================================================================
+    async function ingestImageFiles(fileList, customTitlePrefix = 'SmartScan') {
+      const files = Array.from(fileList || []).filter(f => f.type && f.type.startsWith('image/'));
+      if (!files.length) return;
+      showToast(`Processing ${files.length} page(s)...`);
+
+      const rawPages = [];
+      const pages = [];
+      for (const f of files) {
+        const img = await readImageFile(f);
+        rawPages.push(renderFilteredDataUrl(img, 'original', 1280));
+        pages.push(renderFilteredDataUrl(img, state.defaultFilter, 1280));
+      }
+
+      const now = Date.now();
+      const newDoc = {
+        id: 'doc_' + now,
+        title: `${customTitlePrefix} ${formatScanTimestamp(now)}`,
+        createdAt: now,
+        filter: state.defaultFilter,
+        pages,
+        rawPages,
+        ocrText: ''
+      };
+      state.docs.unshift(newDoc);
+      saveState();
+      renderAll();
+      openDocumentViewer(newDoc.id);
+    }
+
+    document.getElementById('fabCameraBtn').addEventListener('click', () => {
+      document.getElementById('cameraCaptureInput').click();
+    });
+    document.getElementById('cameraCaptureInput').addEventListener('change', (e) => {
+      ingestImageFiles(e.target.files, 'SmartScan');
+      e.target.value = '';
+    });
+    document.getElementById('galleryImportInput').addEventListener('change', (e) => {
+      ingestImageFiles(e.target.files, 'ImportedScan');
+      e.target.value = '';
+    });
+
+    // ID Card Front + Back Maker
+    let stagedIdFront = null;
+    document.getElementById('idCardFrontInput').addEventListener('change', async (e) => {
+      const f = e.target.files && e.target.files[0];
+      e.target.value = '';
+      if (!f) return;
+      stagedIdFront = await readImageFile(f);
+      docModalTitle.textContent = 'ID Card Maker — Step 2';
+      docModalBody.innerHTML = `
+        <p style="font-size:0.86rem;color:var(--muted);margin-bottom:14px;">
+          Front side captured! Now capture or select the <strong>Back Side</strong> of the ID card to place both on one printable page.
+        </p>
+        <button type="button" class="btn-emerald" id="captureIdBackBtn">📷 Capture Back Side</button>
+      `;
+      docModalBody.querySelector('#captureIdBackBtn').addEventListener('click', () => {
+        document.getElementById('idCardBackInput').click();
+      });
+      docModal.classList.add('open');
+    });
+
+    document.getElementById('idCardBackInput').addEventListener('change', async (e) => {
+      const f = e.target.files && e.target.files[0];
+      e.target.value = '';
+      if (!f || !stagedIdFront) return;
+      const backImg = await readImageFile(f);
+      const sheetUrl = composeIdCardSheet(stagedIdFront, backImg);
+      stagedIdFront = null;
+      const now = Date.now();
+      const idDoc = {
+        id: 'doc_' + now,
+        title: `ID_Card_${formatScanTimestamp(now)}`,
+        createdAt: now,
+        filter: 'original',
+        pages: [sheetUrl],
+        rawPages: [sheetUrl],
+        ocrText: ''
+      };
+      state.docs.unshift(idDoc);
+      saveState();
+      renderAll();
+      openDocumentViewer(idDoc.id);
+    });
+
+    // =========================================================================
+    // TOOL ACTIONS, MERGE & NAVIGATION
+    // =========================================================================
+    function handleAction(act) {
+      if (act === 'smart-scan') document.getElementById('cameraCaptureInput').click();
+      else if (act === 'import-images' || act === 'import-files') document.getElementById('galleryImportInput').click();
+      else if (act === 'id-cards') {
+        showToast('Step 1: Capture Front of ID Card');
+        document.getElementById('idCardFrontInput').click();
+      } else if (act === 'extract-text' || act === 'pdf-tools') {
+        if (!state.docs.length) {
+          showToast('Scan or import a document first');
+          document.getElementById('cameraCaptureInput').click();
+        } else {
+          openDocumentViewer(state.docs[0].id);
+        }
+      } else if (act === 'merge-pdf') {
+        switchTab('files');
+        showToast('Tick 2 or more documents, then tap Merge Selected');
+      } else if (act === 'all-tools') {
+        switchTab('tools');
+      }
+    }
+
+    document.querySelectorAll('[data-action]').forEach(el => {
+      el.addEventListener('click', () => handleAction(el.dataset.action));
+    });
+
+    document.getElementById('mergeSelectedBtn').addEventListener('click', () => {
+      if (state.selectedIds.length < 2) {
+        showToast('Select at least 2 documents to merge');
+        return;
+      }
+      const chosen = state.docs.filter(d => state.selectedIds.includes(d.id));
+      const mergedPages = [];
+      const mergedRaw = [];
+      chosen.forEach(d => {
+        (d.pages || []).forEach(p => mergedPages.push(p));
+        (d.rawPages || d.pages || []).forEach(rp => mergedRaw.push(rp));
+      });
+      const now = Date.now();
+      const mergedDoc = {
+        id: 'doc_' + now,
+        title: `Merged_Doc_${formatScanTimestamp(now)}`,
+        createdAt: now,
+        filter: state.defaultFilter,
+        pages: mergedPages,
+        rawPages: mergedRaw,
+        ocrText: chosen.map(d => d.ocrText).filter(Boolean).join('\n\n')
+      };
+      state.docs.unshift(mergedDoc);
+      state.selectedIds = [];
+      saveState();
+      renderAll();
+      openDocumentViewer(mergedDoc.id);
+      showToast(`Merged ${chosen.length} documents`);
+    });
+
+    document.getElementById('deleteSelectedBtn').addEventListener('click', () => {
+      if (!state.selectedIds.length) {
+        showToast('Select documents to delete');
+        return;
+      }
+      const count = state.selectedIds.length;
+      state.docs = state.docs.filter(d => !state.selectedIds.includes(d.id));
+      state.selectedIds = [];
+      saveState();
+      renderAll();
+      showToast(`Deleted ${count} document(s)`);
+    });
+
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      const panel = document.getElementById('tab-' + tab);
+      const nav = document.querySelector(`.nav-btn[data-tab="${tab}"]`);
+      if (panel) panel.classList.add('active');
+      if (nav) nav.classList.add('active');
+    }
+
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    document.getElementById('viewAllFilesBtn').addEventListener('click', () => switchTab('files'));
+    document.getElementById('docSearchInput').addEventListener('input', renderAll);
+    document.getElementById('quickNewScanMeBtn').addEventListener('click', () => document.getElementById('cameraCaptureInput').click());
+    document.getElementById('proCrownTopBtn').addEventListener('click', () => switchTab('me'));
+
+    document.getElementById('meDefaultFilterRow').addEventListener('click', () => {
+      const order = ['magic', 'bw', 'grayscale', 'original'];
+      state.defaultFilter = order[(order.indexOf(state.defaultFilter) + 1) % order.length];
+      saveState();
+      renderAll();
+    });
+
+    document.getElementById('mePageSizeRow').addEventListener('click', () => {
+      state.pageSize = state.pageSize === 'a4' ? 'letter' : 'a4';
+      saveState();
+      renderAll();
+    });
+
+    function exportBackupJson() {
+      const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), docs: state.docs })], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `smartscan-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast('Backup exported');
+    }
+
+    document.getElementById('cloudBackupTopBtn').addEventListener('click', exportBackupJson);
+    document.getElementById('meExportAllBtn').addEventListener('click', exportBackupJson);
+
+    document.getElementById('meClearAllRow').addEventListener('click', () => {
+      state.docs = [];
+      state.selectedIds = [];
+      saveState();
+      renderAll();
+      showToast('All local scans cleared');
+    });
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
