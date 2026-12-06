@@ -1,5 +1,5 @@
-const CACHE_NAME = 'smartscan-pro-v2';
-const ASSETS = ['./', './index.html', './manifest.json'];
+const CACHE_NAME = 'smartscan-pro-v3';
+const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (e) => {
   self.skipWaiting();

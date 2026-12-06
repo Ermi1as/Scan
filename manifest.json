@@ -7,9 +7,30 @@
   "theme_color": "#141619",
   "icons": [
     {
-      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='44' fill='%2310b981'/%3E%3Cpath d='M48 68V48h20M144 68V48h-20M48 124v20h20M144 124v20h-20' fill='none' stroke='%23ffffff' stroke-width='11' stroke-linecap='round'/%3E%3Cline x1='42' y1='96' x2='150' y2='96' stroke='%23ffffff' stroke-width='9'/%3E%3C/svg%3E",
+      "src": "icon-192.png",
       "sizes": "192x192",
-      "type": "image/svg+xml"
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
+  ],
+  "description": "Edge-detecting document scanner, filters, OCR and PDF export — works offline.",
+  "id": "./",
+  "scope": "./",
+  "orientation": "portrait",
+  "categories": [
+    "productivity",
+    "utilities"
   ]
 }

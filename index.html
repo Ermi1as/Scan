@@ -8,6 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>SmartScan Pro — Edge-Detecting Document Scanner &amp; PDF Studio</title>
   <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='26' fill='%2310b981'/%3E%3Cpath d='M30 42V30h12M90 42V30H78M30 78v12h12M90 78v12H78' fill='none' stroke='%23fff' stroke-width='7' stroke-linecap='round'/%3E%3Crect x='36' y='46' width='48' height='28' rx='4' fill='none' stroke='%23fff' stroke-width='6'/%3E%3Cline x1='26' y1='60' x2='94' y2='60' stroke='%23a7f3d0' stroke-width='5'/%3E%3C/svg%3E" />
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js" defer></script>
@@ -574,27 +575,27 @@
     <!-- Filter Thumbnail Strip (Original | Lighten | Enhance | Magic Pro | No Shadow | B&W) -->
     <div class="filter-strip" id="studioFilterStrip">
       <div class="filter-chip" data-filter="original">
-        <img id="thumb-original" src="" alt="Original" />
+        <img id="thumb-original" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="Original" />
         <span>Original</span>
       </div>
       <div class="filter-chip" data-filter="lighten">
-        <img id="thumb-lighten" src="" alt="Lighten" />
+        <img id="thumb-lighten" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="Lighten" />
         <span>Lighten</span>
       </div>
       <div class="filter-chip" data-filter="enhance">
-        <img id="thumb-enhance" src="" alt="Enhance" />
+        <img id="thumb-enhance" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="Enhance" />
         <span>Enhance</span>
       </div>
       <div class="filter-chip active" data-filter="magic">
-        <img id="thumb-magic" src="" alt="Magic Pro" />
+        <img id="thumb-magic" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="Magic Pro" />
         <span>Magic Pro</span>
       </div>
       <div class="filter-chip" data-filter="noshadow">
-        <img id="thumb-noshadow" src="" alt="No Shadow" />
+        <img id="thumb-noshadow" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="No Shadow" />
         <span>No Shadow</span>
       </div>
       <div class="filter-chip" data-filter="bw">
-        <img id="thumb-bw" src="" alt="B&W" />
+        <img id="thumb-bw" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="B&W" />
         <span>B&amp;W Crisp</span>
       </div>
     </div>
@@ -702,6 +703,29 @@
         };
         reader.readAsDataURL(file);
       });
+    }
+
+    const MAX_SOURCE_DIM = 2400;
+    const BLANK_PX = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
+
+    function escapeHtml(str) {
+      return String(str == null ? '' : str).replace(/[&<>"']/g, (ch) => (
+        { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]
+      ));
+    }
+
+    // Reads a captured/imported photo and downsizes very large camera images so
+    // edge detection, filters and previews stay fast and never run out of memory.
+    async function readImageFile(file) {
+      const img = await loadImageFromFile(file);
+      const longest = Math.max(img.width, img.height);
+      if (longest <= MAX_SOURCE_DIM) return img;
+      const k = MAX_SOURCE_DIM / longest;
+      const c = document.createElement('canvas');
+      c.width = Math.round(img.width * k);
+      c.height = Math.round(img.height * k);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      return loadImageFromUrl(c.toDataURL('image/jpeg', 0.92));
     }
 
     function loadImageFromUrl(url) {
@@ -859,14 +883,19 @@
 
         for (let x = 0; x < dstW; x++) {
           const u = x / Math.max(1, dstW - 1);
-          const sx = Math.min(srcW - 1, Math.max(0, Math.round(lx + (rx - lx) * u)));
-          const sy = Math.min(srcH - 1, Math.max(0, Math.round(ly + (ry - ly) * u)));
-          const sIdx = (sy * srcW + sx) * 4;
+          const fx = Math.min(srcW - 1, Math.max(0, lx + (rx - lx) * u));
+          const fy = Math.min(srcH - 1, Math.max(0, ly + (ry - ly) * u));
+          const x0 = Math.floor(fx), y0 = Math.floor(fy);
+          const x1 = Math.min(srcW - 1, x0 + 1), y1 = Math.min(srcH - 1, y0 + 1);
+          const tx = fx - x0, ty = fy - y0;
+          const i00 = (y0 * srcW + x0) * 4, i10 = (y0 * srcW + x1) * 4;
+          const i01 = (y1 * srcW + x0) * 4, i11 = (y1 * srcW + x1) * 4;
+          const w00 = (1 - tx) * (1 - ty), w10 = tx * (1 - ty), w01 = (1 - tx) * ty, w11 = tx * ty;
           const dIdx = (y * dstW + x) * 4;
 
-          let r = srcData[sIdx];
-          let g = srcData[sIdx + 1];
-          let b = srcData[sIdx + 2];
+          let r = srcData[i00] * w00 + srcData[i10] * w10 + srcData[i01] * w01 + srcData[i11] * w11;
+          let g = srcData[i00 + 1] * w00 + srcData[i10 + 1] * w10 + srcData[i01 + 1] * w01 + srcData[i11 + 1] * w11;
+          let b = srcData[i00 + 2] * w00 + srcData[i10 + 2] * w10 + srcData[i01 + 2] * w01 + srcData[i11 + 2] * w11;
 
           if (filterMode === 'lighten') {
             r = Math.min(255, r * 1.15 + 18);
@@ -957,7 +986,11 @@
     const edgeCanvas = document.getElementById('edgeCanvas');
     const edgeCtx = edgeCanvas.getContext('2d');
 
+    let pendingTimestamp = false;
+
     async function startStudioWithFiles(fileList, titlePrefix = 'SmartScan', addTimestamp = false) {
+      addTimestamp = addTimestamp || pendingTimestamp;
+      pendingTimestamp = false;
       const files = Array.from(fileList || []).filter(f => f.type && f.type.startsWith('image/'));
       if (!files.length) return;
 
@@ -982,7 +1015,15 @@
     async function loadStudioPageAtIndex(idx) {
       const file = studioSession.filesQueue[idx];
       if (!file) return;
-      const img = await readImageFile(file);
+      let img;
+      try {
+        showToast('Loading image…');
+        img = await readImageFile(file);
+      } catch (err) {
+        studioOverlay.classList.remove('open');
+        showToast('Could not open this image. Please try again.');
+        return;
+      }
       studioSession.currentImg = img;
       // Automatically detect the 4 edges/corners of the document!
       studioSession.corners = detectDocumentCorners(img);
@@ -991,11 +1032,7 @@
       document.getElementById('studioSaveBtn').textContent = `Import(${studioSession.filesQueue.length})`;
 
       // Generate filter thumbnails in bottom strip
-      ['original', 'lighten', 'enhance', 'magic', 'noshadow', 'bw'].forEach(fMode => {
-        const thumbUrl = warpAndFilterDocument(img, studioSession.corners, fMode, 160);
-        const el = document.getElementById('thumb-' + fMode);
-        if (el) el.src = thumbUrl;
-      });
+      refreshFilterThumbs();
 
       document.querySelectorAll('#studioFilterStrip .filter-chip').forEach(ch => {
         ch.classList.toggle('active', ch.dataset.filter === studioSession.activeFilter);
@@ -1003,6 +1040,17 @@
 
       drawStudioCanvas();
       showToast('Auto-detected document edges — drag corners or tap ✓');
+    }
+
+    function refreshFilterThumbs() {
+      const img = studioSession.currentImg;
+      if (!img) return;
+      ['original', 'lighten', 'enhance', 'magic', 'noshadow', 'bw'].forEach(fMode => {
+        const el = document.getElementById('thumb-' + fMode);
+        if (!el) return;
+        try { el.src = warpAndFilterDocument(img, studioSession.corners, fMode, 160); }
+        catch (_) { el.src = BLANK_PX; }
+      });
     }
 
     function drawStudioCanvas() {
@@ -1108,11 +1156,7 @@
       if (studioSession.draggingCornerIdx !== -1) {
         studioSession.draggingCornerIdx = -1;
         // Refresh filter thumbnails with updated crop
-        ['original', 'lighten', 'enhance', 'magic', 'noshadow', 'bw'].forEach(fMode => {
-          const thumbUrl = warpAndFilterDocument(studioSession.currentImg, studioSession.corners, fMode, 160);
-          const el = document.getElementById('thumb-' + fMode);
-          if (el) el.src = thumbUrl;
-        });
+        refreshFilterThumbs();
       }
     }
 
@@ -1240,7 +1284,7 @@
         docModalBody.innerHTML = `
           <div class="field">
             <label>Recognized Document Text</label>
-            <textarea id="quickOcrBox" rows="8">${txt || 'No readable text found.'}</textarea>
+            <textarea id="quickOcrBox" rows="8">${escapeHtml(txt || 'No readable text found.')}</textarea>
           </div>
           <button type="button" class="btn-emerald" id="copyQuickOcrBtn">Copy Text</button>
         `;
@@ -1272,7 +1316,7 @@
           <div class="folder-left">
             <div class="folder-badge">📁</div>
             <div>
-              <div style="font-size:0.9rem;font-weight:700;color:#fff;">${f.name}</div>
+              <div style="font-size:0.9rem;font-weight:700;color:#fff;">${escapeHtml(f.name)}</div>
               <div style="font-size:0.72rem;color:var(--muted);">Folder</div>
             </div>
           </div>
@@ -1297,9 +1341,9 @@
         return `
           <div class="doc-card">
             <div class="doc-main-row">
-              <img class="doc-thumb" src="${thumb}" alt="${doc.title}" data-open-doc="${doc.id}" />
+              <img class="doc-thumb" src="${thumb}" alt="${escapeHtml(doc.title)}" data-open-doc="${doc.id}" />
               <div class="doc-info" data-open-doc="${doc.id}">
-                <div class="doc-title">${doc.title}</div>
+                <div class="doc-title">${escapeHtml(doc.title)}</div>
                 <div class="doc-meta">
                   <span>${formatMetaDate(doc.createdAt)}</span>
                   <span class="page-badge">📄 ${pageCount}</span>
@@ -1349,7 +1393,7 @@
       docModalBody.innerHTML = `
         <div class="field">
           <label for="editDocTitleInput">Document Name</label>
-          <input type="text" id="editDocTitleInput" value="${doc.title.replace(/"/g, '&quot;')}" />
+          <input type="text" id="editDocTitleInput" value="${escapeHtml(doc.title)}" />
         </div>
 
         <div style="display:grid; gap:10px; max-height:42dvh; overflow-y:auto; background:#0f1115; padding:10px; border-radius:14px; margin-bottom:10px;">
@@ -1372,7 +1416,7 @@
         <div id="ocrResultWrap" style="display:${doc.ocrText ? 'block' : 'none'}; margin-top:12px;">
           <div class="field">
             <label>Extracted Text (Editable)</label>
-            <textarea id="ocrTextArea" rows="5">${doc.ocrText || ''}</textarea>
+            <textarea id="ocrTextArea" rows="5">${escapeHtml(doc.ocrText || '')}</textarea>
           </div>
           <button type="button" class="btn-dark" id="copyOcrBtn">Copy Extracted Text</button>
         </div>
@@ -1417,6 +1461,7 @@
       }
 
       docModalBody.querySelector('#deleteDocModalBtn').addEventListener('click', () => {
+        if (!confirm('Delete this document?')) return;
         state.docs = state.docs.filter(d => d.id !== doc.id);
         saveState();
         renderAll();
@@ -1441,7 +1486,11 @@
 
       (doc.pages || []).forEach((dataUrl, idx) => {
         if (idx > 0) pdf.addPage();
-        pdf.addImage(dataUrl, 'JPEG', 8, 8, pageW - 16, pageH - 16, undefined, 'FAST');
+        const props = pdf.getImageProperties(dataUrl);
+        const boxW = pageW - 16, boxH = pageH - 16;
+        const fit = Math.min(boxW / props.width, boxH / props.height);
+        const w = props.width * fit, h = props.height * fit;
+        pdf.addImage(dataUrl, 'JPEG', (pageW - w) / 2, (pageH - h) / 2, w, h, undefined, 'FAST');
       });
 
       const fileName = `${doc.title.replace(/[^a-z0-9_-]+/gi, '_')}.pdf`;
@@ -1471,10 +1520,10 @@
       }
       const htmlDoc = `
         <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word'>
-        <head><meta charset='utf-8'><title>${doc.title}</title></head>
+        <head><meta charset='utf-8'><title>${escapeHtml(doc.title)}</title></head>
         <body style="font-family:Calibri,Arial,sans-serif;padding:24px;">
-          <h2>${doc.title}</h2>
-          <pre style="white-space:pre-wrap;font-family:Calibri,Arial,sans-serif;font-size:14px;">${textContent || '[Scanned Document Image]'}</pre>
+          <h2>${escapeHtml(doc.title)}</h2>
+          <pre style="white-space:pre-wrap;font-family:Calibri,Arial,sans-serif;font-size:14px;">${escapeHtml(textContent || '[Scanned Document Image]')}</pre>
           ${(doc.pages || []).map(p => `<p><img src="${p}" style="max-width:560px;" /></p>`).join('')}
         </body></html>`;
       const blob = new Blob(['\ufeff', htmlDoc], { type: 'application/msword' });
@@ -1557,7 +1606,7 @@
     function handleAction(act) {
       if (act === 'smart-scan') document.getElementById('cameraCaptureInput').click();
       else if (act === 'timestamp-scan') {
-        studioSession.addTimestamp = true;
+        pendingTimestamp = true;
         document.getElementById('cameraCaptureInput').click();
       } else if (act === 'import-images' || act === 'import-files') {
         document.getElementById('galleryImportInput').click();
@@ -1642,6 +1691,7 @@
         return;
       }
       const count = state.selectedIds.length;
+      if (!confirm(`Delete ${count} selected document(s)? This cannot be undone.`)) return;
       state.docs = state.docs.filter(d => !state.selectedIds.includes(d.id));
       state.selectedIds = [];
       saveState();
@@ -1697,6 +1747,7 @@
     document.getElementById('meExportAllBtn').addEventListener('click', exportBackupJson);
 
     document.getElementById('meClearAllRow').addEventListener('click', () => {
+      if (!confirm('Delete ALL scans from this device? Export a backup first if you need them.')) return;
       state.docs = [];
       state.selectedIds = [];
       saveState();
