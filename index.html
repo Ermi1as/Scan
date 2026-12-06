@@ -3,13 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#16181d" />
+  <meta name="theme-color" content="#141619" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>SmartScan Pro — Document Scanner, PDF &amp; OCR Studio</title>
+  <title>SmartScan Pro — Edge-Detecting Document Scanner &amp; PDF Studio</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='26' fill='%2310b981'/%3E%3Cpath d='M30 42V30h12M90 42V30H78M30 78v12h12M90 78v12H78' fill='none' stroke='%23fff' stroke-width='7' stroke-linecap='round'/%3E%3Crect x='36' y='46' width='48' height='28' rx='4' fill='none' stroke='%23fff' stroke-width='6'/%3E%3Cline x1='26' y1='60' x2='94' y2='60' stroke='%23a7f3d0' stroke-width='5'/%3E%3C/svg%3E" />
-  <!-- Client-side PDF & OCR Libraries (CDN with graceful offline fallback) -->
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js" defer></script>
   <style>
@@ -22,9 +21,6 @@
       --emerald: #14b8a6;
       --emerald-bright: #10b981;
       --emerald-soft: rgba(20, 184, 166, 0.16);
-      --blue-accent: #3b82f6;
-      --amber-accent: #f59e0b;
-      --rose-accent: #f43f5e;
       --text: #f3f4f6;
       --muted: #9ca3af;
       --border: #2e333c;
@@ -75,7 +71,7 @@
     .tab-panel { display: none; }
     .tab-panel.active { display: block; }
 
-    /* ---------- 8-Tool Quick Action Grid (Matches Screenshot) ---------- */
+    /* ---------- 8-Tool Quick Action Grid ---------- */
     .tools-grid {
       display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px 6px;
       margin: 6px 0 18px;
@@ -102,18 +98,28 @@
     .sec-head h3 { font-size: 1.05rem; font-weight: 800; color: #fff; }
     .sec-link { border: none; background: none; color: var(--muted); font-size: 0.8rem; font-weight: 600; cursor: pointer; }
 
+    .folder-card {
+      background: var(--surface-1); border: 1px solid var(--border);
+      border-radius: 14px; padding: 12px 14px; margin-bottom: 10px;
+      display: flex; align-items: center; justify-content: space-between; cursor: pointer;
+    }
+    .folder-left { display: flex; align-items: center; gap: 12px; }
+    .folder-badge {
+      width: 40px; height: 40px; border-radius: 11px;
+      background: rgba(16, 185, 129, 0.16); color: #10b981;
+      display: grid; place-items: center; font-size: 1.2rem;
+    }
+
     .doc-card {
       background: var(--surface-1); border: 1px solid var(--border);
       border-radius: 16px; padding: 12px; margin-bottom: 11px;
     }
-    .doc-main-row {
-      display: flex; align-items: center; gap: 12px;
-    }
+    .doc-main-row { display: flex; align-items: center; gap: 12px; }
     .doc-thumb {
       width: 58px; height: 72px; border-radius: 9px; object-fit: cover;
-      background: #2c313a; border: 1px solid #3c424d; flex-shrink: 0;
+      background: #2c313a; border: 1px solid #3c424d; flex-shrink: 0; cursor: pointer;
     }
-    .doc-info { flex: 1; min-width: 0; }
+    .doc-info { flex: 1; min-width: 0; cursor: pointer; }
     .doc-title {
       font-size: 0.92rem; font-weight: 700; color: #fff;
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
@@ -130,8 +136,6 @@
     .doc-chk {
       width: 20px; height: 20px; accent-color: var(--emerald-bright); cursor: pointer; flex-shrink: 0;
     }
-
-    /* Quick Action Pills below latest scan (Share | To Word | View) */
     .doc-quick-bar {
       display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
       margin-top: 11px; padding-top: 10px; border-top: 1px solid var(--border);
@@ -142,41 +146,37 @@
       font-size: 0.78rem; font-weight: 700; cursor: pointer;
       display: flex; align-items: center; justify-content: center; gap: 5px;
     }
-    .doc-pill-btn:active { background: var(--surface-3); }
 
-    /* ---------- Me / Account Tab (Matches Second Screenshot) ---------- */
+    /* ---------- Tools Categories (Matches Screenshot) ---------- */
+    .tools-hero {
+      background: linear-gradient(135deg, #e2e8f0, #cbd5e1);
+      color: #0f172a; border-radius: 16px; padding: 16px; margin-bottom: 16px;
+    }
+    .tools-hero h3 { font-size: 1.2rem; font-weight: 900; }
+    .tools-hero p { font-size: 0.8rem; color: #334155; margin-top: 4px; }
+    .tool-cat-title { font-size: 0.88rem; font-weight: 800; color: #fff; margin: 14px 0 10px; }
+
+    /* ---------- Me Tab ---------- */
     .pro-banner {
       background: linear-gradient(135deg, #23272f 0%, #191c22 100%);
       border: 1px solid #383e4a; border-radius: 18px; padding: 16px;
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
       margin-bottom: 12px;
     }
-    .pro-banner h4 { font-size: 0.98rem; font-weight: 800; color: #fff; }
-    .pro-banner p { font-size: 0.73rem; color: var(--muted); margin-top: 3px; }
     .btn-gold {
       border: none; border-radius: 999px; padding: 9px 15px;
       background: linear-gradient(135deg, #fde68a, #f59e0b);
       color: #1f1600; font-weight: 800; font-size: 0.8rem; cursor: pointer; flex-shrink: 0;
     }
-
     .me-stats-card {
       background: var(--surface-1); border: 1px solid var(--border);
       border-radius: 16px; padding: 14px 8px;
       display: grid; grid-template-columns: repeat(3, 1fr); text-align: center;
       margin-bottom: 12px;
     }
-    .me-stat-item { display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer; }
+    .me-stat-item { display: flex; flex-direction: column; align-items: center; gap: 5px; cursor: pointer; }
     .me-stat-lbl { font-size: 0.8rem; font-weight: 700; color: #e5e7eb; }
     .me-stat-sub { font-size: 0.68rem; color: var(--muted); }
-
-    .promo-strip {
-      background: linear-gradient(135deg, #2563eb, #38bdf8);
-      border-radius: 16px; padding: 14px 16px; margin-bottom: 12px; color: #fff;
-    }
-    .promo-strip h4 { font-size: 0.96rem; font-weight: 800; }
-    .promo-tags { display: flex; gap: 6px; margin-top: 7px; }
-    .promo-tag { background: rgba(255,255,255,0.22); padding: 3px 8px; border-radius: 6px; font-size: 0.7rem; font-weight: 700; }
-
     .menu-group {
       background: var(--surface-1); border: 1px solid var(--border);
       border-radius: 16px; padding: 4px 14px; margin-bottom: 12px;
@@ -197,8 +197,6 @@
       color: #fff; box-shadow: 0 8px 24px rgba(16, 185, 129, 0.42);
       display: grid; place-items: center; cursor: pointer;
     }
-    .fab-cam:active { transform: scale(0.94); }
-
     .bottom-nav {
       position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
       width: 100%; max-width: var(--phone-max); z-index: 40;
@@ -213,16 +211,89 @@
     }
     .nav-btn.active { color: var(--emerald); }
 
-    /* ---------- Modals & Document Editor Sheet ---------- */
+    /* ---------- Fullscreen CamScanner Studio Overlay (Import / Edge Crop / Enhance) ---------- */
+    .studio-overlay {
+      position: fixed; inset: 0; max-width: var(--phone-max); margin: 0 auto;
+      background: #121417; z-index: 90;
+      display: none; flex-direction: column;
+    }
+    .studio-overlay.open { display: flex; }
+
+    .studio-topbar {
+      padding: 12px 14px; background: #191c21; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .studio-back-btn {
+      border: none; background: none; color: #fff; font-size: 1.2rem; cursor: pointer; padding: 4px 8px;
+    }
+    .studio-title-wrap {
+      flex: 1; display: flex; align-items: center; gap: 6px; min-width: 0;
+    }
+    .studio-title-input {
+      background: transparent; border: none; border-bottom: 1px dashed #4b5563;
+      color: #fff; font-size: 0.95rem; font-weight: 700; width: 100%; outline: none; padding: 2px 0;
+    }
+    .btn-import-pill {
+      border: none; border-radius: 10px; padding: 8px 14px;
+      background: #10b981; color: #052e16; font-weight: 800; font-size: 0.84rem; cursor: pointer;
+      flex-shrink: 0;
+    }
+    .btn-import-pill:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .studio-canvas-stage {
+      flex: 1; position: relative; display: flex; align-items: center; justify-content: center;
+      padding: 14px; overflow: hidden; background: #0e1013; touch-action: none;
+    }
+    #edgeCanvas {
+      max-width: 100%; max-height: 100%; border-radius: 6px;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.6);
+    }
+
+    /* Filter Filmstrip (Matches Screenshot 1000068880) */
+    .filter-strip {
+      display: flex; gap: 8px; overflow-x: auto; padding: 10px 12px;
+      background: #191c21; border-top: 1px solid var(--border); scrollbar-width: none;
+    }
+    .filter-strip::-webkit-scrollbar { display: none; }
+    .filter-chip {
+      flex-shrink: 0; width: 68px; border-radius: 10px; overflow: hidden;
+      border: 2px solid transparent; background: var(--surface-2); cursor: pointer; text-align: center;
+    }
+    .filter-chip.active { border-color: #10b981; }
+    .filter-chip img { width: 100%; height: 46px; object-fit: cover; display: block; }
+    .filter-chip span {
+      display: block; font-size: 0.66rem; font-weight: 700; padding: 4px 2px;
+      color: #e5e7eb; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .filter-chip.active span { background: #10b981; color: #052e16; }
+
+    /* Bottom Action Toolbar inside Studio (Retake | Left | Crop | Extract Text | ✓) */
+    .studio-bottom-bar {
+      background: #141619; border-top: 1px solid var(--border);
+      padding: 8px 10px calc(10px + env(safe-area-inset-bottom));
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    }
+    .st-tool-btn {
+      flex: 1; border: none; background: transparent; color: #e5e7eb;
+      display: flex; flex-direction: column; align-items: center; gap: 4px;
+      font-size: 0.68rem; font-weight: 600; cursor: pointer; padding: 4px 0;
+    }
+    .st-confirm-btn {
+      width: 52px; height: 42px; border-radius: 12px; border: none;
+      background: #10b981; color: #052e16; font-size: 1.25rem; font-weight: 900;
+      display: grid; place-items: center; cursor: pointer; flex-shrink: 0;
+    }
+
+    /* Modals */
     .modal-backdrop {
       position: fixed; inset: 0; max-width: var(--phone-max); margin: 0 auto;
-      background: rgba(0, 0, 0, 0.75); z-index: 70;
+      background: rgba(0, 0, 0, 0.78); z-index: 110;
       display: none; align-items: flex-end; justify-content: center; padding: 10px;
     }
     .modal-backdrop.open { display: flex; }
     .modal-sheet {
       width: 100%; background: var(--surface-1); border: 1px solid var(--border);
-      border-radius: 22px; padding: 18px; max-height: 90dvh; overflow-y: auto; color: var(--text);
+      border-radius: 22px; padding: 18px; max-height: 88dvh; overflow-y: auto; color: var(--text);
     }
     .btn-emerald {
       width: 100%; border: none; border-radius: 12px; padding: 12px;
@@ -233,27 +304,18 @@
       width: 100%; border: 1px solid var(--border); border-radius: 12px; padding: 11px;
       background: var(--surface-2); color: #fff; font-weight: 700; font-size: 0.85rem; cursor: pointer;
     }
-    .filter-row {
-      display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 10px 0;
-    }
-    .filter-pill {
-      border: 1px solid var(--border); background: var(--surface-2); color: var(--muted);
-      border-radius: 10px; padding: 8px 4px; font-size: 0.75rem; font-weight: 700; cursor: pointer;
-    }
-    .filter-pill.active { border-color: var(--emerald); color: var(--emerald); background: var(--emerald-soft); }
-
     .field { margin-bottom: 12px; }
     .field label { display: block; font-size: 0.76rem; font-weight: 700; color: var(--muted); margin-bottom: 5px; }
-    .field input, .field textarea, .field select {
+    .field input, .field textarea {
       width: 100%; padding: 10px 12px; border-radius: 11px;
       border: 1px solid var(--border); background: var(--surface-2); color: #fff;
       font-size: 0.88rem; outline: none;
     }
 
     .toast {
-      position: fixed; bottom: 84px; left: 50%; transform: translateX(-50%);
+      position: fixed; bottom: 86px; left: 50%; transform: translateX(-50%);
       background: #10b981; color: #052e16; padding: 9px 16px; border-radius: 999px;
-      font-size: 0.8rem; font-weight: 800; z-index: 150; opacity: 0; pointer-events: none;
+      font-size: 0.8rem; font-weight: 800; z-index: 160; opacity: 0; pointer-events: none;
       transition: opacity .2s; max-width: calc(var(--phone-max) - 32px); text-align: center;
     }
     .toast.show { opacity: 1; }
@@ -261,7 +323,7 @@
 </head>
 <body>
 
-  <!-- Hidden Native Camera & File Inputs -->
+  <!-- Hidden Native Camera & Gallery Inputs -->
   <input type="file" id="cameraCaptureInput" accept="image/*" capture="environment" style="display:none;" />
   <input type="file" id="galleryImportInput" accept="image/*" multiple style="display:none;" />
   <input type="file" id="idCardFrontInput" accept="image/*" capture="environment" style="display:none;" />
@@ -273,7 +335,7 @@
       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
       <input type="search" id="docSearchInput" placeholder="Search scanned documents..." />
     </div>
-    <button type="button" class="top-icon-btn" id="cloudBackupTopBtn" title="Export Backup">
+    <button type="button" class="top-icon-btn" id="cloudBackupTopBtn" title="Export JSON Backup">
       <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><path d="M19.35 10.04A7.49 7.49 0 0 0 12 4C9.11 4 6.6 5.64 5.35 8.04A5.994 5.994 0 0 0 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96z"/></svg>
     </button>
     <button type="button" class="top-icon-btn pro" id="proCrownTopBtn" title="SmartScan Studio">
@@ -284,7 +346,6 @@
   <main class="container">
     <!-- ==================== TAB 1: HOME ==================== -->
     <section id="tab-home" class="tab-panel active">
-      <!-- 8-Tool Icon Grid -->
       <div class="tools-grid">
         <button type="button" class="tool-tile" data-action="smart-scan">
           <div class="tool-icon-box" style="color:#10b981;">
@@ -339,11 +400,10 @@
           <div class="tool-icon-box" style="color:#38bdf8;">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
           </div>
-          <span class="tool-lbl">All Tools</span>
+          <span class="tool-lbl">All</span>
         </button>
       </div>
 
-      <!-- Recents Header -->
       <div class="sec-head">
         <h3>Recents</h3>
         <button type="button" class="sec-link" id="viewAllFilesBtn">View All &gt;</button>
@@ -354,54 +414,86 @@
 
     <!-- ==================== TAB 2: FILES ==================== -->
     <section id="tab-files" class="tab-panel">
+      <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:14px;">
+        <button type="button" class="doc-pill-btn" data-action="import-files" style="flex-direction:column;padding:12px 6px;">
+          <span style="font-size:1.2rem;">📁</span><span>Import Files</span>
+        </button>
+        <button type="button" class="doc-pill-btn" data-action="import-images" style="flex-direction:column;padding:12px 6px;">
+          <span style="font-size:1.2rem;">🖼️</span><span>Import Images</span>
+        </button>
+        <button type="button" class="doc-pill-btn" id="createFolderBtn" style="flex-direction:column;padding:12px 6px;">
+          <span style="font-size:1.2rem;">➕</span><span>New Folder</span>
+        </button>
+      </div>
+
       <div class="sec-head">
-        <h3>All Scanned Documents (<span id="filesTotalCount">0</span>)</h3>
+        <h3>All (<span id="filesTotalCount">0</span>)</h3>
         <div style="display:flex; gap:6px;">
-          <button type="button" class="doc-pill-btn" id="mergeSelectedBtn" style="padding:6px 10px;background:#10b981;color:#052e16;">Merge Selected</button>
+          <button type="button" class="doc-pill-btn" id="mergeSelectedBtn" style="padding:6px 10px;background:#10b981;color:#052e16;">Merge</button>
           <button type="button" class="doc-pill-btn" id="deleteSelectedBtn" style="padding:6px 10px;color:#fda4af;">Delete</button>
         </div>
       </div>
+
+      <div id="foldersContainer"></div>
       <div id="allFilesContainer"></div>
     </section>
 
     <!-- ==================== TAB 3: TOOLS ==================== -->
     <section id="tab-tools" class="tab-panel">
-      <div class="sec-head">
-        <h3>Document &amp; PDF Toolkit</h3>
+      <div class="tools-hero">
+        <h3>SmartScan AI ✦</h3>
+        <p>Automatic edge detection, perspective straightening, shadow removal &amp; OCR workflows.</p>
       </div>
 
-      <div class="menu-group">
-        <div class="menu-row" data-action="smart-scan">
-          <div class="menu-left"><span>📷</span><span>Smart Document Camera Scan</span></div>
-          <span class="menu-right">&rsaquo;</span>
-        </div>
-        <div class="menu-row" data-action="id-cards">
-          <div class="menu-left"><span>🪪</span><span>ID Card Maker (Front &amp; Back on 1 Page)</span></div>
-          <span class="menu-right">&rsaquo;</span>
-        </div>
-        <div class="menu-row" data-action="extract-text">
-          <div class="menu-left"><span>📝</span><span>OCR Extract Text from Image</span></div>
-          <span class="menu-right">&rsaquo;</span>
-        </div>
-        <div class="menu-row" data-action="pdf-tools">
-          <div class="menu-left"><span>📄</span><span>Export Selected Scans to PDF</span></div>
-          <span class="menu-right">&rsaquo;</span>
-        </div>
-        <div class="menu-row" data-action="merge-pdf">
-          <div class="menu-left"><span>🔗</span><span>Merge Multiple Scans into One Document</span></div>
-          <span class="menu-right">&rsaquo;</span>
-        </div>
+      <div class="tool-cat-title">Scan</div>
+      <div class="tools-grid">
+        <button type="button" class="tool-tile" data-action="smart-scan">
+          <div class="tool-icon-box" style="color:#10b981;">📷</div>
+          <span class="tool-lbl">Smart Scan</span>
+        </button>
+        <button type="button" class="tool-tile" data-action="id-cards">
+          <div class="tool-icon-box" style="color:#2dd4bf;">🪪</div>
+          <span class="tool-lbl">ID Cards</span>
+        </button>
+        <button type="button" class="tool-tile" data-action="extract-text">
+          <div class="tool-icon-box" style="color:#34d399;">📝</div>
+          <span class="tool-lbl">Extract Text</span>
+        </button>
+        <button type="button" class="tool-tile" data-action="timestamp-scan">
+          <div class="tool-icon-box" style="color:#60a5fa;">🕒</div>
+          <span class="tool-lbl">Timestamp</span>
+        </button>
+      </div>
+
+      <div class="tool-cat-title">Convert &amp; Edit</div>
+      <div class="tools-grid">
+        <button type="button" class="tool-tile" data-action="to-word">
+          <div class="tool-icon-box" style="color:#3b82f6;">📘</div>
+          <span class="tool-lbl">To Word</span>
+        </button>
+        <button type="button" class="tool-tile" data-action="pdf-tools">
+          <div class="tool-icon-box" style="color:#f43f5e;">📕</div>
+          <span class="tool-lbl">To PDF</span>
+        </button>
+        <button type="button" class="tool-tile" data-action="add-watermark">
+          <div class="tool-icon-box" style="color:#a78bfa;">💧</div>
+          <span class="tool-lbl">Watermark</span>
+        </button>
+        <button type="button" class="tool-tile" data-action="merge-pdf">
+          <div class="tool-icon-box" style="color:#fbbf24;">🔗</div>
+          <span class="tool-lbl">Merge PDF</span>
+        </button>
       </div>
     </section>
 
-    <!-- ==================== TAB 4: ME / SETTINGS ==================== -->
+    <!-- ==================== TAB 4: ME ==================== -->
     <section id="tab-me" class="tab-panel">
       <div class="pro-banner">
         <div>
           <h4>SmartScan Studio</h4>
-          <p>Offline PDF, OCR Text &amp; ID Card Layout</p>
+          <p>Auto Edge Detection, Perspective Crop &amp; OCR</p>
         </div>
-        <button type="button" class="btn-gold" id="quickNewScanMeBtn">+ New Scan</button>
+        <button type="button" class="btn-gold" id="quickNewScanMeBtn">+ Scan Now</button>
       </div>
 
       <div class="me-stats-card">
@@ -422,27 +514,14 @@
         </div>
       </div>
 
-      <div class="promo-strip">
-        <h4>SmartScan Document Engine</h4>
-        <div class="promo-tags">
-          <span class="promo-tag">B&amp;W Magic Filter</span>
-          <span class="promo-tag">PDF &amp; Word Export</span>
-          <span class="promo-tag">CR80 ID Layout</span>
-        </div>
-      </div>
-
       <div class="menu-group">
         <div class="menu-row" id="meDefaultFilterRow">
-          <div class="menu-left"><span>🎨</span><span>Default Scan Filter</span></div>
-          <span class="menu-right"><span id="defaultFilterLabel">Magic Color</span> &rsaquo;</span>
+          <div class="menu-left"><span>✨</span><span>Default Enhancement Filter</span></div>
+          <span class="menu-right"><span id="defaultFilterLabel">Magic Pro</span> &rsaquo;</span>
         </div>
         <div class="menu-row" id="mePageSizeRow">
           <div class="menu-left"><span>📐</span><span>PDF Page Size</span></div>
           <span class="menu-right"><span id="pdfPageSizeLabel">A4</span> &rsaquo;</span>
-        </div>
-        <div class="menu-row" data-action="smart-scan">
-          <div class="menu-left"><span>📷</span><span>Scan New Document</span></div>
-          <span class="menu-right">&rsaquo;</span>
         </div>
         <div class="menu-row" id="meClearAllRow">
           <div class="menu-left"><span style="color:#fda4af;">🗑️</span><span style="color:#fda4af;">Clear All Local Scans</span></div>
@@ -457,7 +536,7 @@
     <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
   </button>
 
-  <!-- Bottom 4-Tab Bar (Home, Files, Tools, Me) -->
+  <!-- Bottom 4-Tab Bar -->
   <nav class="bottom-nav">
     <button type="button" class="nav-btn active" data-tab="home">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
@@ -477,11 +556,72 @@
     </button>
   </nav>
 
-  <!-- ==================== DOCUMENT EDITOR / VIEWER MODAL ==================== -->
+  <!-- ==================== FULLSCREEN EDGE-DETECTION & ENHANCEMENT STUDIO ==================== -->
+  <div class="studio-overlay" id="studioOverlay">
+    <div class="studio-topbar">
+      <button type="button" class="studio-back-btn" id="studioCloseBtn">←</button>
+      <div class="studio-title-wrap">
+        <input type="text" class="studio-title-input" id="studioTitleInput" value="SmartScan 12-06-2026" />
+        <span style="color:#9ca3af;font-size:0.85rem;">✎</span>
+      </div>
+      <button type="button" class="btn-import-pill" id="studioSaveBtn">Save (1)</button>
+    </div>
+
+    <div class="studio-canvas-stage" id="studioCanvasStage">
+      <canvas id="edgeCanvas"></canvas>
+    </div>
+
+    <!-- Filter Thumbnail Strip (Original | Lighten | Enhance | Magic Pro | No Shadow | B&W) -->
+    <div class="filter-strip" id="studioFilterStrip">
+      <div class="filter-chip" data-filter="original">
+        <img id="thumb-original" src="" alt="Original" />
+        <span>Original</span>
+      </div>
+      <div class="filter-chip" data-filter="lighten">
+        <img id="thumb-lighten" src="" alt="Lighten" />
+        <span>Lighten</span>
+      </div>
+      <div class="filter-chip" data-filter="enhance">
+        <img id="thumb-enhance" src="" alt="Enhance" />
+        <span>Enhance</span>
+      </div>
+      <div class="filter-chip active" data-filter="magic">
+        <img id="thumb-magic" src="" alt="Magic Pro" />
+        <span>Magic Pro</span>
+      </div>
+      <div class="filter-chip" data-filter="noshadow">
+        <img id="thumb-noshadow" src="" alt="No Shadow" />
+        <span>No Shadow</span>
+      </div>
+      <div class="filter-chip" data-filter="bw">
+        <img id="thumb-bw" src="" alt="B&W" />
+        <span>B&amp;W Crisp</span>
+      </div>
+    </div>
+
+    <!-- Bottom Studio Bar (Retake | Left | Auto-Edge / Crop | Extract Text | ✓) -->
+    <div class="studio-bottom-bar">
+      <button type="button" class="st-tool-btn" id="stRetakeBtn">
+        <span style="font-size:1.1rem;">📷</span><span>Retake</span>
+      </button>
+      <button type="button" class="st-tool-btn" id="stRotateBtn">
+        <span style="font-size:1.1rem;">↺</span><span>Left 90°</span>
+      </button>
+      <button type="button" class="st-tool-btn" id="stToggleCropModeBtn">
+        <span style="font-size:1.1rem;color:#10b981;">⬚</span><span id="stCropModeLbl">Adjust Edges</span>
+      </button>
+      <button type="button" class="st-tool-btn" id="stOcrNowBtn">
+        <span style="font-size:1.1rem;">[T]</span><span>Extract Text</span>
+      </button>
+      <button type="button" class="st-confirm-btn" id="stConfirmTickBtn" title="Apply Crop & Save">✓</button>
+    </div>
+  </div>
+
+  <!-- ==================== DOCUMENT VIEWER / EXPORT MODAL ==================== -->
   <div class="modal-backdrop" id="docModal">
     <div class="modal-sheet">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-        <h3 style="font-size:1rem; font-weight:800;" id="docModalTitle">Document Viewer</h3>
+        <h3 style="font-size:1rem; font-weight:800;" id="docModalTitle">Document</h3>
         <button type="button" id="closeDocModalBtn" style="border:none;background:none;color:#fff;font-size:1.3rem;cursor:pointer;">✕</button>
       </div>
       <div id="docModalBody"></div>
@@ -494,9 +634,13 @@
     // =========================================================================
     // STORAGE & STATE
     // =========================================================================
-    const STORAGE_KEY = 'smartscan_pro_docs_v1';
+    const STORAGE_KEY = 'smartscan_pro_v2';
     let state = {
       docs: [],
+      folders: [
+        { id: 'fld_signed', name: 'Signed Documents' },
+        { id: 'fld_id', name: 'ID Folder' }
+      ],
       selectedIds: [],
       defaultFilter: 'magic',
       pageSize: 'a4'
@@ -514,11 +658,12 @@
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify({
           docs: state.docs,
+          folders: state.folders,
           defaultFilter: state.defaultFilter,
           pageSize: state.pageSize
         }));
       } catch (_) {
-        showToast('Storage full — export old scans to PDF');
+        showToast('Local storage full — export older documents to PDF');
       }
     }
 
@@ -543,9 +688,9 @@
     }
 
     // =========================================================================
-    // IMAGE PROCESSING ENGINE (Original | Magic Color | B&W Document | Grayscale)
+    // AUTOMATIC DOCUMENT EDGE DETECTION & PERSPECTIVE WARP ENGINE
     // =========================================================================
-    function readImageFile(file) {
+    function loadImageFromFile(file) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onerror = () => reject(new Error('Failed to read image'));
@@ -559,64 +704,233 @@
       });
     }
 
-    function renderFilteredDataUrl(img, filterMode = 'magic', maxDim = 1280) {
-      let w = img.width || 800;
-      let h = img.height || 1000;
-      if (w > maxDim || h > maxDim) {
-        if (w >= h) { h = Math.round((h * maxDim) / w); w = maxDim; }
-        else { w = Math.round((w * maxDim) / h); h = maxDim; }
-      }
-      const canvas = document.createElement('canvas');
-      canvas.width = w;
-      canvas.height = h;
-      const ctx = canvas.getContext('2d');
-      ctx.drawImage(img, 0, 0, w, h);
-
-      if (filterMode !== 'original') {
-        const imgData = ctx.getImageData(0, 0, w, h);
-        const d = imgData.data;
-        for (let i = 0; i < d.length; i += 4) {
-          const r = d[i], g = d[i + 1], b = d[i + 2];
-          if (filterMode === 'grayscale') {
-            const lum = 0.299 * r + 0.587 * g + 0.114 * b;
-            d[i] = d[i + 1] = d[i + 2] = lum;
-          } else if (filterMode === 'bw') {
-            const lum = 0.299 * r + 0.587 * g + 0.114 * b;
-            const v = lum > 138 ? 255 : (lum < 85 ? 15 : Math.min(255, Math.max(0, (lum - 110) * 3.2 + 128)));
-            d[i] = d[i + 1] = d[i + 2] = v;
-          } else if (filterMode === 'magic') {
-            // Boost document contrast & brighten paper background while keeping ink crisp
-            const boost = (c) => Math.min(255, Math.max(0, (c - 118) * 1.38 + 136));
-            d[i] = boost(r);
-            d[i + 1] = boost(g);
-            d[i + 2] = boost(b);
-          }
-        }
-        ctx.putImageData(imgData, 0, 0);
-      }
-      return canvas.toDataURL('image/jpeg', 0.84);
+    function loadImageFromUrl(url) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onerror = () => reject(new Error('Invalid image URL'));
+        img.onload = () => resolve(img);
+        img.src = url;
+      });
     }
 
-    // Create side-by-side / top-and-bottom CR80 ID Card sheet on a single A4 page
+    /**
+     * Automatically detects the 4 corners [TL, TR, BR, BL] (normalized 0..1) of a bright/contrasting
+     * document sheet on a darker or textured background (like a desk, carpet, or table).
+     */
+    function detectDocumentCorners(img) {
+      const w = 180;
+      const aspect = (img.height || 1) / (img.width || 1);
+      const h = Math.max(80, Math.round(w * aspect));
+      const c = document.createElement('canvas');
+      c.width = w;
+      c.height = h;
+      const ctx = c.getContext('2d');
+      ctx.drawImage(img, 0, 0, w, h);
+      const data = ctx.getImageData(0, 0, w, h).data;
+
+      // Compute luminance & border background statistics
+      const lum = new Float32Array(w * h);
+      let borderSum = 0;
+      let borderCount = 0;
+      for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+          const idx = (y * w + x) * 4;
+          const v = 0.299 * data[idx] + 0.587 * data[idx + 1] + 0.114 * data[idx + 2];
+          lum[y * w + x] = v;
+          if (x < 6 || x >= w - 6 || y < 6 || y >= h - 6) {
+            borderSum += v;
+            borderCount++;
+          }
+        }
+      }
+      const bgMean = borderSum / Math.max(1, borderCount);
+
+      // Compute gradient magnitude + paper brightness mask
+      const mask = new Uint8Array(w * h);
+      for (let y = 2; y < h - 2; y++) {
+        for (let x = 2; x < w - 2; x++) {
+          const i = y * w + x;
+          const v = lum[i];
+          const gx = Math.abs(lum[i + 1] - lum[i - 1]);
+          const gy = Math.abs(lum[i + w] - lum[i - w]);
+          const grad = gx + gy;
+          const diffFromBg = Math.abs(v - bgMean);
+          // Paper pixels stand out clearly in brightness/contrast from the surrounding surface
+          if (diffFromBg > 34 || grad > 48) {
+            mask[i] = 1;
+          }
+        }
+      }
+
+      // Find extreme quadrilateral corners (min/max of x+y and x-y) among foreground paper pixels
+      let tl = null, tr = null, br = null, bl = null;
+      let minSum = Infinity, maxSum = -Infinity, minDiff = Infinity, maxDiff = -Infinity;
+      let fgCount = 0;
+
+      const marginX = Math.round(w * 0.04);
+      const marginY = Math.round(h * 0.04);
+
+      for (let y = marginY; y < h - marginY; y++) {
+        for (let x = marginX; x < w - marginX; x++) {
+          const i = y * w + x;
+          if (!mask[i]) continue;
+          // Require 3x3 neighborhood support so isolated noise speckles are ignored
+          let neigh = 0;
+          for (let dy = -1; dy <= 1; dy++) {
+            for (let dx = -1; dx <= 1; dx++) {
+              if (mask[(y + dy) * w + (x + dx)]) neigh++;
+            }
+          }
+          if (neigh < 5) continue;
+          fgCount++;
+
+          const sum = x + y;
+          const diff = x - y;
+          if (sum < minSum) { minSum = sum; tl = { x: x / w, y: y / h }; }
+          if (diff > maxDiff) { maxDiff = diff; tr = { x: x / w, y: y / h }; }
+          if (sum > maxSum) { maxSum = sum; br = { x: x / w, y: y / h }; }
+          if (diff < minDiff) { minDiff = diff; bl = { x: x / w, y: y / h }; }
+        }
+      }
+
+      // Validate detected quad covers a reasonable document area (12%..95% of frame)
+      if (tl && tr && br && bl && fgCount > w * h * 0.08) {
+        const quadW = Math.hypot((tr.x - tl.x) * w, (tr.y - tl.y) * h);
+        const quadH = Math.hypot((bl.x - tl.x) * w, (bl.y - tl.y) * h);
+        if (quadW > w * 0.25 && quadH > h * 0.25) {
+          return [tl, tr, br, bl];
+        }
+      }
+
+      // Fallback default inset rectangle if scene is already tightly cropped
+      return [
+        { x: 0.08, y: 0.08 },
+        { x: 0.92, y: 0.08 },
+        { x: 0.92, y: 0.92 },
+        { x: 0.08, y: 0.92 }
+      ];
+    }
+
+    /**
+     * Bilinear / Homography-style perspective unwarp from arbitrary 4 corners [TL, TR, BR, BL]
+     * into a straight rectangular document image, then applies the chosen enhancement filter.
+     */
+    function warpAndFilterDocument(img, corners, filterMode = 'magic', maxOutDim = 1350) {
+      const srcW = img.width;
+      const srcH = img.height;
+      const p0 = { x: corners[0].x * srcW, y: corners[0].y * srcH }; // TL
+      const p1 = { x: corners[1].x * srcW, y: corners[1].y * srcH }; // TR
+      const p2 = { x: corners[2].x * srcW, y: corners[2].y * srcH }; // BR
+      const p3 = { x: corners[3].x * srcW, y: corners[3].y * srcH }; // BL
+
+      const topW = Math.hypot(p1.x - p0.x, p1.y - p0.y);
+      const botW = Math.hypot(p2.x - p3.x, p2.y - p3.y);
+      const leftH = Math.hypot(p3.x - p0.x, p3.y - p0.y);
+      const rightH = Math.hypot(p2.x - p1.x, p2.y - p1.y);
+
+      let dstW = Math.max(120, Math.round(Math.max(topW, botW)));
+      let dstH = Math.max(120, Math.round(Math.max(leftH, rightH)));
+      if (dstW > maxOutDim || dstH > maxOutDim) {
+        if (dstW >= dstH) { dstH = Math.round((dstH * maxOutDim) / dstW); dstW = maxOutDim; }
+        else { dstW = Math.round((dstW * maxOutDim) / dstH); dstH = maxOutDim; }
+      }
+
+      const srcCanvas = document.createElement('canvas');
+      srcCanvas.width = srcW;
+      srcCanvas.height = srcH;
+      const sCtx = srcCanvas.getContext('2d');
+      sCtx.drawImage(img, 0, 0);
+      const srcData = sCtx.getImageData(0, 0, srcW, srcH).data;
+
+      const dstCanvas = document.createElement('canvas');
+      dstCanvas.width = dstW;
+      dstCanvas.height = dstH;
+      const dCtx = dstCanvas.getContext('2d');
+      const outImg = dCtx.createImageData(dstW, dstH);
+      const out = outImg.data;
+
+      // Bilinear corner interpolation maps normalized (u, v) on rectangle to (sx, sy) in source quad
+      for (let y = 0; y < dstH; y++) {
+        const v = y / Math.max(1, dstH - 1);
+        const lx = p0.x + (p3.x - p0.x) * v;
+        const ly = p0.y + (p3.y - p0.y) * v;
+        const rx = p1.x + (p2.x - p1.x) * v;
+        const ry = p1.y + (p2.y - p1.y) * v;
+
+        for (let x = 0; x < dstW; x++) {
+          const u = x / Math.max(1, dstW - 1);
+          const sx = Math.min(srcW - 1, Math.max(0, Math.round(lx + (rx - lx) * u)));
+          const sy = Math.min(srcH - 1, Math.max(0, Math.round(ly + (ry - ly) * u)));
+          const sIdx = (sy * srcW + sx) * 4;
+          const dIdx = (y * dstW + x) * 4;
+
+          let r = srcData[sIdx];
+          let g = srcData[sIdx + 1];
+          let b = srcData[sIdx + 2];
+
+          if (filterMode === 'lighten') {
+            r = Math.min(255, r * 1.15 + 18);
+            g = Math.min(255, g * 1.15 + 18);
+            b = Math.min(255, b * 1.15 + 18);
+          } else if (filterMode === 'enhance') {
+            const c = (val) => Math.min(255, Math.max(0, (val - 120) * 1.28 + 132));
+            r = c(r); g = c(g); b = c(b);
+          } else if (filterMode === 'magic') {
+            const c = (val) => Math.min(255, Math.max(0, (val - 115) * 1.48 + 146));
+            r = c(r); g = c(g); b = c(b);
+          } else if (filterMode === 'noshadow') {
+            const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+            const lift = lum > 110 ? 255 : Math.max(0, lum * 1.5);
+            const ratio = lum > 1 ? lift / lum : 1;
+            r = Math.min(255, r * ratio);
+            g = Math.min(255, g * ratio);
+            b = Math.min(255, b * ratio);
+          } else if (filterMode === 'bw') {
+            const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+            const bwVal = lum > 136 ? 255 : (lum < 88 ? 12 : Math.min(255, Math.max(0, (lum - 112) * 3.4 + 128)));
+            r = g = b = bwVal;
+          }
+
+          out[dIdx] = r;
+          out[dIdx + 1] = g;
+          out[dIdx + 2] = b;
+          out[dIdx + 3] = 255;
+        }
+      }
+
+      dCtx.putImageData(outImg, 0, 0);
+      return dstCanvas.toDataURL('image/jpeg', 0.86);
+    }
+
+    function rotateImage90CCW(img) {
+      return new Promise((resolve) => {
+        const c = document.createElement('canvas');
+        c.width = img.height;
+        c.height = img.width;
+        const ctx = c.getContext('2d');
+        ctx.translate(0, c.height);
+        ctx.rotate(-Math.PI / 2);
+        ctx.drawImage(img, 0, 0);
+        loadImageFromUrl(c.toDataURL('image/jpeg', 0.92)).then(resolve);
+      });
+    }
+
     function composeIdCardSheet(frontImg, backImg) {
       const canvas = document.createElement('canvas');
       canvas.width = 1240;
-      canvas.height = 1754; // A4 proportion
+      canvas.height = 1754;
       const ctx = canvas.getContext('2d');
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
       const cardW = 760;
-      const cardH = 480; // CR80 85.6mm x 54mm ratio
+      const cardH = 480;
       const x = Math.round((canvas.width - cardW) / 2);
-
-      // Front Card
       ctx.drawImage(frontImg, x, 260, cardW, cardH);
       ctx.strokeStyle = '#cbd5e1';
       ctx.lineWidth = 3;
       ctx.strokeRect(x, 260, cardW, cardH);
 
-      // Back Card
       if (backImg) {
         ctx.drawImage(backImg, x, 880, cardW, cardH);
         ctx.strokeRect(x, 880, cardW, cardH);
@@ -625,7 +939,322 @@
     }
 
     // =========================================================================
-    // RENDER RECENTS, ALL FILES & STATS
+    // INTERACTIVE EDGE-DETECTION STUDIO (Matches Screenshots 1000068879 & 8880)
+    // =========================================================================
+    let studioSession = {
+      filesQueue: [],
+      processedPages: [],
+      rawPages: [],
+      currentImg: null,
+      corners: [],
+      activeFilter: 'magic',
+      showEdgeOverlay: true,
+      draggingCornerIdx: -1,
+      addTimestamp: false
+    };
+
+    const studioOverlay = document.getElementById('studioOverlay');
+    const edgeCanvas = document.getElementById('edgeCanvas');
+    const edgeCtx = edgeCanvas.getContext('2d');
+
+    async function startStudioWithFiles(fileList, titlePrefix = 'SmartScan', addTimestamp = false) {
+      const files = Array.from(fileList || []).filter(f => f.type && f.type.startsWith('image/'));
+      if (!files.length) return;
+
+      studioSession = {
+        filesQueue: files,
+        currentIndex: 0,
+        processedPages: [],
+        rawPages: [],
+        currentImg: null,
+        corners: [],
+        activeFilter: state.defaultFilter || 'magic',
+        showEdgeOverlay: true,
+        draggingCornerIdx: -1,
+        addTimestamp
+      };
+
+      document.getElementById('studioTitleInput').value = `${titlePrefix} ${formatScanTimestamp(Date.now())}`;
+      studioOverlay.classList.add('open');
+      await loadStudioPageAtIndex(0);
+    }
+
+    async function loadStudioPageAtIndex(idx) {
+      const file = studioSession.filesQueue[idx];
+      if (!file) return;
+      const img = await readImageFile(file);
+      studioSession.currentImg = img;
+      // Automatically detect the 4 edges/corners of the document!
+      studioSession.corners = detectDocumentCorners(img);
+      studioSession.showEdgeOverlay = true;
+      document.getElementById('stCropModeLbl').textContent = 'Apply Crop';
+      document.getElementById('studioSaveBtn').textContent = `Import(${studioSession.filesQueue.length})`;
+
+      // Generate filter thumbnails in bottom strip
+      ['original', 'lighten', 'enhance', 'magic', 'noshadow', 'bw'].forEach(fMode => {
+        const thumbUrl = warpAndFilterDocument(img, studioSession.corners, fMode, 160);
+        const el = document.getElementById('thumb-' + fMode);
+        if (el) el.src = thumbUrl;
+      });
+
+      document.querySelectorAll('#studioFilterStrip .filter-chip').forEach(ch => {
+        ch.classList.toggle('active', ch.dataset.filter === studioSession.activeFilter);
+      });
+
+      drawStudioCanvas();
+      showToast('Auto-detected document edges — drag corners or tap ✓');
+    }
+
+    function drawStudioCanvas() {
+      const img = studioSession.currentImg;
+      if (!img) return;
+      const stage = document.getElementById('studioCanvasStage');
+      const maxW = Math.max(260, stage.clientWidth - 28);
+      const maxH = Math.max(260, stage.clientHeight - 28);
+      const scale = Math.min(maxW / img.width, maxH / img.height);
+      const cw = Math.round(img.width * scale);
+      const ch = Math.round(img.height * scale);
+
+      edgeCanvas.width = cw;
+      edgeCanvas.height = ch;
+
+      if (studioSession.showEdgeOverlay) {
+        // Draw original image with shaded outer mask + bright green 4-edge polygon + draggable corner handles
+        edgeCtx.drawImage(img, 0, 0, cw, ch);
+
+        const pts = studioSession.corners.map(c => ({ x: c.x * cw, y: c.y * ch }));
+
+        // Darken outside the detected document polygon
+        edgeCtx.save();
+        edgeCtx.fillStyle = 'rgba(0, 0, 0, 0.45)';
+        edgeCtx.beginPath();
+        edgeCtx.rect(0, 0, cw, ch);
+        edgeCtx.moveTo(pts[0].x, pts[0].y);
+        edgeCtx.lineTo(pts[3].x, pts[3].y);
+        edgeCtx.lineTo(pts[2].x, pts[2].y);
+        edgeCtx.lineTo(pts[1].x, pts[1].y);
+        edgeCtx.closePath();
+        edgeCtx.fill('evenodd');
+        edgeCtx.restore();
+
+        // Draw crisp emerald edge lines connecting all 4 corners
+        edgeCtx.strokeStyle = '#10b981';
+        edgeCtx.lineWidth = 3;
+        edgeCtx.beginPath();
+        edgeCtx.moveTo(pts[0].x, pts[0].y);
+        pts.slice(1).forEach(p => edgeCtx.lineTo(p.x, p.y));
+        edgeCtx.closePath();
+        edgeCtx.stroke();
+
+        // Draw 4 corner handles + edge midpoints
+        pts.forEach((p) => {
+          edgeCtx.fillStyle = '#10b981';
+          edgeCtx.beginPath();
+          edgeCtx.arc(p.x, p.y, 11, 0, Math.PI * 2);
+          edgeCtx.fill();
+          edgeCtx.strokeStyle = '#ffffff';
+          edgeCtx.lineWidth = 2.5;
+          edgeCtx.stroke();
+        });
+      } else {
+        // Draw straightened & enhanced preview
+        const previewUrl = warpAndFilterDocument(img, studioSession.corners, studioSession.activeFilter, 900);
+        const pImg = new Image();
+        pImg.onload = () => {
+          const pScale = Math.min(maxW / pImg.width, maxH / pImg.height);
+          edgeCanvas.width = Math.round(pImg.width * pScale);
+          edgeCanvas.height = Math.round(pImg.height * pScale);
+          edgeCtx.drawImage(pImg, 0, 0, edgeCanvas.width, edgeCanvas.height);
+        };
+        pImg.src = previewUrl;
+      }
+    }
+
+    // Touch & Mouse Dragging for the 4 Detected Document Corners
+    function getPointerNormPos(evt) {
+      const rect = edgeCanvas.getBoundingClientRect();
+      const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
+      const clientY = evt.touches ? evt.touches[0].clientY : evt.clientY;
+      return {
+        x: Math.min(0.99, Math.max(0.01, (clientX - rect.left) / rect.width)),
+        y: Math.min(0.99, Math.max(0.01, (clientY - rect.top) / rect.height))
+      };
+    }
+
+    function onPointerDownCanvas(evt) {
+      if (!studioSession.showEdgeOverlay) return;
+      const pos = getPointerNormPos(evt);
+      let bestIdx = -1;
+      let bestDist = 0.12;
+      studioSession.corners.forEach((c, i) => {
+        const d = Math.hypot(c.x - pos.x, c.y - pos.y);
+        if (d < bestDist) { bestDist = d; bestIdx = i; }
+      });
+      if (bestIdx !== -1) {
+        studioSession.draggingCornerIdx = bestIdx;
+        evt.preventDefault();
+      }
+    }
+
+    function onPointerMoveCanvas(evt) {
+      if (studioSession.draggingCornerIdx === -1) return;
+      evt.preventDefault();
+      const pos = getPointerNormPos(evt);
+      studioSession.corners[studioSession.draggingCornerIdx] = pos;
+      drawStudioCanvas();
+    }
+
+    function onPointerUpCanvas() {
+      if (studioSession.draggingCornerIdx !== -1) {
+        studioSession.draggingCornerIdx = -1;
+        // Refresh filter thumbnails with updated crop
+        ['original', 'lighten', 'enhance', 'magic', 'noshadow', 'bw'].forEach(fMode => {
+          const thumbUrl = warpAndFilterDocument(studioSession.currentImg, studioSession.corners, fMode, 160);
+          const el = document.getElementById('thumb-' + fMode);
+          if (el) el.src = thumbUrl;
+        });
+      }
+    }
+
+    edgeCanvas.addEventListener('mousedown', onPointerDownCanvas);
+    window.addEventListener('mousemove', onPointerMoveCanvas);
+    window.addEventListener('mouseup', onPointerUpCanvas);
+    edgeCanvas.addEventListener('touchstart', onPointerDownCanvas, { passive: false });
+    window.addEventListener('touchmove', onPointerMoveCanvas, { passive: false });
+    window.addEventListener('touchend', onPointerUpCanvas);
+
+    // Filter Strip Selection
+    document.querySelectorAll('#studioFilterStrip .filter-chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        document.querySelectorAll('#studioFilterStrip .filter-chip').forEach(c => c.classList.remove('active'));
+        chip.classList.add('active');
+        studioSession.activeFilter = chip.dataset.filter;
+        studioSession.showEdgeOverlay = false;
+        document.getElementById('stCropModeLbl').textContent = 'Adjust Edges';
+        drawStudioCanvas();
+      });
+    });
+
+    // Toggle between Edge Crop Polygon and Straightened Preview
+    document.getElementById('stToggleCropModeBtn').addEventListener('click', () => {
+      studioSession.showEdgeOverlay = !studioSession.showEdgeOverlay;
+      document.getElementById('stCropModeLbl').textContent = studioSession.showEdgeOverlay ? 'Apply Crop' : 'Adjust Edges';
+      drawStudioCanvas();
+    });
+
+    // Rotate 90 degrees CCW
+    document.getElementById('stRotateBtn').addEventListener('click', async () => {
+      if (!studioSession.currentImg) return;
+      studioSession.currentImg = await rotateImage90CCW(studioSession.currentImg);
+      studioSession.corners = detectDocumentCorners(studioSession.currentImg);
+      drawStudioCanvas();
+    });
+
+    document.getElementById('stRetakeBtn').addEventListener('click', () => {
+      document.getElementById('cameraCaptureInput').click();
+    });
+
+    document.getElementById('studioCloseBtn').addEventListener('click', () => {
+      studioOverlay.classList.remove('open');
+    });
+
+    async function commitCurrentStudioPageAndAdvance(saveAndClose = false) {
+      if (!studioSession.currentImg) return;
+      let finalUrl = warpAndFilterDocument(studioSession.currentImg, studioSession.corners, studioSession.activeFilter, 1350);
+      const rawUrl = warpAndFilterDocument(studioSession.currentImg, studioSession.corners, 'original', 1350);
+
+      if (studioSession.addTimestamp) {
+        const tImg = await loadImageFromUrl(finalUrl);
+        const c = document.createElement('canvas');
+        c.width = tImg.width; c.height = tImg.height;
+        const ctx = c.getContext('2d');
+        ctx.drawImage(tImg, 0, 0);
+        ctx.fillStyle = 'rgba(0,0,0,0.65)';
+        ctx.fillRect(16, c.height - 48, 330, 34);
+        ctx.fillStyle = '#10b981';
+        ctx.font = 'bold 18px sans-serif';
+        ctx.fillText(`Scanned: ${new Date().toLocaleString()}`, 26, c.height - 25);
+        finalUrl = c.toDataURL('image/jpeg', 0.86);
+      }
+
+      studioSession.processedPages.push(finalUrl);
+      studioSession.rawPages.push(rawUrl);
+
+      const nextIdx = studioSession.currentIndex + 1;
+      if (!saveAndClose && nextIdx < studioSession.filesQueue.length) {
+        studioSession.currentIndex = nextIdx;
+        await loadStudioPageAtIndex(nextIdx);
+        return;
+      }
+
+      // If user tapped Import(N) while remaining pages haven't been previewed yet, auto-detect & warp them too
+      while (studioSession.processedPages.length < studioSession.filesQueue.length) {
+        const remIdx = studioSession.processedPages.length;
+        const remImg = await readImageFile(studioSession.filesQueue[remIdx]);
+        const remCorners = detectDocumentCorners(remImg);
+        studioSession.processedPages.push(warpAndFilterDocument(remImg, remCorners, studioSession.activeFilter, 1350));
+        studioSession.rawPages.push(warpAndFilterDocument(remImg, remCorners, 'original', 1350));
+      }
+
+      const now = Date.now();
+      const title = document.getElementById('studioTitleInput').value.trim() || `SmartScan ${formatScanTimestamp(now)}`;
+      const newDoc = {
+        id: 'doc_' + now,
+        title,
+        createdAt: now,
+        filter: studioSession.activeFilter,
+        pages: studioSession.processedPages,
+        rawPages: studioSession.rawPages,
+        ocrText: ''
+      };
+
+      state.docs.unshift(newDoc);
+      saveState();
+      renderAll();
+      studioOverlay.classList.remove('open');
+      showToast(`Saved "${title}" (${newDoc.pages.length} page${newDoc.pages.length > 1 ? 's' : ''})`);
+      openDocumentViewer(newDoc.id);
+    }
+
+    document.getElementById('studioSaveBtn').addEventListener('click', () => commitCurrentStudioPageAndAdvance(true));
+    document.getElementById('stConfirmTickBtn').addEventListener('click', () => {
+      if (studioSession.showEdgeOverlay) {
+        studioSession.showEdgeOverlay = false;
+        document.getElementById('stCropModeLbl').textContent = 'Adjust Edges';
+        drawStudioCanvas();
+        showToast('Edges cropped & straightened — tap ✓ again to save');
+      } else {
+        commitCurrentStudioPageAndAdvance(false);
+      }
+    });
+
+    document.getElementById('stOcrNowBtn').addEventListener('click', async () => {
+      if (!studioSession.currentImg) return;
+      showToast('Extracting text from cropped edges...');
+      const croppedUrl = warpAndFilterDocument(studioSession.currentImg, studioSession.corners, 'magic', 1200);
+      try {
+        if (!window.Tesseract) throw new Error('OCR engine loading — try again in a second');
+        const res = await window.Tesseract.recognize(croppedUrl, 'eng');
+        const txt = (res && res.data && res.data.text ? res.data.text : '').trim();
+        docModalTitle.textContent = 'Extracted Text (OCR)';
+        docModalBody.innerHTML = `
+          <div class="field">
+            <label>Recognized Document Text</label>
+            <textarea id="quickOcrBox" rows="8">${txt || 'No readable text found.'}</textarea>
+          </div>
+          <button type="button" class="btn-emerald" id="copyQuickOcrBtn">Copy Text</button>
+        `;
+        docModalBody.querySelector('#copyQuickOcrBtn').addEventListener('click', () => {
+          navigator.clipboard.writeText(docModalBody.querySelector('#quickOcrBox').value).then(() => showToast('Copied!')).catch(() => {});
+        });
+        docModal.classList.add('open');
+      } catch (err) {
+        showToast(err.message || 'OCR failed');
+      }
+    });
+
+    // =========================================================================
+    // RENDER RECENTS, FOLDERS, ALL FILES & VIEWER MODAL
     // =========================================================================
     function renderAll() {
       const q = (document.getElementById('docSearchInput').value || '').toLowerCase().trim();
@@ -635,8 +1264,21 @@
       document.getElementById('filesTotalCount').textContent = state.docs.length;
       document.getElementById('meDocsCount').textContent = `${state.docs.length} Docs`;
       document.getElementById('mePagesCount').textContent = `${totalPages} Pages`;
-      document.getElementById('defaultFilterLabel').textContent = ({ magic: 'Magic Color', bw: 'B&W Crisp', grayscale: 'Grayscale', original: 'Original' })[state.defaultFilter] || 'Magic Color';
+      document.getElementById('defaultFilterLabel').textContent = ({ magic: 'Magic Pro', bw: 'B&W Crisp', enhance: 'Enhance', lighten: 'Lighten', noshadow: 'No Shadow', original: 'Original' })[state.defaultFilter] || 'Magic Pro';
       document.getElementById('pdfPageSizeLabel').textContent = state.pageSize.toUpperCase();
+
+      document.getElementById('foldersContainer').innerHTML = (state.folders || []).map(f => `
+        <div class="folder-card">
+          <div class="folder-left">
+            <div class="folder-badge">📁</div>
+            <div>
+              <div style="font-size:0.9rem;font-weight:700;color:#fff;">${f.name}</div>
+              <div style="font-size:0.72rem;color:var(--muted);">Folder</div>
+            </div>
+          </div>
+          <span style="color:var(--muted);">•••</span>
+        </div>
+      `).join('');
 
       renderDocList(document.getElementById('recentsListContainer'), filtered, true);
       renderDocList(document.getElementById('allFilesContainer'), filtered, false);
@@ -644,7 +1286,7 @@
 
     function renderDocList(container, docs, showQuickBarOnFirst) {
       if (!docs.length) {
-        container.innerHTML = `<div class="doc-card" style="text-align:center;color:var(--muted);padding:28px 16px;">No scanned documents yet. Tap the green camera button below to scan.</div>`;
+        container.innerHTML = `<div class="doc-card" style="text-align:center;color:var(--muted);padding:28px 16px;">No scanned documents yet. Tap the green camera button below to scan with auto edge detection.</div>`;
         return;
       }
 
@@ -653,7 +1295,7 @@
         const pageCount = doc.pages ? doc.pages.length : 1;
         const checked = state.selectedIds.includes(doc.id) ? 'checked' : '';
         return `
-          <div class="doc-card" data-doc-card="${doc.id}">
+          <div class="doc-card">
             <div class="doc-main-row">
               <img class="doc-thumb" src="${thumb}" alt="${doc.title}" data-open-doc="${doc.id}" />
               <div class="doc-info" data-open-doc="${doc.id}">
@@ -679,7 +1321,6 @@
       container.querySelectorAll('[data-open-doc]').forEach(el => {
         el.addEventListener('click', () => openDocumentViewer(el.dataset.openDoc));
       });
-
       container.querySelectorAll('[data-chk-doc]').forEach(chk => {
         chk.addEventListener('change', () => {
           const id = chk.dataset.chkDoc;
@@ -687,19 +1328,14 @@
           else state.selectedIds = state.selectedIds.filter(x => x !== id);
         });
       });
-
       container.querySelectorAll('[data-share-doc]').forEach(btn => {
         btn.addEventListener('click', () => exportDocAsPdf(btn.dataset.shareDoc, true));
       });
-
       container.querySelectorAll('[data-word-doc]').forEach(btn => {
         btn.addEventListener('click', () => exportDocToWord(btn.dataset.wordDoc));
       });
     }
 
-    // =========================================================================
-    // DOCUMENT VIEWER, FILTER TUNER, OCR & EXPORT (PDF / WORD)
-    // =========================================================================
     const docModal = document.getElementById('docModal');
     const docModalTitle = document.getElementById('docModalTitle');
     const docModalBody = document.getElementById('docModalBody');
@@ -723,13 +1359,6 @@
               <span style="position:absolute;bottom:8px;right:8px;background:rgba(0,0,0,0.7);color:#fff;padding:2px 8px;border-radius:999px;font-size:0.72rem;font-weight:700;">Page ${i + 1}</span>
             </div>
           `).join('')}
-        </div>
-
-        <div class="filter-row">
-          <button type="button" class="filter-pill ${doc.filter === 'original' ? 'active' : ''}" data-re-filter="original">Original</button>
-          <button type="button" class="filter-pill ${doc.filter === 'magic' ? 'active' : ''}" data-re-filter="magic">Magic</button>
-          <button type="button" class="filter-pill ${doc.filter === 'bw' ? 'active' : ''}" data-re-filter="bw">B&amp;W</button>
-          <button type="button" class="filter-pill ${doc.filter === 'grayscale' ? 'active' : ''}" data-re-filter="grayscale">Gray</button>
         </div>
 
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
@@ -756,27 +1385,6 @@
         renderAll();
       });
 
-      docModalBody.querySelectorAll('[data-re-filter]').forEach(btn => {
-        btn.addEventListener('click', async () => {
-          const mode = btn.dataset.reFilter;
-          if (!doc.rawPages || !doc.rawPages.length) {
-            showToast('Filter applied on new captures');
-            return;
-          }
-          showToast('Applying filter...');
-          const updatedPages = [];
-          for (const rawUrl of doc.rawPages) {
-            const img = await new Promise((res) => { const im = new Image(); im.onload = () => res(im); im.src = rawUrl; });
-            updatedPages.push(renderFilteredDataUrl(img, mode, 1280));
-          }
-          doc.pages = updatedPages;
-          doc.filter = mode;
-          saveState();
-          renderAll();
-          openDocumentViewer(doc.id);
-        });
-      });
-
       docModalBody.querySelector('#exportPdfModalBtn').addEventListener('click', () => exportDocAsPdf(doc.id, false));
       docModalBody.querySelector('#exportWordModalBtn').addEventListener('click', () => exportDocToWord(doc.id));
 
@@ -785,15 +1393,13 @@
         btn.disabled = true;
         btn.textContent = 'Reading text...';
         try {
-          if (!window.Tesseract) throw new Error('OCR library still loading — try again in a moment');
+          if (!window.Tesseract) throw new Error('OCR library still loading');
           const res = await window.Tesseract.recognize(doc.pages[0], 'eng');
           const txt = (res && res.data && res.data.text ? res.data.text : '').trim();
           doc.ocrText = txt || 'No readable text detected.';
           saveState();
-          const wrap = docModalBody.querySelector('#ocrResultWrap');
-          const area = docModalBody.querySelector('#ocrTextArea');
-          wrap.style.display = 'block';
-          area.value = doc.ocrText;
+          docModalBody.querySelector('#ocrResultWrap').style.display = 'block';
+          docModalBody.querySelector('#ocrTextArea').value = doc.ocrText;
           showToast('Text extracted');
         } catch (err) {
           showToast(err.message || 'OCR failed');
@@ -806,8 +1412,7 @@
       const copyBtn = docModalBody.querySelector('#copyOcrBtn');
       if (copyBtn) {
         copyBtn.addEventListener('click', () => {
-          const val = docModalBody.querySelector('#ocrTextArea').value;
-          navigator.clipboard.writeText(val).then(() => showToast('Copied to clipboard')).catch(() => {});
+          navigator.clipboard.writeText(docModalBody.querySelector('#ocrTextArea').value).then(() => showToast('Copied')).catch(() => {});
         });
       }
 
@@ -826,7 +1431,7 @@
       const doc = state.docs.find(d => d.id === docId);
       if (!doc) return;
       if (!window.jspdf || !window.jspdf.jsPDF) {
-        showToast('PDF engine loading — check internet connection');
+        showToast('PDF engine loading — check connection');
         return;
       }
       const { jsPDF } = window.jspdf;
@@ -844,10 +1449,7 @@
         const blob = pdf.output('blob');
         const file = new File([blob], fileName, { type: 'application/pdf' });
         if (navigator.canShare({ files: [file] })) {
-          try {
-            await navigator.share({ title: doc.title, files: [file] });
-            return;
-          } catch (_) {}
+          try { await navigator.share({ title: doc.title, files: [file] }); return; } catch (_) {}
         }
       }
       pdf.save(fileName);
@@ -872,7 +1474,6 @@
         <head><meta charset='utf-8'><title>${doc.title}</title></head>
         <body style="font-family:Calibri,Arial,sans-serif;padding:24px;">
           <h2>${doc.title}</h2>
-          <p style="color:#666;font-size:12px;">Scanned on ${new Date(doc.createdAt).toLocaleString()}</p>
           <pre style="white-space:pre-wrap;font-family:Calibri,Arial,sans-serif;font-size:14px;">${textContent || '[Scanned Document Image]'}</pre>
           ${(doc.pages || []).map(p => `<p><img src="${p}" style="max-width:560px;" /></p>`).join('')}
         </body></html>`;
@@ -889,60 +1490,34 @@
     }
 
     // =========================================================================
-    // CAPTURE, IMPORT & ID CARD WORKFLOWS
+    // INPUT WIRING, ID CARDS, MERGE & NAVIGATION
     // =========================================================================
-    async function ingestImageFiles(fileList, customTitlePrefix = 'SmartScan') {
-      const files = Array.from(fileList || []).filter(f => f.type && f.type.startsWith('image/'));
-      if (!files.length) return;
-      showToast(`Processing ${files.length} page(s)...`);
-
-      const rawPages = [];
-      const pages = [];
-      for (const f of files) {
-        const img = await readImageFile(f);
-        rawPages.push(renderFilteredDataUrl(img, 'original', 1280));
-        pages.push(renderFilteredDataUrl(img, state.defaultFilter, 1280));
-      }
-
-      const now = Date.now();
-      const newDoc = {
-        id: 'doc_' + now,
-        title: `${customTitlePrefix} ${formatScanTimestamp(now)}`,
-        createdAt: now,
-        filter: state.defaultFilter,
-        pages,
-        rawPages,
-        ocrText: ''
-      };
-      state.docs.unshift(newDoc);
-      saveState();
-      renderAll();
-      openDocumentViewer(newDoc.id);
-    }
-
     document.getElementById('fabCameraBtn').addEventListener('click', () => {
       document.getElementById('cameraCaptureInput').click();
     });
     document.getElementById('cameraCaptureInput').addEventListener('change', (e) => {
-      ingestImageFiles(e.target.files, 'SmartScan');
+      startStudioWithFiles(e.target.files, 'SmartScan', false);
       e.target.value = '';
     });
     document.getElementById('galleryImportInput').addEventListener('change', (e) => {
-      ingestImageFiles(e.target.files, 'ImportedScan');
+      startStudioWithFiles(e.target.files, 'SmartScan', false);
       e.target.value = '';
     });
 
-    // ID Card Front + Back Maker
     let stagedIdFront = null;
     document.getElementById('idCardFrontInput').addEventListener('change', async (e) => {
       const f = e.target.files && e.target.files[0];
       e.target.value = '';
       if (!f) return;
-      stagedIdFront = await readImageFile(f);
+      const rawFront = await loadImageFromFile(f);
+      const frontCorners = detectDocumentCorners(rawFront);
+      const croppedFrontUrl = warpAndFilterDocument(rawFront, frontCorners, 'magic', 900);
+      stagedIdFront = await loadImageFromUrl(croppedFrontUrl);
+
       docModalTitle.textContent = 'ID Card Maker — Step 2';
       docModalBody.innerHTML = `
         <p style="font-size:0.86rem;color:var(--muted);margin-bottom:14px;">
-          Front side captured! Now capture or select the <strong>Back Side</strong> of the ID card to place both on one printable page.
+          Front edges auto-cropped! Now capture the <strong>Back Side</strong> of the ID card to place both on one A4 sheet.
         </p>
         <button type="button" class="btn-emerald" id="captureIdBackBtn">📷 Capture Back Side</button>
       `;
@@ -956,15 +1531,19 @@
       const f = e.target.files && e.target.files[0];
       e.target.value = '';
       if (!f || !stagedIdFront) return;
-      const backImg = await readImageFile(f);
-      const sheetUrl = composeIdCardSheet(stagedIdFront, backImg);
+      const rawBack = await loadImageFromFile(f);
+      const backCorners = detectDocumentCorners(rawBack);
+      const croppedBackUrl = warpAndFilterDocument(rawBack, backCorners, 'magic', 900);
+      const croppedBack = await loadImageFromUrl(croppedBackUrl);
+
+      const sheetUrl = composeIdCardSheet(stagedIdFront, croppedBack);
       stagedIdFront = null;
       const now = Date.now();
       const idDoc = {
         id: 'doc_' + now,
         title: `ID_Card_${formatScanTimestamp(now)}`,
         createdAt: now,
-        filter: 'original',
+        filter: 'magic',
         pages: [sheetUrl],
         rawPages: [sheetUrl],
         ocrText: ''
@@ -975,25 +1554,28 @@
       openDocumentViewer(idDoc.id);
     });
 
-    // =========================================================================
-    // TOOL ACTIONS, MERGE & NAVIGATION
-    // =========================================================================
     function handleAction(act) {
       if (act === 'smart-scan') document.getElementById('cameraCaptureInput').click();
-      else if (act === 'import-images' || act === 'import-files') document.getElementById('galleryImportInput').click();
-      else if (act === 'id-cards') {
+      else if (act === 'timestamp-scan') {
+        studioSession.addTimestamp = true;
+        document.getElementById('cameraCaptureInput').click();
+      } else if (act === 'import-images' || act === 'import-files') {
+        document.getElementById('galleryImportInput').click();
+      } else if (act === 'id-cards') {
         showToast('Step 1: Capture Front of ID Card');
         document.getElementById('idCardFrontInput').click();
-      } else if (act === 'extract-text' || act === 'pdf-tools') {
+      } else if (act === 'extract-text' || act === 'pdf-tools' || act === 'to-word' || act === 'add-watermark') {
         if (!state.docs.length) {
           showToast('Scan or import a document first');
           document.getElementById('cameraCaptureInput').click();
+        } else if (act === 'to-word') {
+          exportDocToWord(state.docs[0].id);
         } else {
           openDocumentViewer(state.docs[0].id);
         }
       } else if (act === 'merge-pdf') {
         switchTab('files');
-        showToast('Tick 2 or more documents, then tap Merge Selected');
+        showToast('Tick 2 or more documents, then tap Merge');
       } else if (act === 'all-tools') {
         switchTab('tools');
       }
@@ -1001,6 +1583,27 @@
 
     document.querySelectorAll('[data-action]').forEach(el => {
       el.addEventListener('click', () => handleAction(el.dataset.action));
+    });
+
+    document.getElementById('createFolderBtn').addEventListener('click', () => {
+      docModalTitle.textContent = 'Create Folder';
+      docModalBody.innerHTML = `
+        <div class="field">
+          <label for="newFolderInput">Folder Name</label>
+          <input type="text" id="newFolderInput" placeholder="e.g., Receipts or Contracts" />
+        </div>
+        <button type="button" class="btn-emerald" id="saveFolderBtn">Create Folder</button>
+      `;
+      docModalBody.querySelector('#saveFolderBtn').addEventListener('click', () => {
+        const name = docModalBody.querySelector('#newFolderInput').value.trim();
+        if (!name) return;
+        state.folders.push({ id: 'fld_' + Date.now(), name });
+        saveState();
+        renderAll();
+        docModal.classList.remove('open');
+        showToast('Folder created');
+      });
+      docModal.classList.add('open');
     });
 
     document.getElementById('mergeSelectedBtn').addEventListener('click', () => {
@@ -1065,7 +1668,7 @@
     document.getElementById('proCrownTopBtn').addEventListener('click', () => switchTab('me'));
 
     document.getElementById('meDefaultFilterRow').addEventListener('click', () => {
-      const order = ['magic', 'bw', 'grayscale', 'original'];
+      const order = ['magic', 'bw', 'enhance', 'lighten', 'noshadow', 'original'];
       state.defaultFilter = order[(order.indexOf(state.defaultFilter) + 1) % order.length];
       saveState();
       renderAll();
