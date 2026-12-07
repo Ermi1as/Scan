@@ -396,6 +396,59 @@
       padding: 2px 5px; border-radius: 999px; letter-spacing: 0.03em;
     }
 
+
+    /* ---------- ID Cards Selector Overlay inside Camera (Matches 1000068933.png) ---------- */
+    .cam-id-panel {
+      position: relative; z-index: 6; width: 100%;
+      display: none; flex-direction: column; align-items: center;
+      padding: 6px 14px 4px; gap: 12px;
+    }
+    .cam-id-panel.show { display: flex; }
+    .id-example-card {
+      width: 162px; height: 214px; background: #ffffff; border-radius: 8px;
+      padding: 10px; box-shadow: 0 12px 32px rgba(0,0,0,0.65);
+      display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+      position: relative;
+    }
+    .id-example-pill {
+      align-self: flex-start; background: #9ca3af; color: #ffffff;
+      font-size: 0.62rem; font-weight: 800; padding: 2px 8px; border-radius: 999px;
+    }
+    .id-example-wire {
+      width: 112px; height: 70px; border: 1.5px solid #cbd5e1; border-radius: 6px;
+      background: #f8fafc; display: flex; align-items: center; gap: 8px; padding: 8px;
+    }
+    .id-example-avatar {
+      width: 30px; height: 36px; border-radius: 4px; background: #cbd5e1; flex-shrink: 0;
+    }
+    .id-example-lines { flex: 1; display: flex; flex-direction: column; gap: 5px; }
+    .id-example-lines span { display: block; height: 4px; border-radius: 2px; background: #cbd5e1; }
+    .cam-id-desc {
+      font-size: 0.78rem; color: #f3f4f6; line-height: 1.42; text-align: left; width: 100%;
+    }
+    .cam-id-desc a { color: #14b8a6; font-weight: 700; text-decoration: none; }
+    .cam-id-types-strip {
+      width: 100%; display: flex; gap: 8px; overflow-x: auto; padding: 2px 0; scrollbar-width: none;
+    }
+    .cam-id-types-strip::-webkit-scrollbar { display: none; }
+    .cam-id-type-card {
+      flex-shrink: 0; min-width: 78px; height: 54px; border-radius: 10px;
+      border: 1.5px solid rgba(255,255,255,0.14);
+      background: rgba(55, 65, 81, 0.72); color: #f3f4f6;
+      font-size: 0.74rem; font-weight: 700; padding: 6px 10px;
+      display: flex; align-items: center; justify-content: center; text-align: center;
+      cursor: pointer; line-height: 1.2;
+    }
+    .cam-id-type-card.active {
+      background: #ffffff; color: #111827; border-color: #ffffff;
+    }
+    .btn-make-it-now {
+      width: 100%; border: none; border-radius: 999px; padding: 14px;
+      background: #10b981; color: #ffffff; font-size: 0.98rem; font-weight: 800;
+      cursor: pointer; box-shadow: 0 8px 22px rgba(16, 185, 129, 0.38);
+    }
+    .btn-make-it-now:active { transform: scale(0.98); }
+
     /* ---------- Fullscreen CamScanner Studio Overlay (Import / Edge Crop / Enhance) ---------- */
     .studio-overlay {
       position: fixed; inset: 0; max-width: var(--phone-max); margin: 0 auto;
@@ -575,7 +628,7 @@
     }
     .toast.show { opacity: 1; }
   </style>
-  <meta name="app-build" content="v7" />
+  <meta name="app-build" content="v9" />
   <script>try{if(localStorage.getItem('smartscan_pin'))document.documentElement.classList.add('locked');}catch(e){}</script>
 </head>
 <body>
@@ -911,6 +964,36 @@
 
     <div class="cam-bottom-deck">
       <div class="cam-mode-hint" id="camModeHint">Mode: Scan — Auto edge detection &amp; enhancement</div>
+
+      <!-- ID Cards Interactive Panel (Shown when mode === 'id-cards') -->
+      <div class="cam-id-panel" id="camIdPanel">
+        <div class="id-example-card">
+          <span class="id-example-pill">A4 paper example</span>
+          <div class="id-example-wire">
+            <div class="id-example-avatar"></div>
+            <div class="id-example-lines"><span style="width:90%;"></span><span style="width:70%;"></span><span style="width:82%;"></span></div>
+          </div>
+          <div class="id-example-wire">
+            <div class="id-example-lines"><span style="width:95%;"></span><span style="width:85%;"></span><span style="width:60%;"></span></div>
+          </div>
+        </div>
+
+        <p class="cam-id-desc">
+          Create and share ID copies for various situations, including banking, administration, and more.
+          <a href="#" id="camIdLearnMoreLink">Learn more &gt;</a>
+        </p>
+
+        <div class="cam-id-types-strip" id="camIdTypesStrip">
+          <button type="button" class="cam-id-type-card" data-cam-idtype="general">General</button>
+          <button type="button" class="cam-id-type-card active" data-cam-idtype="license">Driver<br>License</button>
+          <button type="button" class="cam-id-type-card" data-cam-idtype="idcard">ID Card</button>
+          <button type="button" class="cam-id-type-card" data-cam-idtype="passport">Passport</button>
+          <button type="button" class="cam-id-type-card" data-cam-idtype="bank">Bank Card</button>
+          <button type="button" class="cam-id-type-card" data-cam-idtype="certificate">Certificate</button>
+        </div>
+
+        <button type="button" class="btn-make-it-now" id="camMakeIdNowBtn">Make it now</button>
+      </div>
 
       <!-- Single | Batch Toggle -->
       <div class="cam-sb-switch">
@@ -1264,91 +1347,192 @@
      * document sheet on a darker or textured background (like a desk, carpet, or table).
      */
     function detectDocumentCorners(img) {
-      const w = 180;
-      const aspect = (img.height || 1) / (img.width || 1);
-      const h = Math.max(80, Math.round(w * aspect));
+      const W = 320;
+      const H = Math.max(80, Math.round(W * ((img.height || 1) / (img.width || 1))));
       const c = document.createElement('canvas');
-      c.width = w;
-      c.height = h;
+      c.width = W; c.height = H;
       const ctx = c.getContext('2d');
-      ctx.drawImage(img, 0, 0, w, h);
-      const data = ctx.getImageData(0, 0, w, h).data;
+      ctx.drawImage(img, 0, 0, W, H);
+      const d = ctx.getImageData(0, 0, W, H).data;
+      const N = W * H;
 
-      // Compute luminance & border background statistics
-      const lum = new Float32Array(w * h);
-      let borderSum = 0;
-      let borderCount = 0;
-      for (let y = 0; y < h; y++) {
-        for (let x = 0; x < w; x++) {
-          const idx = (y * w + x) * 4;
-          const v = 0.299 * data[idx] + 0.587 * data[idx + 1] + 0.114 * data[idx + 2];
-          lum[y * w + x] = v;
-          if (x < 6 || x >= w - 6 || y < 6 || y >= h - 6) {
-            borderSum += v;
-            borderCount++;
+      // Sample outer border ring to estimate background color & luminance
+      const ring = Math.max(3, Math.round(Math.min(W, H) * 0.035));
+      const rs = [], gs = [], bs = [];
+      for (let y = 0; y < H; y++) {
+        for (let x = 0; x < W; x++) {
+          if (x < ring || x >= W - ring || y < ring || y >= H - ring) {
+            const i = (y * W + x) * 4;
+            rs.push(d[i]); gs.push(d[i + 1]); bs.push(d[i + 2]);
           }
         }
       }
-      const bgMean = borderSum / Math.max(1, borderCount);
+      const med = (a) => { a.sort((p, q) => p - q); return a[a.length >> 1]; };
+      const br = med(rs), bg = med(gs), bb = med(bs);
 
-      // Compute gradient magnitude + paper brightness mask
-      const mask = new Uint8Array(w * h);
-      for (let y = 2; y < h - 2; y++) {
-        for (let x = 2; x < w - 2; x++) {
-          const i = y * w + x;
-          const v = lum[i];
-          const gx = Math.abs(lum[i + 1] - lum[i - 1]);
-          const gy = Math.abs(lum[i + w] - lum[i - w]);
-          const grad = gx + gy;
-          const diffFromBg = Math.abs(v - bgMean);
-          // Paper pixels stand out clearly in brightness/contrast from the surrounding surface
-          if (diffFromBg > 34 || grad > 48) {
-            mask[i] = 1;
-          }
-        }
+      // Compute combined color distance + brightness contrast from background, then Otsu threshold
+      const dist = new Float32Array(N);
+      const hist = new Float64Array(256);
+      const bgLum = 0.299 * br + 0.587 * bg + 0.114 * bb;
+      for (let i = 0; i < N; i++) {
+        const k = i * 4;
+        const r = d[k], g = d[k + 1], b = d[k + 2];
+        const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+        const cDist = Math.hypot(r - br, g - bg, b - bb) * 0.52;
+        const lDist = Math.abs(lum - bgLum) * 0.65;
+        const v = Math.min(255, Math.max(cDist, lDist));
+        dist[i] = v;
+        hist[v | 0]++;
       }
 
-      // Find extreme quadrilateral corners (min/max of x+y and x-y) among foreground paper pixels
-      let tl = null, tr = null, br = null, bl = null;
-      let minSum = Infinity, maxSum = -Infinity, minDiff = Infinity, maxDiff = -Infinity;
-      let fgCount = 0;
+      let sumAll = 0;
+      for (let t = 0; t < 256; t++) sumAll += t * hist[t];
+      let wB = 0, sumB = 0, best = 0, thr = 42;
+      for (let t = 0; t < 256; t++) {
+        wB += hist[t];
+        if (!wB) continue;
+        const wF = N - wB;
+        if (!wF) break;
+        sumB += t * hist[t];
+        const mB = sumB / wB, mF = (sumAll - sumB) / wF;
+        const between = wB * wF * (mB - mF) * (mB - mF);
+        if (between > best) { best = between; thr = t; }
+      }
+      thr = Math.max(thr, 24);
+      let mask = new Uint8Array(N);
+      for (let i = 0; i < N; i++) mask[i] = dist[i] > thr ? 1 : 0;
 
-      const marginX = Math.round(w * 0.04);
-      const marginY = Math.round(h * 0.04);
+      // Morphological close (dilate then erode) to bridge printed text, stamps & photos inside the document
+      const morph = (src, grow) => {
+        const out = new Uint8Array(N);
+        const r = 3;
+        for (let y = 0; y < H; y++) {
+          for (let x = 0; x < W; x++) {
+            let hit = grow ? 0 : 1;
+            for (let dy = -r; dy <= r && (grow ? !hit : hit); dy++) {
+              const yy = y + dy;
+              if (yy < 0 || yy >= H) { if (!grow) hit = 0; continue; }
+              for (let dx = -r; dx <= r; dx++) {
+                const xx = x + dx;
+                if (xx < 0 || xx >= W) { if (!grow) hit = 0; break; }
+                const v = src[yy * W + xx];
+                if (grow && v) { hit = 1; break; }
+                if (!grow && !v) { hit = 0; break; }
+              }
+            }
+            out[y * W + x] = hit;
+          }
+        }
+        return out;
+      };
+      mask = morph(morph(mask, true), false);
 
-      for (let y = marginY; y < h - marginY; y++) {
-        for (let x = marginX; x < w - marginX; x++) {
-          const i = y * w + x;
-          if (!mask[i]) continue;
-          // Require 3x3 neighborhood support so isolated noise speckles are ignored
-          let neigh = 0;
-          for (let dy = -1; dy <= 1; dy++) {
-            for (let dx = -1; dx <= 1; dx++) {
-              if (mask[(y + dy) * w + (x + dx)]) neigh++;
+      // Flood-fill background from edges so interior holes/text inside the sheet become solid foreground
+      const reach = new Uint8Array(N);
+      const stack = [];
+      const push = (x, y) => {
+        const i = y * W + x;
+        if (!mask[i] && !reach[i]) { reach[i] = 1; stack.push(i); }
+      };
+      for (let x = 0; x < W; x++) { push(x, 0); push(x, H - 1); }
+      for (let y = 0; y < H; y++) { push(0, y); push(W - 1, y); }
+      while (stack.length) {
+        const i = stack.pop(), x = i % W, y = (i / W) | 0;
+        if (x > 0) push(x - 1, y);
+        if (x < W - 1) push(x + 1, y);
+        if (y > 0) push(x, y - 1);
+        if (y < H - 1) push(x, y + 1);
+      }
+      for (let i = 0; i < N; i++) mask[i] = reach[i] ? 0 : 1;
+
+      // Find largest connected component (the document sheet)
+      const label = new Int32Array(N);
+      let bestLabel = 0, bestSize = 0, cur = 0;
+      for (let i = 0; i < N; i++) {
+        if (!mask[i] || label[i]) continue;
+        cur++; let size = 0; stack.length = 0; stack.push(i); label[i] = cur;
+        while (stack.length) {
+          const j = stack.pop(); size++;
+          const x = j % W, y = (j / W) | 0;
+          if (x > 0 && mask[j - 1] && !label[j - 1]) { label[j - 1] = cur; stack.push(j - 1); }
+          if (x < W - 1 && mask[j + 1] && !label[j + 1]) { label[j + 1] = cur; stack.push(j + 1); }
+          if (y > 0 && mask[j - W] && !label[j - W]) { label[j - W] = cur; stack.push(j - W); }
+          if (y < H - 1 && mask[j + W] && !label[j + W]) { label[j + W] = cur; stack.push(j + W); }
+        }
+        if (size > bestSize) { bestSize = size; bestLabel = cur; }
+      }
+
+      if (bestLabel && bestSize >= N * 0.06 && bestSize <= N * 0.94) {
+        const pts = [];
+        for (let y = 1; y < H - 1; y++) {
+          for (let x = 1; x < W - 1; x++) {
+            const i = y * W + x;
+            if (label[i] !== bestLabel) continue;
+            if (label[i - 1] !== bestLabel || label[i + 1] !== bestLabel || label[i - W] !== bestLabel || label[i + W] !== bestLabel) {
+              pts.push([x, y]);
             }
           }
-          if (neigh < 5) continue;
-          fgCount++;
+        }
+        if (pts.length >= 40) {
+          let tl = pts[0], tr = pts[0], brr = pts[0], bl = pts[0];
+          for (const p of pts) {
+            if (p[0] + p[1] < tl[0] + tl[1]) tl = p;
+            if (p[0] - p[1] > tr[0] - tr[1]) tr = p;
+            if (p[0] + p[1] > brr[0] + brr[1]) brr = p;
+            if (p[0] - p[1] < bl[0] - bl[1]) bl = p;
+          }
+          const approx = [tl, tr, brr, bl];
 
-          const sum = x + y;
-          const diff = x - y;
-          if (sum < minSum) { minSum = sum; tl = { x: x / w, y: y / h }; }
-          if (diff > maxDiff) { maxDiff = diff; tr = { x: x / w, y: y / h }; }
-          if (sum > maxSum) { maxSum = sum; br = { x: x / w, y: y / h }; }
-          if (diff < minDiff) { minDiff = diff; bl = { x: x / w, y: y / h }; }
+          const fitSide = (A, B) => {
+            const dx = B[0] - A[0], dy = B[1] - A[1], len = Math.hypot(dx, dy) || 1;
+            const ux = dx / len, uy = dy / len;
+            let sel = pts.filter((p) => {
+              const t = ((p[0] - A[0]) * ux + (p[1] - A[1]) * uy) / len;
+              const off = Math.abs((p[0] - A[0]) * -uy + (p[1] - A[1]) * ux);
+              return t > 0.16 && t < 0.84 && off < Math.max(6, len * 0.09);
+            });
+            if (sel.length < 8) return null;
+            let line = null;
+            for (let it = 0; it < 3; it++) {
+              let mx = 0, my = 0;
+              sel.forEach((p) => { mx += p[0]; my += p[1]; });
+              mx /= sel.length; my /= sel.length;
+              let sxx = 0, sxy = 0, syy = 0;
+              sel.forEach((p) => {
+                const a = p[0] - mx, b = p[1] - my;
+                sxx += a * a; sxy += a * b; syy += b * b;
+              });
+              const ang = 0.5 * Math.atan2(2 * sxy, sxx - syy);
+              line = { x: mx, y: my, dx: Math.cos(ang), dy: Math.sin(ang) };
+              const errs = sel.map((p) => Math.abs((p[0] - mx) * -line.dy + (p[1] - my) * line.dx));
+              const mean = errs.reduce((q, r) => q + r, 0) / errs.length;
+              const keep = sel.filter((_, k) => errs[k] <= mean * 2 + 0.5);
+              if (keep.length < 8) break;
+              sel = keep;
+            }
+            return line;
+          };
+
+          const inter = (L1, L2) => {
+            const det = L1.dx * -L2.dy - L1.dy * -L2.dx;
+            if (Math.abs(det) < 1e-6) return null;
+            const rx = L2.x - L1.x, ry = L2.y - L1.y;
+            const t = (rx * -L2.dy - ry * -L2.dx) / det;
+            return [L1.x + L1.dx * t, L1.y + L1.dy * t];
+          };
+
+          const top = fitSide(tl, tr), right = fitSide(tr, brr), bottom = fitSide(brr, bl), left = fitSide(bl, tl);
+          let quad = approx;
+          if (top && right && bottom && left) {
+            const q = [inter(left, top), inter(top, right), inter(right, bottom), inter(bottom, left)];
+            const ok = q.every((p, k) => p && Math.hypot(p[0] - approx[k][0], p[1] - approx[k][1]) < Math.min(W, H) * 0.14);
+            if (ok) quad = q;
+          }
+          const clamp = (v) => Math.min(0.99, Math.max(0.01, v));
+          return quad.map((p) => ({ x: clamp(p[0] / W), y: clamp(p[1] / H) }));
         }
       }
 
-      // Validate detected quad covers a reasonable document area (12%..95% of frame)
-      if (tl && tr && br && bl && fgCount > w * h * 0.08) {
-        const quadW = Math.hypot((tr.x - tl.x) * w, (tr.y - tl.y) * h);
-        const quadH = Math.hypot((bl.x - tl.x) * w, (bl.y - tl.y) * h);
-        if (quadW > w * 0.25 && quadH > h * 0.25) {
-          return [tl, tr, br, bl];
-        }
-      }
-
-      // Fallback default inset rectangle if scene is already tightly cropped
       return [
         { x: 0.08, y: 0.08 },
         { x: 0.92, y: 0.08 },
@@ -1908,10 +2092,11 @@
           <button type="button" class="btn-emerald" id="exportPdfModalBtn">📄 Export PDF</button>
           <button type="button" class="btn-dark" id="exportWordModalBtn">📝 To Word (.doc)</button>
         </div>
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
           <button type="button" class="btn-dark" id="ocrModalBtn">🔍 Extract OCR Text</button>
-          <button type="button" class="btn-dark" id="deleteDocModalBtn" style="color:#fda4af;border-color:#7f1d1d;">🗑️ Delete</button>
+          <button type="button" class="btn-dark" id="printDocModalBtn">🖨️ Print</button>
         </div>
+        <button type="button" class="btn-dark" id="deleteDocModalBtn" style="color:#fda4af;border-color:#7f1d1d;">🗑️ Delete</button>
         <div id="ocrResultWrap" style="display:${doc.ocrText ? 'block' : 'none'}; margin-top:12px;">
           <div class="field">
             <label>Extracted Text (Editable)</label>
@@ -1930,6 +2115,7 @@
 
       docModalBody.querySelector('#exportPdfModalBtn').addEventListener('click', () => exportDocAsPdf(doc.id, false));
       docModalBody.querySelector('#exportWordModalBtn').addEventListener('click', () => exportDocToWord(doc.id));
+      docModalBody.querySelector('#printDocModalBtn').addEventListener('click', () => printDocument(doc.id));
 
       docModalBody.querySelector('#ocrModalBtn').addEventListener('click', async () => {
         const btn = docModalBody.querySelector('#ocrModalBtn');
@@ -1969,6 +2155,112 @@
       });
 
       docModal.classList.add('open');
+    }
+
+    function printDocument(docId) {
+      const doc = state.docs.find(d => d.id === docId);
+      if (!doc || !doc.pages || !doc.pages.length) return;
+      showToast('Preparing document for print...');
+
+      const pageSizeCss = (state.pageSize || 'a4').toLowerCase() === 'letter' ? 'letter' : 'A4';
+      const pagesHtml = doc.pages.map((src, i) => `
+        <div class="print-page${i < doc.pages.length - 1 ? ' page-break' : ''}">
+          <img src="${src}" alt="Page ${i + 1}" />
+        </div>
+      `).join('');
+
+      const printHtml = `<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>${escapeHtml(doc.title)}</title>
+  <style>
+    @page { size: ${pageSizeCss} portrait; margin: 8mm; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { background: #ffffff; width: 100%; }
+    .print-page {
+      width: 100%;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .page-break { page-break-after: always; break-after: page; }
+    .print-page img {
+      max-width: 100%;
+      max-height: 100%;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      display: block;
+    }
+  </style>
+</head>
+<body>${pagesHtml}</body>
+</html>`;
+
+      // Use hidden iframe so printing works cleanly inside mobile WebView, Android APK, and desktop browsers
+      const existingFrame = document.getElementById('smartscanPrintFrame');
+      if (existingFrame) existingFrame.remove();
+
+      const iframe = document.createElement('iframe');
+      iframe.id = 'smartscanPrintFrame';
+      iframe.style.position = 'fixed';
+      iframe.style.right = '0';
+      iframe.style.bottom = '0';
+      iframe.style.width = '0';
+      iframe.style.height = '0';
+      iframe.style.border = '0';
+      document.body.appendChild(iframe);
+
+      const frameWin = iframe.contentWindow;
+      const frameDoc = iframe.contentDocument || frameWin.document;
+      frameDoc.open();
+      frameDoc.write(printHtml);
+      frameDoc.close();
+
+      let printed = false;
+      const triggerPrint = () => {
+        if (printed) return;
+        printed = true;
+        try {
+          frameWin.focus();
+          frameWin.print();
+        } catch (_) {
+          // Fallback popup if iframe print is restricted
+          const w = window.open('', '_blank');
+          if (w) {
+            w.document.open();
+            w.document.write(printHtml);
+            w.document.close();
+            w.focus();
+            setTimeout(() => { try { w.print(); } catch (__) {} }, 350);
+          } else {
+            showToast('Use Export PDF to print from your PDF viewer');
+          }
+        }
+        setTimeout(() => { try { iframe.remove(); } catch (_) {} }, 60000);
+      };
+
+      const imgs = Array.from(frameDoc.images || []);
+      if (!imgs.length) {
+        setTimeout(triggerPrint, 150);
+      } else {
+        let loaded = 0;
+        const onDone = () => {
+          loaded++;
+          if (loaded >= imgs.length) setTimeout(triggerPrint, 120);
+        };
+        imgs.forEach(im => {
+          if (im.complete) onDone();
+          else {
+            im.addEventListener('load', onDone, { once: true });
+            im.addEventListener('error', onDone, { once: true });
+          }
+        });
+        setTimeout(triggerPrint, 1500);
+      }
     }
 
     async function exportDocAsPdf(docId, shareMode = false) {
@@ -2083,6 +2375,21 @@
         btn.classList.toggle('active', isAct);
         if (isAct) btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
       });
+
+      const isIdMode = mode === 'id-cards';
+      const idPanel = document.getElementById('camIdPanel');
+      const sbSwitch = document.querySelector('.cam-sb-switch');
+      const hintEl = document.getElementById('camModeHint');
+      const shutterEl = document.getElementById('camShutterBtn');
+      const impImgEl = document.getElementById('camImportImgBtn');
+      const impFileEl = document.getElementById('camImportFileBtn');
+
+      if (idPanel) idPanel.classList.toggle('show', isIdMode);
+      if (sbSwitch) sbSwitch.style.display = isIdMode ? 'none' : 'inline-flex';
+      if (hintEl) hintEl.style.display = isIdMode ? 'none' : 'block';
+      if (shutterEl) shutterEl.style.visibility = isIdMode ? 'hidden' : 'visible';
+      if (impImgEl) impImgEl.style.display = isIdMode ? 'none' : 'flex';
+      if (impFileEl) impFileEl.style.display = isIdMode ? 'none' : 'flex';
     }
 
     async function openCameraInterface(initialMode = 'scan') {
@@ -2374,36 +2681,103 @@
       await handleCapturedCameraFiles(batch);
     });
 
-    // All Features Overlay Wiring
+    // ID Cards Mode Panel Wiring inside Camera
+    document.querySelectorAll('[data-cam-idtype]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-cam-idtype]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        idType = btn.dataset.camIdtype;
+      });
+    });
+
+    document.getElementById('camMakeIdNowBtn').addEventListener('click', () => {
+      closeCameraInterface();
+      openIdMaker();
+    });
+
+    document.getElementById('camIdLearnMoreLink').addEventListener('click', (e) => {
+      e.preventDefault();
+      docModalTitle.textContent = 'About ID Card Copies';
+      docModalBody.innerHTML = `
+        <p class="id-intro">
+          <strong>SmartScan ID Maker</strong> automatically detects the four edges of your ID card, driver license, passport, bank card, or certificate, straightens any angle, and arranges front and back sides cleanly onto a single printable A4 page for banking and administrative verification.
+        </p>
+        <button type="button" class="btn-emerald" id="startIdFromInfoBtn">Start Making ID Copy</button>
+      `;
+      docModalBody.querySelector('#startIdFromInfoBtn').addEventListener('click', () => {
+        docModal.classList.remove('open');
+        closeCameraInterface();
+        openIdMaker();
+      });
+      docModal.classList.add('open');
+    });
+
+    // All Features Overlay Wiring (Every single tile in all 6 categories works!)
     document.getElementById('camAllFeaturesBtn').addEventListener('click', () => {
       document.getElementById('allFeaturesOverlay').classList.add('open');
     });
     document.getElementById('afCloseBtn').addEventListener('click', () => {
       document.getElementById('allFeaturesOverlay').classList.remove('open');
     });
-    document.querySelectorAll('[data-af]').forEach(tile => {
-      tile.addEventListener('click', () => {
-        const feat = tile.dataset.af;
-        document.getElementById('allFeaturesOverlay').classList.remove('open');
-        if (feat === 'id-cards') {
+
+    function launchFeatureById(feat) {
+      document.getElementById('allFeaturesOverlay').classList.remove('open');
+
+      if (feat === 'id-cards') {
+        openCameraInterface('id-cards');
+      } else if (feat === 'scan' || feat === 'book' || feat === 'timestamp' || feat === 'slides' || feat === 'whiteboard' || feat === 'id-photo' || feat === 'restore-photo' || feat === 'smart-erase' || feat === 'scan-code' || feat === 'countcam') {
+        openCameraInterface(feat);
+      } else if (feat === 'to-word') {
+        if (state.docs.length) { closeCameraInterface(); toolToWord(); }
+        else openCameraInterface('to-word');
+      } else if (feat === 'to-excel') {
+        if (state.docs.length) { closeCameraInterface(); toolToExcel(); }
+        else openCameraInterface('to-excel');
+      } else if (feat === 'sign') {
+        if (state.docs.length) { closeCameraInterface(); toolSign(); }
+        else openCameraInterface('sign');
+      } else if (feat === 'extract-text' || feat === 'translate' || feat === 'incorrect-question' || feat === 'formula') {
+        if (state.docs.length) {
           closeCameraInterface();
-          openIdMaker();
-        } else if (feat === 'to-word') {
-          if (state.docs.length) { closeCameraInterface(); toolToWord(); }
-          else openCameraInterface('to-word');
-        } else if (feat === 'to-excel') {
-          if (state.docs.length) { closeCameraInterface(); toolToExcel(); }
-          else openCameraInterface('to-excel');
-        } else if (feat === 'sign') {
-          if (state.docs.length) { closeCameraInterface(); toolSign(); }
-          else openCameraInterface('sign');
-        } else if (feat === 'ai-chat') {
-          closeCameraInterface();
-          if (!state.docs.length) showToast('Scan or import a document first to inspect its text');
-          else openDocumentViewer(state.docs[0].id);
+          openDocumentViewer(state.docs[0].id);
+          setTimeout(() => {
+            const ocrBtn = document.getElementById('ocrModalBtn');
+            if (ocrBtn) ocrBtn.click();
+          }, 250);
         } else {
           openCameraInterface(feat);
         }
+      } else if (feat === 'ai-chat') {
+        closeCameraInterface();
+        docModalTitle.textContent = 'AI Document Assistant';
+        const latestDoc = state.docs[0];
+        docModalBody.innerHTML = `
+          <p class="id-intro">${latestDoc ? `Loaded: <strong>${escapeHtml(latestDoc.title)}</strong>` : 'Scan or import a document to extract and summarize its text.'}</p>
+          <div class="field">
+            <label for="aiPromptInput">Ask or Summarize Document</label>
+            <input type="text" id="aiPromptInput" placeholder="e.g., Extract names, dates, or ID numbers..." />
+          </div>
+          <button type="button" class="btn-emerald" id="runAiDocBtn">${latestDoc ? 'Extract & Summarize Latest Scan' : 'Scan Document First'}</button>
+        `;
+        docModalBody.querySelector('#runAiDocBtn').addEventListener('click', () => {
+          docModal.classList.remove('open');
+          if (!latestDoc) openCameraInterface('scan');
+          else {
+            openDocumentViewer(latestDoc.id);
+            setTimeout(() => { const b = document.getElementById('ocrModalBtn'); if (b) b.click(); }, 250);
+          }
+        });
+        docModal.classList.add('open');
+      } else {
+        openCameraInterface('scan');
+      }
+    }
+
+    document.querySelectorAll('#allFeaturesOverlay .af-tile').forEach(tile => {
+      tile.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        launchFeatureById(tile.dataset.af);
       });
     });
 
@@ -3269,7 +3643,7 @@
       } else if (act === 'import-files') {
         document.getElementById('importFilesInput').click();
       } else if (act === 'id-cards') {
-        openIdMaker();
+        openCameraInterface('id-cards');
       } else if (act === 'pdf-tools') {
         openPdfTools();
       } else if (act === 'to-word') {
