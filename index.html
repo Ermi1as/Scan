@@ -12,6 +12,8 @@
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='26' fill='%2310b981'/%3E%3Cpath d='M30 42V30h12M90 42V30H78M30 78v12h12M90 78v12H78' fill='none' stroke='%23fff' stroke-width='7' stroke-linecap='round'/%3E%3Crect x='36' y='46' width='48' height='28' rx='4' fill='none' stroke='%23fff' stroke-width='6'/%3E%3Cline x1='26' y1='60' x2='94' y2='60' stroke='%23a7f3d0' stroke-width='5'/%3E%3C/svg%3E" />
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js" defer></script>
   <style>
     :root {
       --bg-dark: #141619;
@@ -314,6 +316,28 @@
     }
 
 
+    /* ---------- PDF Tools ---------- */
+    .pt-sec { font-size: 0.8rem; font-weight: 800; color: #e5e7eb; margin: 12px 0 8px; }
+    .pt-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .pt-tile {
+      background: var(--surface-2); border: 1px solid var(--border); color: #e5e7eb; border-radius: 12px;
+      padding: 12px 4px; display: flex; flex-direction: column; align-items: center; gap: 6px;
+      font-size: 0.72rem; font-weight: 700; text-align: center; cursor: pointer; line-height: 1.2;
+    }
+    .pt-ico { font-size: 1.4rem; }
+    .pt-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+    .pt-row { display: flex; align-items: center; gap: 10px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 8px; cursor: pointer; }
+    .pt-row img { width: 46px; height: 60px; object-fit: cover; border-radius: 6px; background: #fff; }
+    .pt-t { font-size: 0.86rem; font-weight: 700; color: #fff; }
+    .pt-s { font-size: 0.74rem; color: var(--muted); }
+    .sg-pad { width: 100%; height: 130px; background: #fff; border-radius: 10px; touch-action: none; margin-bottom: 8px; }
+    .id-types { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 8px; }
+    .id-type {
+      flex: none; border: 1px solid var(--border); background: var(--surface-2); color: #e5e7eb;
+      border-radius: 999px; padding: 7px 12px; font-size: 0.76rem; font-weight: 700; cursor: pointer; white-space: nowrap;
+    }
+    .id-type.active { background: #10b981; border-color: #10b981; color: #052e16; }
+
     /* ---------- ID Card Maker ---------- */
     .id-intro { font-size: 0.84rem; color: var(--muted); margin-bottom: 12px; line-height: 1.45; }
     .id-slots { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
@@ -349,6 +373,7 @@
   <!-- Hidden Native Camera & Gallery Inputs -->
   <input type="file" id="cameraCaptureInput" accept="image/*" capture="environment" style="display:none;" />
   <input type="file" id="galleryImportInput" accept="image/*" multiple style="display:none;" />
+  <input type="file" id="importFilesInput" accept="application/pdf,.pdf,image/*" multiple style="display:none;" />
   <input type="file" id="idCardFrontInput" accept="image/*" style="display:none;" />
   <input type="file" id="idCardBackInput" accept="image/*" style="display:none;" />
   <input type="file" id="idCardBothInput" accept="image/*" multiple style="display:none;" />
@@ -1557,7 +1582,15 @@
     // ID CARD MAKER — front + back → auto edge detect → crop → one A4 page
     // =========================================================================
     const ID_PAGE = { w: 1240, h: 1754 };      // A4 @ 150 dpi
-    const ID_CARD = { w: 760, h: 479 };         // ID-1 card ratio (85.6 x 53.98 mm)
+    const ID_TYPES = {
+      idcard:      { label: 'ID Card',        sides: 2, box: { w: 760,  h: 479 },  fit: 'cover',   a: 'Front side',  b: 'Back side' },
+      license:     { label: 'Driver License', sides: 2, box: { w: 760,  h: 479 },  fit: 'cover',   a: 'Front side',  b: 'Back side' },
+      passport:    { label: 'Passport',       sides: 1, box: { w: 880,  h: 620 },  fit: 'contain', a: 'Photo page' },
+      bank:        { label: 'Bank Card',      sides: 2, box: { w: 760,  h: 479 },  fit: 'cover',   a: 'Front side',  b: 'Back side' },
+      general:     { label: 'General',        sides: 2, optional: true, box: { w: 900, h: 640 }, fit: 'contain', a: 'Side 1', b: 'Side 2 (optional)' },
+      certificate: { label: 'Certificate',    sides: 1, box: { w: 1040, h: 1470 }, fit: 'contain', a: 'Document' }
+    };
+    let idType = 'idcard';
     const ID_GAP = 44;                          // small space between front and back
     let idMaker = { front: null, back: null, busy: false };
 
@@ -1741,14 +1774,21 @@
     }
 
     // Draws one cropped card (rotated by item.rot quarter-turns) inside the box x,y,w,h
-    function idDrawCard(ctx, item, x, y, w, h) {
-      const r = Math.round(h * 0.055);
+    function idDrawCard(ctx, item, x, y, w, h, fit) {
+      const odd = item.rot % 2 === 1;
+      const iw = odd ? item.warped.height : item.warped.width;
+      const ih = odd ? item.warped.width : item.warped.height;
+      if (fit === 'contain') {
+        const k = Math.min(w / iw, h / ih);
+        const nw = iw * k, nh = ih * k;
+        x += (w - nw) / 2; y += (h - nh) / 2; w = nw; h = nh;
+      }
+      const r = fit === 'contain' ? 6 : Math.round(h * 0.055);
       ctx.save();
       idRoundRectPath(ctx, x, y, w, h, r);
       ctx.clip();
       ctx.translate(x + w / 2, y + h / 2);
       ctx.rotate((item.rot * Math.PI) / 2);
-      const odd = item.rot % 2 === 1;
       const dw = odd ? h : w, dh = odd ? w : h;
       ctx.drawImage(item.warped, -dw / 2, -dh / 2, dw, dh);
       ctx.restore();
@@ -1761,26 +1801,29 @@
     }
 
     function idComposeSheet() {
+      const cfg = ID_TYPES[idType];
       const canvas = document.createElement('canvas');
       canvas.width = ID_PAGE.w; canvas.height = ID_PAGE.h;
       const ctx = canvas.getContext('2d');
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
-      const x = Math.round((ID_PAGE.w - ID_CARD.w) / 2);
-      const y1 = 170;
-      const y2 = y1 + ID_CARD.h + ID_GAP;
-      if (idMaker.front) idDrawCard(ctx, idMaker.front, x, y1, ID_CARD.w, ID_CARD.h);
-      if (idMaker.back) idDrawCard(ctx, idMaker.back, x, y2, ID_CARD.w, ID_CARD.h);
-      if (!idMaker.back) {
+      const bw = cfg.box.w, bh = cfg.box.h;
+      const x = Math.round((ID_PAGE.w - bw) / 2);
+      const y1 = cfg.sides === 1 && idType === 'certificate' ? Math.round((ID_PAGE.h - bh) / 2) : 170;
+      const y2 = y1 + bh + ID_GAP;
+      if (idMaker.front) idDrawCard(ctx, idMaker.front, x, y1, bw, bh, cfg.fit);
+      if (cfg.sides === 2 && idMaker.back) idDrawCard(ctx, idMaker.back, x, y2, bw, bh, cfg.fit);
+      if (cfg.sides === 2 && !cfg.optional && !idMaker.back) {
         ctx.save();
         ctx.setLineDash([14, 10]); ctx.strokeStyle = '#d1d5db'; ctx.lineWidth = 3;
-        idRoundRectPath(ctx, x, y2, ID_CARD.w, ID_CARD.h, 26); ctx.stroke();
+        idRoundRectPath(ctx, x, y2, bw, bh, 26); ctx.stroke();
         ctx.restore();
       }
       return canvas;
     }
 
     function idRenderUI() {
+      const cfg = ID_TYPES[idType];
       const f = idMaker.front, b = idMaker.back;
       const slot = (side, label, item) => `
         <div>
@@ -1793,13 +1836,17 @@
             <button type="button" class="id-mini-btn" data-id-pick="${side}">${item ? 'Retake' : 'Add'}</button>
           </div>
         </div>`;
-      docModalTitle.textContent = 'ID Card Maker';
+      const ready = f && (cfg.sides === 1 || cfg.optional || b);
+      docModalTitle.textContent = 'ID Cards';
       docModalBody.innerHTML = `
-        <p class="id-intro">Add the <strong>front</strong> and <strong>back</strong> of the ID card. Edges are detected and cropped automatically, then both sides are placed on one A4 page.</p>
-        <div class="id-slots">${slot('front', 'Front side', f)}${slot('back', 'Back side', b)}</div>
-        <button type="button" class="btn-dark" id="idBothBtn">🖼️ Select both photos at once</button>
+        <div class="id-types">${Object.keys(ID_TYPES).map((k) => `<button type="button" class="id-type ${k === idType ? 'active' : ''}" data-id-type="${k}">${ID_TYPES[k].label}</button>`).join('')}</div>
+        <p class="id-intro">${cfg.sides === 2
+          ? 'Add the <strong>front</strong> and <strong>back</strong>. Edges are detected and cropped automatically, then both sides are placed on one A4 page.'
+          : 'Add the photo. Edges are detected and cropped automatically, then placed on an A4 page.'}</p>
+        <div class="id-slots" style="${cfg.sides === 1 ? 'grid-template-columns:1fr;max-width:260px;margin-left:auto;margin-right:auto;' : ''}">${slot('front', cfg.a, f)}${cfg.sides === 2 ? slot('back', cfg.b, b) : ''}</div>
+        ${cfg.sides === 2 ? '<button type="button" class="btn-dark" id="idBothBtn">🖼️ Select both photos at once</button>' : ''}
         <div class="id-preview-wrap"><canvas id="idPreviewCanvas"></canvas></div>
-        <button type="button" class="btn-emerald" id="idSaveBtn" ${f && b ? '' : 'disabled'}>Save A4 Page</button>
+        <button type="button" class="btn-emerald" id="idSaveBtn" ${ready ? '' : 'disabled'}>Save A4 Page</button>
       `;
       ['front', 'back'].forEach((side) => {
         const item = idMaker[side];
@@ -1807,7 +1854,7 @@
         if (item && t) {
           const tc = t.getContext('2d');
           tc.fillStyle = '#fff'; tc.fillRect(0, 0, t.width, t.height);
-          idDrawCard(tc, item, 0, 0, t.width, t.height);
+          idDrawCard(tc, item, 0, 0, t.width, t.height, 'contain');
         }
       });
       const prev = docModalBody.querySelector('#idPreviewCanvas');
@@ -1815,6 +1862,11 @@
       prev.width = 500; prev.height = Math.round(500 * ID_PAGE.h / ID_PAGE.w);
       prev.getContext('2d').drawImage(sheet, 0, 0, prev.width, prev.height);
 
+      docModalBody.querySelectorAll('[data-id-type]').forEach((el) => el.addEventListener('click', () => {
+        idType = el.dataset.idType;
+        if (ID_TYPES[idType].sides === 1) idMaker.back = null;
+        idRenderUI();
+      }));
       docModalBody.querySelectorAll('[data-id-pick]').forEach((el) => {
         el.addEventListener('click', () => {
           document.getElementById(el.dataset.idPick === 'front' ? 'idCardFrontInput' : 'idCardBackInput').click();
@@ -1828,7 +1880,8 @@
           idRenderUI();
         });
       });
-      docModalBody.querySelector('#idBothBtn').addEventListener('click', () => document.getElementById('idCardBothInput').click());
+      const both = docModalBody.querySelector('#idBothBtn');
+      if (both) both.addEventListener('click', () => document.getElementById('idCardBothInput').click());
       docModalBody.querySelector('#idSaveBtn').addEventListener('click', idSaveSheet);
     }
 
@@ -1878,12 +1931,13 @@
     });
 
     function idSaveSheet() {
-      if (!idMaker.front || !idMaker.back) return;
+      const cfg = ID_TYPES[idType];
+      if (!idMaker.front || (cfg.sides === 2 && !cfg.optional && !idMaker.back)) return;
       const sheetUrl = idComposeSheet().toDataURL('image/jpeg', 0.9);
       const now = Date.now();
       const idDoc = {
         id: 'doc_' + now,
-        title: `ID_Card_${formatScanTimestamp(now)}`,
+        title: `${ID_TYPES[idType].label.replace(/\s+/g, '_')}_${formatScanTimestamp(now)}`,
         createdAt: now,
         filter: 'original',
         pages: [sheetUrl],
@@ -1894,30 +1948,502 @@
       saveState();
       renderAll();
       openDocumentViewer(idDoc.id);
-      showToast('ID card page saved');
+      showToast('A4 page saved');
     }
+
+    // =========================================================================
+    // PDF TOOLS — merge, reorder, sign, page numbers, watermark, compress,
+    // protect, convert (Word / Excel / PowerPoint / images) + PDF import
+    // =========================================================================
+    function downloadBlob(blob, name) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = name;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+    }
+    const safeName = (t) => String(t || 'document').replace(/[^a-z0-9_-]+/gi, '_');
+    const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+    const approxBytes = (dataUrls) => dataUrls.reduce((n, u) => n + Math.round(u.length * 0.75), 0);
+    const fmtSize = (b) => (b > 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB');
+
+    function addDoc(title, pages, extra) {
+      const now = Date.now();
+      const d = Object.assign({
+        id: 'doc_' + now + '_' + Math.floor(Math.random() * 1000),
+        title, createdAt: now, filter: 'original',
+        pages, rawPages: pages.slice(), ocrText: ''
+      }, extra || {});
+      state.docs.unshift(d);
+      saveState();
+      renderAll();
+      return d;
+    }
+
+    // Draws each page on a canvas, lets fn(ctx, canvas, index) change it, returns new JPEG data URLs
+    async function mapPages(doc, fn, quality) {
+      const out = [];
+      for (let i = 0; i < doc.pages.length; i++) {
+        const img = await loadImageFromUrl(doc.pages[i]);
+        const c = document.createElement('canvas');
+        c.width = img.naturalWidth || img.width; c.height = img.naturalHeight || img.height;
+        const ctx = c.getContext('2d');
+        ctx.drawImage(img, 0, 0);
+        await fn(ctx, c, i);
+        out.push(c.toDataURL('image/jpeg', quality || 0.9));
+      }
+      return out;
+    }
+
+    function makePdf(pages, opts) {
+      opts = opts || {};
+      if (!window.jspdf || !window.jspdf.jsPDF) throw new Error('PDF engine not loaded');
+      const cfg = { orientation: 'portrait', unit: 'mm', format: state.pageSize || 'a4' };
+      if (opts.password) {
+        cfg.encryption = { userPassword: opts.password, ownerPassword: opts.password + '#owner', userPermissions: ['print'] };
+      }
+      const pdf = new window.jspdf.jsPDF(cfg);
+      const pageW = pdf.internal.pageSize.getWidth(), pageH = pdf.internal.pageSize.getHeight();
+      pages.forEach((u, idx) => {
+        if (idx > 0) pdf.addPage();
+        const p = pdf.getImageProperties(u);
+        const k = Math.min((pageW - 16) / p.width, (pageH - 16) / p.height);
+        const w = p.width * k, h = p.height * k;
+        pdf.addImage(u, 'JPEG', (pageW - w) / 2, (pageH - h) / 2, w, h, undefined, 'FAST');
+      });
+      return pdf;
+    }
+
+    // ---------- document picker ----------
+    function openDocPicker(title, multi, cb) {
+      if (!state.docs.length) { showToast('Scan or import a document first'); return; }
+      docModalTitle.textContent = title;
+      docModalBody.innerHTML = `
+        <p class="id-intro">${multi ? 'Tick the documents in the order you want, then continue.' : 'Choose a document.'}</p>
+        <div class="pt-list">${state.docs.map((d) => `
+          <label class="pt-row" data-id="${d.id}">
+            ${multi ? '<input type="checkbox" />' : ''}
+            <img src="${d.pages[0]}" alt="" />
+            <div><div class="pt-t">${escapeHtml(d.title)}</div><div class="pt-s">${d.pages.length} page${d.pages.length === 1 ? '' : 's'}</div></div>
+          </label>`).join('')}</div>
+        ${multi ? '<button type="button" class="btn-emerald" id="ptGo" disabled>Continue</button>' : ''}`;
+      docModal.classList.add('open');
+      if (!multi) {
+        docModalBody.querySelectorAll('.pt-row').forEach((row) => row.addEventListener('click', (e) => {
+          e.preventDefault();
+          cb(state.docs.find((d) => d.id === row.dataset.id));
+        }));
+        return;
+      }
+      const order = [];
+      const go = docModalBody.querySelector('#ptGo');
+      docModalBody.querySelectorAll('.pt-row').forEach((row) => {
+        row.querySelector('input').addEventListener('change', (e) => {
+          const id = row.dataset.id;
+          const at = order.indexOf(id);
+          if (e.target.checked && at < 0) order.push(id);
+          if (!e.target.checked && at >= 0) order.splice(at, 1);
+          go.disabled = order.length < 2;
+          go.textContent = order.length >= 2 ? `Continue (${order.length})` : 'Pick at least 2';
+        });
+      });
+      go.addEventListener('click', () => cb(order.map((id) => state.docs.find((d) => d.id === id))));
+    }
+
+    function ptDone(doc, msg) {
+      docModal.classList.remove('open');
+      openDocumentViewer(doc.id);
+      showToast(msg);
+    }
+
+    // ---------- tools ----------
+    function toolMerge() {
+      openDocPicker('Merge Files', true, (docs) => {
+        const pages = [], raw = [];
+        docs.forEach((d) => { d.pages.forEach((p) => pages.push(p)); (d.rawPages || d.pages).forEach((p) => raw.push(p)); });
+        const m = addDoc(`Merged_${formatScanTimestamp(Date.now())}`, pages);
+        m.rawPages = raw; saveState();
+        ptDone(m, `Merged ${docs.length} documents`);
+      });
+    }
+
+    function toolReorder() {
+      openDocPicker('Reorder Pages', false, (doc) => {
+        let list = doc.pages.map((p, i) => ({ p, r: (doc.rawPages || [])[i] || p }));
+        const draw = () => {
+          docModalTitle.textContent = 'Reorder Pages';
+          docModalBody.innerHTML = `
+            <p class="id-intro">Move pages with the arrows, or remove a page with ✕.</p>
+            <div class="pt-list">${list.map((it, i) => `
+              <div class="pt-row">
+                <img src="${it.p}" alt="" />
+                <div style="flex:1;"><div class="pt-t">Page ${i + 1}</div></div>
+                <button type="button" class="id-mini-btn" style="flex:none;width:38px;" data-up="${i}" ${i === 0 ? 'disabled' : ''}>▲</button>
+                <button type="button" class="id-mini-btn" style="flex:none;width:38px;" data-down="${i}" ${i === list.length - 1 ? 'disabled' : ''}>▼</button>
+                <button type="button" class="id-mini-btn" style="flex:none;width:38px;" data-del="${i}" ${list.length === 1 ? 'disabled' : ''}>✕</button>
+              </div>`).join('')}</div>
+            <button type="button" class="btn-emerald" id="ptSave">Save new order</button>`;
+          docModalBody.querySelectorAll('[data-up]').forEach((b) => b.addEventListener('click', () => { const i = +b.dataset.up; [list[i - 1], list[i]] = [list[i], list[i - 1]]; draw(); }));
+          docModalBody.querySelectorAll('[data-down]').forEach((b) => b.addEventListener('click', () => { const i = +b.dataset.down; [list[i + 1], list[i]] = [list[i], list[i + 1]]; draw(); }));
+          docModalBody.querySelectorAll('[data-del]').forEach((b) => b.addEventListener('click', () => { list.splice(+b.dataset.del, 1); draw(); }));
+          docModalBody.querySelector('#ptSave').addEventListener('click', () => {
+            doc.pages = list.map((x) => x.p);
+            doc.rawPages = list.map((x) => x.r);
+            saveState(); renderAll();
+            ptDone(doc, 'Page order saved');
+          });
+        };
+        draw();
+      });
+    }
+
+    function toolPageNumber() {
+      openDocPicker('Page Number', false, (doc) => {
+        docModalTitle.textContent = 'Page Number';
+        docModalBody.innerHTML = `
+          <div class="field"><label for="pnPos">Position</label>
+            <select id="pnPos"><option value="center">Bottom center</option><option value="right">Bottom right</option><option value="left">Bottom left</option></select></div>
+          <div class="field"><label for="pnStart">Start numbering at</label><input type="number" id="pnStart" value="1" min="0" /></div>
+          <button type="button" class="btn-emerald" id="pnGo">Add page numbers</button>`;
+        docModalBody.querySelector('#pnGo').addEventListener('click', async () => {
+          const pos = docModalBody.querySelector('#pnPos').value;
+          const start = parseInt(docModalBody.querySelector('#pnStart').value, 10) || 1;
+          showToast('Adding page numbers…');
+          const pages = await mapPages(doc, (ctx, c, i) => {
+            const size = Math.round(c.height * 0.022);
+            ctx.font = `600 ${size}px Inter, Arial, sans-serif`;
+            ctx.fillStyle = '#111'; ctx.textBaseline = 'alphabetic';
+            const t = String(start + i);
+            const m = c.width * 0.06;
+            ctx.textAlign = pos === 'left' ? 'left' : pos === 'right' ? 'right' : 'center';
+            const x = pos === 'left' ? m : pos === 'right' ? c.width - m : c.width / 2;
+            ctx.fillText(t, x, c.height - size * 1.3);
+          });
+          ptDone(addDoc(`${doc.title} (numbered)`, pages), 'Page numbers added');
+        });
+      });
+    }
+
+    function toolWatermark() {
+      openDocPicker('Add Watermark', false, (doc) => {
+        docModalTitle.textContent = 'Add Watermark';
+        docModalBody.innerHTML = `
+          <div class="field"><label for="wmText">Watermark text</label><input type="text" id="wmText" value="CONFIDENTIAL" maxlength="40" /></div>
+          <div class="field"><label for="wmOp">Strength</label>
+            <select id="wmOp"><option value="0.12">Light</option><option value="0.2" selected>Medium</option><option value="0.35">Strong</option></select></div>
+          <button type="button" class="btn-emerald" id="wmGo">Apply watermark</button>`;
+        docModalBody.querySelector('#wmGo').addEventListener('click', async () => {
+          const text = docModalBody.querySelector('#wmText').value.trim();
+          if (!text) { showToast('Enter watermark text'); return; }
+          const alpha = parseFloat(docModalBody.querySelector('#wmOp').value);
+          showToast('Applying watermark…');
+          const pages = await mapPages(doc, (ctx, c) => {
+            ctx.save();
+            ctx.globalAlpha = alpha; ctx.fillStyle = '#555';
+            let size = c.width * 0.14;
+            ctx.font = `800 ${size}px Inter, Arial, sans-serif`;
+            const maxW = Math.hypot(c.width, c.height) * 0.7;
+            const w = ctx.measureText(text).width;
+            if (w > maxW) { size *= maxW / w; ctx.font = `800 ${size}px Inter, Arial, sans-serif`; }
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.translate(c.width / 2, c.height / 2);
+            ctx.rotate(-Math.atan2(c.height, c.width) * 0.8);
+            ctx.fillText(text, 0, 0);
+            ctx.restore();
+          });
+          ptDone(addDoc(`${doc.title} (watermark)`, pages), 'Watermark added');
+        });
+      });
+    }
+
+    function toolCompress() {
+      openDocPicker('Compress PDF', false, (doc) => {
+        const before = approxBytes(doc.pages);
+        docModalTitle.textContent = 'Compress PDF';
+        docModalBody.innerHTML = `
+          <p class="id-intro">Current size: <strong>${fmtSize(before)}</strong>. Choose how small to make the PDF.</p>
+          <div class="field"><label for="cpLvl">Quality</label>
+            <select id="cpLvl"><option value="0.8|0.9">Light – best quality</option><option value="0.65|0.75" selected>Balanced</option><option value="0.5|0.55">Smallest file</option></select></div>
+          <button type="button" class="btn-emerald" id="cpGo">Compress &amp; download PDF</button>`;
+        docModalBody.querySelector('#cpGo').addEventListener('click', async () => {
+          const [q, sc] = docModalBody.querySelector('#cpLvl').value.split('|').map(parseFloat);
+          showToast('Compressing…');
+          try {
+            const small = [];
+            for (const u of doc.pages) {
+              const img = await loadImageFromUrl(u);
+              const c = document.createElement('canvas');
+              c.width = Math.round(img.width * sc); c.height = Math.round(img.height * sc);
+              c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+              small.push(c.toDataURL('image/jpeg', q));
+            }
+            const blob = makePdf(small).output('blob');
+            downloadBlob(blob, `${safeName(doc.title)}_compressed.pdf`);
+            docModal.classList.remove('open');
+            showToast(`${fmtSize(before)} → ${fmtSize(blob.size)}`);
+          } catch (err) { showToast('Could not compress — check connection'); }
+        });
+      });
+    }
+
+    function toolProtect() {
+      openDocPicker('Protect PDF', false, (doc) => {
+        docModalTitle.textContent = 'Protect PDF';
+        docModalBody.innerHTML = `
+          <p class="id-intro">The PDF will ask for this password every time it is opened. Keep it safe — it cannot be recovered.</p>
+          <div class="field"><label for="pwA">Password</label><input type="password" id="pwA" autocomplete="new-password" /></div>
+          <div class="field"><label for="pwB">Confirm password</label><input type="password" id="pwB" autocomplete="new-password" /></div>
+          <button type="button" class="btn-emerald" id="pwGo">Protect &amp; download PDF</button>`;
+        docModalBody.querySelector('#pwGo').addEventListener('click', () => {
+          const a = docModalBody.querySelector('#pwA').value, b = docModalBody.querySelector('#pwB').value;
+          if (a.length < 4) { showToast('Use at least 4 characters'); return; }
+          if (a !== b) { showToast('Passwords do not match'); return; }
+          try {
+            downloadBlob(makePdf(doc.pages, { password: a }).output('blob'), `${safeName(doc.title)}_protected.pdf`);
+            docModal.classList.remove('open');
+            showToast('Password-protected PDF saved');
+          } catch (err) { showToast('Could not protect — check connection'); }
+        });
+      });
+    }
+
+    function toolSign() {
+      openDocPicker('Sign', false, (doc) => {
+        let pageIdx = 0, place = null, sigCanvas = null;
+        docModalTitle.textContent = 'Sign';
+        docModalBody.innerHTML = `
+          <p class="id-intro"><strong>1.</strong> Draw your signature. <strong>2.</strong> Tap on the page where it should go.</p>
+          <canvas id="sgPad" width="640" height="220" class="sg-pad"></canvas>
+          <div class="id-slot-actions" style="margin-bottom:10px;">
+            <button type="button" class="id-mini-btn" id="sgClear">Clear</button>
+            <button type="button" class="id-mini-btn" id="sgPrev">‹ Page</button>
+            <span id="sgPageLbl" style="flex:1;text-align:center;align-self:center;font-size:.8rem;font-weight:700;"></span>
+            <button type="button" class="id-mini-btn" id="sgNext">Page ›</button>
+          </div>
+          <div class="id-preview-wrap" style="margin-top:0;"><canvas id="sgPage" style="width:min(100%,300px);cursor:crosshair;"></canvas></div>
+          <div class="field"><label for="sgSize">Signature size</label><input type="range" id="sgSize" min="12" max="55" value="28" /></div>
+          <button type="button" class="btn-emerald" id="sgGo">Apply signature</button>`;
+        const pad = docModalBody.querySelector('#sgPad'), pctx = pad.getContext('2d');
+        pctx.lineWidth = 5; pctx.lineCap = 'round'; pctx.lineJoin = 'round'; pctx.strokeStyle = '#0b2a6f';
+        let drawing = false, inked = false;
+        const pt = (e) => { const r = pad.getBoundingClientRect(); return [(e.clientX - r.left) * pad.width / r.width, (e.clientY - r.top) * pad.height / r.height]; };
+        pad.addEventListener('pointerdown', (e) => { drawing = true; pad.setPointerCapture(e.pointerId); const [x, y] = pt(e); pctx.beginPath(); pctx.moveTo(x, y); pctx.lineTo(x + 0.1, y); pctx.stroke(); inked = true; });
+        pad.addEventListener('pointermove', (e) => { if (!drawing) return; const [x, y] = pt(e); pctx.lineTo(x, y); pctx.stroke(); });
+        ['pointerup', 'pointercancel'].forEach((ev) => pad.addEventListener(ev, () => { drawing = false; renderPage(); }));
+        docModalBody.querySelector('#sgClear').addEventListener('click', () => { pctx.clearRect(0, 0, pad.width, pad.height); inked = false; place = null; renderPage(); });
+
+        const trimmed = () => {
+          const d = pctx.getImageData(0, 0, pad.width, pad.height).data;
+          let x0 = pad.width, y0 = pad.height, x1 = 0, y1 = 0;
+          for (let y = 0; y < pad.height; y++) for (let x = 0; x < pad.width; x++) {
+            if (d[(y * pad.width + x) * 4 + 3] > 10) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+          }
+          if (x1 <= x0) return null;
+          const c = document.createElement('canvas'); c.width = x1 - x0 + 1; c.height = y1 - y0 + 1;
+          c.getContext('2d').drawImage(pad, x0, y0, c.width, c.height, 0, 0, c.width, c.height);
+          return c;
+        };
+        const prev = docModalBody.querySelector('#sgPage');
+        const sizePct = () => parseInt(docModalBody.querySelector('#sgSize').value, 10) / 100;
+        const stamp = (ctx, cw, ch) => {
+          if (!place || !sigCanvas) return;
+          const w = cw * sizePct(), h = w * sigCanvas.height / sigCanvas.width;
+          ctx.drawImage(sigCanvas, place.x * cw - w / 2, place.y * ch - h / 2, w, h);
+        };
+        async function renderPage() {
+          sigCanvas = inked ? trimmed() : null;
+          const img = await loadImageFromUrl(doc.pages[pageIdx]);
+          const w = 600, h = Math.round(600 * img.height / img.width);
+          prev.width = w; prev.height = h;
+          const ctx = prev.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          stamp(ctx, w, h);
+          docModalBody.querySelector('#sgPageLbl').textContent = `Page ${pageIdx + 1} / ${doc.pages.length}`;
+        }
+        prev.addEventListener('click', (e) => {
+          if (!inked) { showToast('Draw your signature first'); return; }
+          const r = prev.getBoundingClientRect();
+          place = { x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height };
+          renderPage();
+        });
+        docModalBody.querySelector('#sgSize').addEventListener('input', renderPage);
+        docModalBody.querySelector('#sgPrev').addEventListener('click', () => { pageIdx = (pageIdx - 1 + doc.pages.length) % doc.pages.length; renderPage(); });
+        docModalBody.querySelector('#sgNext').addEventListener('click', () => { pageIdx = (pageIdx + 1) % doc.pages.length; renderPage(); });
+        docModalBody.querySelector('#sgGo').addEventListener('click', async () => {
+          if (!inked || !place) { showToast('Draw a signature, then tap the page to place it'); return; }
+          const pages = await mapPages(doc, (ctx, c, i) => { if (i === pageIdx) stamp(ctx, c.width, c.height); });
+          ptDone(addDoc(`${doc.title} (signed)`, pages), 'Signed copy saved');
+        });
+        renderPage();
+      });
+    }
+
+    function toolToWord() {
+      openDocPicker('To Word', false, (doc) => { docModal.classList.remove('open'); exportDocToWord(doc.id); });
+    }
+
+    function toolToPpt() {
+      openDocPicker('To PPT', false, async (doc) => {
+        if (!window.PptxGenJS) { showToast('PowerPoint engine loading — check connection'); return; }
+        showToast('Building slides…');
+        try {
+          const pptx = new window.PptxGenJS();
+          pptx.layout = 'LAYOUT_16x9';
+          const SW = 10, SH = 5.625;
+          for (const u of doc.pages) {
+            const img = await loadImageFromUrl(u);
+            const k = Math.min(SW / img.width, SH / img.height);
+            const w = img.width * k, h = img.height * k;
+            pptx.addSlide().addImage({ data: u, x: (SW - w) / 2, y: (SH - h) / 2, w, h });
+          }
+          await pptx.writeFile({ fileName: `${safeName(doc.title)}.pptx` });
+          docModal.classList.remove('open');
+          showToast('Exported to PowerPoint');
+        } catch (err) { showToast('Could not create PowerPoint'); }
+      });
+    }
+
+    function toolToExcel() {
+      openDocPicker('To Excel', false, async (doc) => {
+        if (!window.Tesseract) { showToast('Text engine loading — check connection'); return; }
+        showToast('Reading text… this can take a moment');
+        try {
+          const rows = [];
+          for (let i = 0; i < doc.pages.length; i++) {
+            const res = await window.Tesseract.recognize(doc.pages[i], 'eng');
+            const lines = (res.data.text || '').split('\n').map((l) => l.trim()).filter(Boolean);
+            lines.forEach((l) => rows.push(l.split(/\s{2,}|\t|\s\|\s/).map((c) => c.trim())));
+            if (i < doc.pages.length - 1) rows.push([]);
+          }
+          const csv = rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\r\n');
+          downloadBlob(new Blob(['\ufeff', csv], { type: 'text/csv;charset=utf-8' }), `${safeName(doc.title)}.csv`);
+          docModal.classList.remove('open');
+          showToast('Exported spreadsheet (.csv) — opens in Excel');
+        } catch (err) { showToast('Could not read text from this document'); }
+      });
+    }
+
+    function toolToImages() {
+      openDocPicker('PDF to Images', false, async (doc) => {
+        docModal.classList.remove('open');
+        showToast(`Saving ${doc.pages.length} image(s)…`);
+        for (let i = 0; i < doc.pages.length; i++) {
+          const blob = await (await fetch(doc.pages[i])).blob();
+          downloadBlob(blob, `${safeName(doc.title)}_page${i + 1}.jpg`);
+          await sleep(350);
+        }
+      });
+    }
+
+    function toolToLongImage() {
+      openDocPicker('PDF to Long Image', false, async (doc) => {
+        showToast('Joining pages…');
+        const imgs = [];
+        for (const u of doc.pages) imgs.push(await loadImageFromUrl(u));
+        const W = Math.min(1200, Math.max(...imgs.map((i) => i.width)));
+        const heights = imgs.map((i) => Math.round(i.height * W / i.width));
+        let total = heights.reduce((a, b) => a + b, 0);
+        const shrink = total > 16000 ? 16000 / total : 1;
+        const c = document.createElement('canvas');
+        c.width = Math.round(W * shrink); c.height = Math.round(total * shrink);
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
+        let y = 0;
+        imgs.forEach((im, i) => { const h = heights[i] * shrink; ctx.drawImage(im, 0, y, c.width, h); y += h; });
+        c.toBlob((b) => { downloadBlob(b, `${safeName(doc.title)}_long.jpg`); docModal.classList.remove('open'); showToast('Long image saved'); }, 'image/jpeg', 0.9);
+      });
+    }
+
+    const PDF_TOOLS = [
+      { sec: 'Convert', items: [
+        ['word', 'To Word', '📝', toolToWord], ['excel', 'To Excel', '📊', toolToExcel], ['ppt', 'To PPT', '📽️', toolToPpt],
+        ['images', 'PDF to Images', '🖼️', toolToImages], ['long', 'PDF to Long Image', '📜', toolToLongImage] ] },
+      { sec: 'Edit', items: [
+        ['sign', 'Sign', '✍️', toolSign], ['pagenum', 'Page Number', '🔢', toolPageNumber],
+        ['reorder', 'Reorder Pages', '↕️', toolReorder], ['merge', 'Merge Files', '🧩', toolMerge] ] },
+      { sec: 'Share', items: [
+        ['compress', 'Compress PDF', '🗜️', toolCompress], ['protect', 'Protect PDF', '🔒', toolProtect], ['watermark', 'Add Watermark', '💧', toolWatermark] ] }
+    ];
+
+    function openPdfTools() {
+      docModalTitle.textContent = 'PDF Tools';
+      docModalBody.innerHTML = PDF_TOOLS.map((g) => `
+        <div class="pt-sec">${g.sec}</div>
+        <div class="pt-grid">${g.items.map((it) => `
+          <button type="button" class="pt-tile" data-pt="${it[0]}"><span class="pt-ico">${it[2]}</span><span>${it[1]}</span></button>`).join('')}</div>`).join('');
+      docModalBody.querySelectorAll('[data-pt]').forEach((b) => b.addEventListener('click', () => {
+        PDF_TOOLS.forEach((g) => g.items.forEach((it) => { if (it[0] === b.dataset.pt) it[3](); }));
+      }));
+      docModal.classList.add('open');
+    }
+
+    // ---------- Import Files (PDF + images) ----------
+    async function importPdfFile(file) {
+      const lib = window.pdfjsLib;
+      if (!lib) { showToast('PDF reader loading — check connection'); return; }
+      lib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+      showToast(`Importing ${file.name}…`);
+      try {
+        const pdf = await lib.getDocument({ data: await file.arrayBuffer() }).promise;
+        const pages = [];
+        const count = Math.min(pdf.numPages, 40);
+        for (let n = 1; n <= count; n++) {
+          const page = await pdf.getPage(n);
+          const base = page.getViewport({ scale: 1 });
+          const vp = page.getViewport({ scale: Math.min(2, 1300 / base.width) });
+          const c = document.createElement('canvas');
+          c.width = Math.round(vp.width); c.height = Math.round(vp.height);
+          const ctx = c.getContext('2d');
+          ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
+          await page.render({ canvasContext: ctx, viewport: vp }).promise;
+          pages.push(c.toDataURL('image/jpeg', 0.82));
+        }
+        const d = addDoc(file.name.replace(/\.pdf$/i, ''), pages);
+        openDocumentViewer(d.id);
+        showToast(pdf.numPages > count ? `Imported first ${count} pages` : `Imported ${pages.length} page(s)`);
+      } catch (err) {
+        showToast('Could not open this PDF (password-protected or damaged?)');
+      }
+    }
+
+    document.getElementById('importFilesInput').addEventListener('change', async (e) => {
+      const files = Array.from(e.target.files || []);
+      e.target.value = '';
+      const images = files.filter((f) => f.type.startsWith('image/'));
+      const pdfs = files.filter((f) => f.type === 'application/pdf' || /\.pdf$/i.test(f.name));
+      const other = files.length - images.length - pdfs.length;
+      for (const f of pdfs) await importPdfFile(f);
+      if (images.length) startStudioWithFiles(images, 'SmartScan', false);
+      if (other) showToast('Word, Excel and PowerPoint files can’t be opened here — export them as PDF first');
+    });
+
 
     function handleAction(act) {
       if (act === 'smart-scan') document.getElementById('cameraCaptureInput').click();
       else if (act === 'timestamp-scan') {
         pendingTimestamp = true;
         document.getElementById('cameraCaptureInput').click();
-      } else if (act === 'import-images' || act === 'import-files') {
+      } else if (act === 'import-images') {
         document.getElementById('galleryImportInput').click();
+      } else if (act === 'import-files') {
+        document.getElementById('importFilesInput').click();
       } else if (act === 'id-cards') {
         openIdMaker();
-      } else if (act === 'extract-text' || act === 'pdf-tools' || act === 'to-word' || act === 'add-watermark') {
+      } else if (act === 'pdf-tools') {
+        openPdfTools();
+      } else if (act === 'to-word') {
+        toolToWord();
+      } else if (act === 'add-watermark') {
+        toolWatermark();
+      } else if (act === 'merge-pdf') {
+        toolMerge();
+      } else if (act === 'extract-text') {
         if (!state.docs.length) {
           showToast('Scan or import a document first');
           document.getElementById('cameraCaptureInput').click();
-        } else if (act === 'to-word') {
-          exportDocToWord(state.docs[0].id);
         } else {
           openDocumentViewer(state.docs[0].id);
         }
-      } else if (act === 'merge-pdf') {
-        switchTab('files');
-        showToast('Tick 2 or more documents, then tap Merge');
       } else if (act === 'all-tools') {
         switchTab('tools');
       }
