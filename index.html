@@ -214,6 +214,188 @@
     }
     .nav-btn.active { color: var(--emerald); }
 
+
+    /* ---------- Fullscreen Camera Viewfinder & Feature Deck (Matches 1000069650..69656) ---------- */
+    .cam-overlay {
+      position: fixed; inset: 0; max-width: var(--phone-max); margin: 0 auto;
+      background: #000000; z-index: 95;
+      display: none; flex-direction: column; justify-content: space-between;
+      user-select: none;
+    }
+    .cam-overlay.open { display: flex; }
+
+    .cam-top-bar {
+      position: relative; z-index: 5;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 14px 16px;
+      background: linear-gradient(180deg, rgba(0,0,0,0.78) 0%, rgba(0,0,0,0) 100%);
+    }
+    .cam-top-actions { display: flex; align-items: center; gap: 16px; }
+    .cam-top-btn {
+      border: none; background: transparent; color: #ffffff;
+      width: 34px; height: 34px; border-radius: 50%;
+      display: grid; place-items: center; cursor: pointer; font-size: 1.05rem;
+    }
+    .cam-top-btn.active { color: #fbbf24; }
+    .cam-hd-badge {
+      border: 1.6px solid #ffffff; border-radius: 5px;
+      padding: 1px 5px; font-size: 0.68rem; font-weight: 900; letter-spacing: 0.04em;
+      color: #ffffff; background: transparent; cursor: pointer;
+    }
+    .cam-hd-badge.on { border-color: #10b981; color: #10b981; background: rgba(16,185,129,0.14); }
+
+    .cam-stage {
+      position: absolute; inset: 0; z-index: 1;
+      display: flex; align-items: center; justify-content: center;
+      background: #050608; overflow: hidden;
+    }
+    #camVideo {
+      width: 100%; height: 100%; object-fit: cover; display: block;
+    }
+    .cam-guide-frame {
+      position: absolute; inset: 14% 9% 29% 9%;
+      border: 1.5px solid rgba(16, 185, 129, 0.45);
+      border-radius: 12px; pointer-events: none;
+      box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.18);
+    }
+    .cam-guide-corners::before, .cam-guide-corners::after {
+      content: ""; position: absolute; width: 22px; height: 22px;
+      border-color: #10b981; border-style: solid;
+    }
+    .cam-guide-corners.tl::before { top: -2px; left: -2px; border-width: 3px 0 0 3px; border-top-left-radius: 8px; }
+    .cam-guide-corners.tr::after { top: -2px; right: -2px; border-width: 3px 3px 0 0; border-top-right-radius: 8px; }
+    .cam-guide-corners.bl::before { bottom: -2px; left: -2px; border-width: 0 0 3px 3px; border-bottom-left-radius: 8px; }
+    .cam-guide-corners.br::after { bottom: -2px; right: -2px; border-width: 0 3px 3px 0; border-bottom-right-radius: 8px; }
+
+    .cam-fallback-box {
+      position: relative; z-index: 2; text-align: center; padding: 24px;
+      max-width: 320px; display: none; flex-direction: column; align-items: center; gap: 12px;
+    }
+    .cam-fallback-box.show { display: flex; }
+
+    .cam-mode-hint {
+      position: relative; z-index: 5; align-self: center;
+      background: rgba(16, 185, 129, 0.18); border: 1px solid rgba(16, 185, 129, 0.4);
+      color: #a7f3d0; font-size: 0.72rem; font-weight: 700;
+      padding: 4px 12px; border-radius: 999px; margin-bottom: 8px;
+      backdrop-filter: blur(6px);
+    }
+
+    .cam-bottom-deck {
+      position: relative; z-index: 5;
+      background: linear-gradient(0deg, rgba(0,0,0,0.96) 65%, rgba(0,0,0,0.72) 90%, rgba(0,0,0,0) 100%);
+      padding: 10px 12px calc(16px + env(safe-area-inset-bottom));
+      display: flex; flex-direction: column; align-items: center; gap: 12px;
+    }
+
+    /* Single | Batch Pill Switch */
+    .cam-sb-switch {
+      display: inline-flex; background: rgba(39, 43, 50, 0.88);
+      border-radius: 999px; padding: 3px; border: 1px solid rgba(255,255,255,0.08);
+    }
+    .cam-sb-btn {
+      border: none; background: transparent; color: #d1d5db;
+      padding: 5px 18px; border-radius: 999px;
+      font-size: 0.78rem; font-weight: 700; cursor: pointer; transition: all .15s;
+    }
+    .cam-sb-btn.active { background: #525866; color: #ffffff; }
+
+    /* Horizontal Scrollable Mode Strip (Timestamp | Extract Text | To Word | Sign | Scan | Smart Erase...) */
+    .cam-modes-strip {
+      width: 100%; display: flex; align-items: center; gap: 18px;
+      overflow-x: auto; padding: 4px 28px 6px; scrollbar-width: none;
+    }
+    .cam-modes-strip::-webkit-scrollbar { display: none; }
+    .cam-mode-item {
+      flex-shrink: 0; border: none; background: transparent;
+      color: #d1d5db; font-size: 0.82rem; font-weight: 700;
+      cursor: pointer; padding: 4px 2px; position: relative; white-space: nowrap;
+    }
+    .cam-mode-item.active { color: #14b8a6; }
+    .cam-mode-item.active::before {
+      content: ""; position: absolute; top: -4px; left: 50%; transform: translateX(-50%);
+      width: 16px; height: 2.5px; border-radius: 2px; background: #14b8a6;
+    }
+
+    /* Bottom Shutter Row (All Features | Big Shutter | Import Images | Import Files | Batch Done) */
+    .cam-controls-row {
+      width: 100%; display: grid; grid-template-columns: 1fr auto 1fr;
+      align-items: center; gap: 8px; padding: 2px 6px;
+    }
+    .cam-side-group { display: flex; align-items: center; gap: 14px; }
+    .cam-side-group.left { justify-content: flex-start; padding-left: 8px; }
+    .cam-side-group.right { justify-content: flex-end; padding-right: 4px; }
+
+    .cam-ctrl-tile {
+      border: none; background: transparent; color: #f3f4f6;
+      display: flex; flex-direction: column; align-items: center; gap: 5px;
+      font-size: 0.66rem; font-weight: 600; cursor: pointer; min-width: 48px; text-align: center;
+    }
+    .cam-shutter-ring {
+      width: 68px; height: 68px; border-radius: 50%;
+      border: 3.5px solid #14b8a6; padding: 4px;
+      background: transparent; display: grid; place-items: center; cursor: pointer;
+    }
+    .cam-shutter-core {
+      width: 100%; height: 100%; border-radius: 50%;
+      background: #f3f4f6; transition: transform .1s;
+    }
+    .cam-shutter-ring:active .cam-shutter-core { transform: scale(0.9); background: #14b8a6; }
+
+    .cam-batch-badge {
+      display: none; align-items: center; gap: 6px;
+      background: #10b981; color: #052e16; border: none;
+      border-radius: 12px; padding: 8px 11px; font-size: 0.76rem; font-weight: 900; cursor: pointer;
+    }
+    .cam-batch-badge.show { display: inline-flex; }
+
+    /* Expanded "All Features" Fullscreen Sheet (Matches 1000069650) */
+    .all-features-overlay {
+      position: fixed; inset: 0; max-width: var(--phone-max); margin: 0 auto;
+      background: #0d0e11; z-index: 105;
+      display: none; flex-direction: column; overflow-y: auto;
+      padding: 16px 16px 32px;
+    }
+    .all-features-overlay.open { display: flex; }
+    .af-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .af-header h2 { font-size: 1.25rem; font-weight: 800; color: #ffffff; }
+    .af-close-btn {
+      width: 32px; height: 32px; border-radius: 50%; border: none;
+      background: #23262d; color: #d1d5db; font-size: 1rem;
+      display: grid; place-items: center; cursor: pointer;
+    }
+    .af-section {
+      padding: 14px 0 16px; border-bottom: 1px solid #1f2229;
+    }
+    .af-section:last-child { border-bottom: none; }
+    .af-sec-title {
+      font-size: 0.92rem; font-weight: 800; color: #f3f4f6; margin-bottom: 14px;
+    }
+    .af-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px 8px;
+    }
+    .af-tile {
+      border: none; background: transparent; color: #e5e7eb;
+      display: flex; flex-direction: column; align-items: center; gap: 8px;
+      cursor: pointer; position: relative;
+    }
+    .af-icon-box {
+      width: 52px; height: 52px; border-radius: 14px;
+      background: #1a1d24; border: 1px solid #262a33;
+      display: grid; place-items: center; color: #f3f4f6;
+      transition: transform .12s, background .15s;
+    }
+    .af-tile:active .af-icon-box { transform: scale(0.94); background: #262b35; }
+    .af-lbl { font-size: 0.72rem; font-weight: 600; color: #d1d5db; text-align: center; line-height: 1.25; }
+    .af-hot-tag {
+      position: absolute; top: -5px; right: 6px;
+      background: #ef4444; color: #fff; font-size: 0.56rem; font-weight: 900;
+      padding: 2px 5px; border-radius: 999px; letter-spacing: 0.03em;
+    }
+
     /* ---------- Fullscreen CamScanner Studio Overlay (Import / Edge Crop / Enhance) ---------- */
     .studio-overlay {
       position: fixed; inset: 0; max-width: var(--phone-max); margin: 0 auto;
@@ -392,40 +574,6 @@
       transition: opacity .2s; max-width: calc(var(--phone-max) - 32px); text-align: center;
     }
     .toast.show { opacity: 1; }
-
-.modal-backdrop{z-index:300}.toast{z-index:400}
-.cam{position:fixed;inset:0;z-index:200;background:#000;display:none;flex-direction:column;color:#fff;max-width:520px;margin:0 auto}
-.cam.open{display:flex}
-.cam-top{display:flex;align-items:center;justify-content:space-between;padding:calc(env(safe-area-inset-top,0px) + 10px) 14px 10px}
-.cam-top .sp{flex:1}.cam-ib{background:none;border:0;color:#fff;width:42px;height:38px;display:flex;align-items:center;justify-content:center;cursor:pointer;opacity:1}
-.cam-hd{font:800 .8rem sans-serif;background:#fff;color:#000;border-radius:4px;padding:3px 5px}.cam-hd.off{background:#555;color:#ddd}
-.cam-view{position:relative;flex:1;overflow:hidden;background:#050505}
-.cam-view video{width:100%;height:100%;object-fit:cover}
-.cam-grid{position:absolute;inset:0;pointer-events:none;display:none;background:linear-gradient(90deg,transparent 33%,rgba(255,255,255,.35) 33%,rgba(255,255,255,.35) calc(33% + 1px),transparent calc(33% + 1px),transparent 66%,rgba(255,255,255,.35) 66%,rgba(255,255,255,.35) calc(66% + 1px),transparent calc(66% + 1px)),linear-gradient(transparent 33%,rgba(255,255,255,.35) 33%,rgba(255,255,255,.35) calc(33% + 1px),transparent calc(33% + 1px),transparent 66%,rgba(255,255,255,.35) 66%,rgba(255,255,255,.35) calc(66% + 1px),transparent calc(66% + 1px))}
-.cam-grid.on{display:block}
-.cam-hint{position:absolute;top:10px;left:0;right:0;text-align:center;font-size:.78rem;opacity:.85;text-shadow:0 1px 3px #000;padding:0 16px}
-.cam-seg{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);display:flex;background:rgba(30,30,32,.92);border-radius:30px;padding:4px}
-.cam-seg button{border:0;background:none;color:#fff;font:700 .95rem sans-serif;padding:9px 22px;border-radius:26px;cursor:pointer}.cam-seg button.on{background:#666}
-.cam-done{position:absolute;right:14px;bottom:18px;display:none;border:0;background:#14b8a6;color:#04201c;font-weight:800;border-radius:20px;padding:9px 16px;cursor:pointer}
-.cam-load{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:96px;height:106px;border-radius:14px;background:rgba(70,70,70,.75);display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;font-weight:700;color:#cfcfcf}
-.cam-load.on{display:flex}.cam-load svg{animation:cp 1s ease-in-out infinite}@keyframes cp{50%{opacity:.35}}
-.cam-modes{display:flex;overflow-x:auto;scroll-snap-type:x proximity;padding:0 42%;scrollbar-width:none;border-top:1px solid #000}.cam-modes::-webkit-scrollbar{display:none}
-.cam-modes button{flex:none;scroll-snap-align:center;background:none;border:0;border-top:3px solid transparent;color:#e5e7eb;font:700 1rem sans-serif;padding:12px 18px;cursor:pointer;white-space:nowrap}
-.cam-modes button.on{color:#14b8a6;border-top-color:#14b8a6}
-.cam-bar{display:flex;align-items:center;justify-content:space-around;padding:22px 6px calc(env(safe-area-inset-bottom,0px) + 22px)}
-.cam-bar .cb{background:none;border:0;color:#fff;display:flex;flex-direction:column;align-items:center;gap:6px;font:700 .8rem sans-serif;width:84px;cursor:pointer;text-align:center}
-.cam-shutter{width:78px;height:78px;border-radius:50%;border:5px solid #14b8a6;background:#f3f4f6;box-shadow:inset 0 0 0 4px #000;cursor:pointer}
-.feat{position:fixed;inset:0;z-index:250;background:#000;color:#fff;display:none;overflow-y:auto;max-width:520px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 22px) 16px 40px}
-.feat.open{display:block}
-.feat-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}.feat-h h2{font-size:1.7rem;font-weight:800}
-.feat-x{width:44px;height:44px;border-radius:50%;border:0;background:#1f1f22;color:#fff;font-size:1.1rem;cursor:pointer}
-.feat h3{font-size:1.2rem;font-weight:800;margin:20px 0 12px;padding-top:14px;border-top:1px solid #222}.feat h3:first-of-type{border:0;padding:0}
-.ft-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 6px}
-.ft{background:none;border:0;color:#fff;display:flex;flex-direction:column;align-items:center;gap:8px;font:700 .85rem sans-serif;text-align:center;cursor:pointer}
-.ft-i{position:relative;width:60px;height:60px;border-radius:12px;background:#1c1c1f;display:flex;align-items:center;justify-content:center}
-.ft-i b{position:absolute;top:-6px;right:-8px;background:#ef4444;color:#fff;font:italic 800 .6rem sans-serif;padding:2px 6px;border-radius:5px}
-.mrow{display:flex;justify-content:space-between;width:100%;border:0;background:#1f2937;color:#fff;border-radius:10px;padding:14px;margin-bottom:8px;font-weight:700;cursor:pointer}
-.chat-log{max-height:46vh;overflow-y:auto;display:flex;flex-direction:column;gap:8px;margin:10px 0}.chat-log div{padding:9px 12px;border-radius:12px;background:#1f2937;max-width:88%;font-size:.9rem;white-space:pre-wrap}.chat-log .me{align-self:flex-end;background:#0f766e}
   </style>
   <meta name="app-build" content="v7" />
   <script>try{if(localStorage.getItem('smartscan_pin'))document.documentElement.classList.add('locked');}catch(e){}</script>
@@ -732,6 +880,205 @@
     <button type="button" class="pin-link" id="pinCancel" style="display:none;">Cancel</button>
   </div>
 
+
+  <!-- ==================== FULLSCREEN CAMERA CAPTURE & MODES (Matches 1000069648..656) ==================== -->
+  <div class="cam-overlay" id="camOverlay">
+    <div class="cam-top-bar">
+      <button type="button" class="cam-top-btn" id="camCloseBtn" title="Close Camera">✕</button>
+      <div class="cam-top-actions">
+        <button type="button" class="cam-top-btn" id="camFlashBtn" title="Toggle Flash">⚡</button>
+        <button type="button" class="cam-hd-badge on" id="camHdBtn" title="Toggle HD Quality">HD</button>
+        <button type="button" class="cam-top-btn" id="camHelpBtn" title="Scanning Tips">?</button>
+        <button type="button" class="cam-top-btn" id="camMoreBtn" title="More Options">⋮</button>
+      </div>
+    </div>
+
+    <div class="cam-stage">
+      <video id="camVideo" playsinline muted autoplay></video>
+      <div class="cam-guide-frame">
+        <div class="cam-guide-corners tl"></div>
+        <div class="cam-guide-corners tr"></div>
+        <div class="cam-guide-corners bl"></div>
+        <div class="cam-guide-corners br"></div>
+      </div>
+      <div class="cam-fallback-box" id="camFallbackBox">
+        <div style="font-size:2.4rem;">📷</div>
+        <div style="font-size:0.95rem;font-weight:800;color:#fff;">Camera Preview Ready</div>
+        <div style="font-size:0.78rem;color:#9ca3af;line-height:1.45;">Allow camera permission in your browser, or tap the button below to launch your phone camera / pick a photo.</div>
+        <button type="button" class="btn-emerald" id="camSystemFallbackBtn">Open System Camera</button>
+      </div>
+    </div>
+
+    <div class="cam-bottom-deck">
+      <div class="cam-mode-hint" id="camModeHint">Mode: Scan — Auto edge detection &amp; enhancement</div>
+
+      <!-- Single | Batch Toggle -->
+      <div class="cam-sb-switch">
+        <button type="button" class="cam-sb-btn active" data-sb="single">Single</button>
+        <button type="button" class="cam-sb-btn" data-sb="batch">Batch</button>
+      </div>
+
+      <!-- Main Modes Carousel -->
+      <div class="cam-modes-strip" id="camModesStrip">
+        <button type="button" class="cam-mode-item" data-cmode="timestamp">Timestamp</button>
+        <button type="button" class="cam-mode-item" data-cmode="extract-text">Extract Text</button>
+        <button type="button" class="cam-mode-item" data-cmode="to-word">To Word</button>
+        <button type="button" class="cam-mode-item" data-cmode="sign">Sign</button>
+        <button type="button" class="cam-mode-item active" data-cmode="scan">Scan</button>
+        <button type="button" class="cam-mode-item" data-cmode="smart-erase">Smart Erase</button>
+        <button type="button" class="cam-mode-item" data-cmode="id-cards">ID Cards</button>
+        <button type="button" class="cam-mode-item" data-cmode="to-excel">To Excel</button>
+      </div>
+
+      <!-- Bottom Controls Row -->
+      <div class="cam-controls-row">
+        <div class="cam-side-group left">
+          <button type="button" class="cam-ctrl-tile" id="camAllFeaturesBtn">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="4" height="4" rx="1"/><rect x="10" y="3" width="4" height="4" rx="1"/><rect x="17" y="3" width="4" height="4" rx="1"/><rect x="3" y="10" width="4" height="4" rx="1"/><rect x="10" y="10" width="4" height="4" rx="1"/><rect x="17" y="10" width="4" height="4" rx="1"/><rect x="3" y="17" width="4" height="4" rx="1"/><rect x="10" y="17" width="4" height="4" rx="1"/><rect x="17" y="17" width="4" height="4" rx="1"/></svg>
+            <span>All Features</span>
+          </button>
+        </div>
+
+        <button type="button" class="cam-shutter-ring" id="camShutterBtn" title="Capture">
+          <div class="cam-shutter-core"></div>
+        </button>
+
+        <div class="cam-side-group right">
+          <button type="button" class="cam-batch-badge" id="camBatchDoneBtn">Done (<span id="camBatchCount">0</span>)</button>
+          <button type="button" class="cam-ctrl-tile" id="camImportImgBtn">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+            <span>Import<br>Images</span>
+          </button>
+          <button type="button" class="cam-ctrl-tile" id="camImportFileBtn">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            <span>Import<br>Files</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== EXPANDED "ALL FEATURES" DRAWER (Matches 1000069650) ==================== -->
+  <div class="all-features-overlay" id="allFeaturesOverlay">
+    <div class="af-header">
+      <h2>All Features</h2>
+      <button type="button" class="af-close-btn" id="afCloseBtn">✕</button>
+    </div>
+
+    <div class="af-section">
+      <div class="af-sec-title">Scan Documents</div>
+      <div class="af-grid">
+        <button type="button" class="af-tile" data-af="scan">
+          <div class="af-icon-box">📄</div>
+          <span class="af-lbl">Scan</span>
+        </button>
+        <button type="button" class="af-tile" data-af="id-cards">
+          <div class="af-icon-box">🪪</div>
+          <span class="af-lbl">ID Cards</span>
+        </button>
+        <button type="button" class="af-tile" data-af="book">
+          <div class="af-icon-box">📖</div>
+          <span class="af-lbl">Book</span>
+        </button>
+        <button type="button" class="af-tile" data-af="timestamp">
+          <div class="af-icon-box">🕒</div>
+          <span class="af-lbl">Timestamp</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="af-section">
+      <div class="af-sec-title">Convert Formats</div>
+      <div class="af-grid">
+        <button type="button" class="af-tile" data-af="to-word">
+          <div class="af-icon-box" style="color:#60a5fa;">🇼</div>
+          <span class="af-lbl">To Word</span>
+        </button>
+        <button type="button" class="af-tile" data-af="to-excel">
+          <div class="af-icon-box" style="color:#34d399;">🇽</div>
+          <span class="af-lbl">To Excel</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="af-section">
+      <div class="af-sec-title">Doc Tools</div>
+      <div class="af-grid">
+        <button type="button" class="af-tile" data-af="sign">
+          <span class="af-hot-tag">HOT</span>
+          <div class="af-icon-box">✍️</div>
+          <span class="af-lbl">Sign</span>
+        </button>
+        <button type="button" class="af-tile" data-af="extract-text">
+          <div class="af-icon-box">🅃</div>
+          <span class="af-lbl">Extract Text</span>
+        </button>
+        <button type="button" class="af-tile" data-af="translate">
+          <div class="af-icon-box">🌐</div>
+          <span class="af-lbl">Translate</span>
+        </button>
+        <button type="button" class="af-tile" data-af="incorrect-question">
+          <div class="af-icon-box">📝</div>
+          <span class="af-lbl">Incorrect Question</span>
+        </button>
+        <button type="button" class="af-tile" data-af="formula">
+          <div class="af-icon-box">√x</div>
+          <span class="af-lbl">Formula</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="af-section">
+      <div class="af-sec-title">Enhance Images</div>
+      <div class="af-grid">
+        <button type="button" class="af-tile" data-af="id-photo">
+          <div class="af-icon-box">🧑‍💼</div>
+          <span class="af-lbl">ID Photo Maker</span>
+        </button>
+        <button type="button" class="af-tile" data-af="restore-photo">
+          <div class="af-icon-box">🪄</div>
+          <span class="af-lbl">Restore Photo</span>
+        </button>
+        <button type="button" class="af-tile" data-af="smart-erase">
+          <div class="af-icon-box">🧽</div>
+          <span class="af-lbl">Smart Erase</span>
+        </button>
+        <button type="button" class="af-tile" data-af="scan-code">
+          <div class="af-icon-box">🏁</div>
+          <span class="af-lbl">Scan Code</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="af-section">
+      <div class="af-sec-title">Capture Screens</div>
+      <div class="af-grid">
+        <button type="button" class="af-tile" data-af="slides">
+          <div class="af-icon-box">📽️</div>
+          <span class="af-lbl">Slides</span>
+        </button>
+        <button type="button" class="af-tile" data-af="whiteboard">
+          <div class="af-icon-box">📋</div>
+          <span class="af-lbl">Whiteboard</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="af-section">
+      <div class="af-sec-title">More</div>
+      <div class="af-grid">
+        <button type="button" class="af-tile" data-af="countcam">
+          <div class="af-icon-box">🔢</div>
+          <span class="af-lbl">CountCam</span>
+        </button>
+        <button type="button" class="af-tile" data-af="ai-chat">
+          <div class="af-icon-box" style="color:#34d399;">✦</div>
+          <span class="af-lbl">AI Chat</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- ==================== FULLSCREEN EDGE-DETECTION & ENHANCEMENT STUDIO ==================== -->
   <div class="studio-overlay" id="studioOverlay">
     <div class="studio-topbar">
@@ -805,37 +1152,6 @@
   </div>
 
   <div id="toast" class="toast"></div>
-<input type="file" id="camImgIn" accept="image/*" multiple style="display:none" />
-<input type="file" id="camFileIn" accept="application/pdf,.pdf,image/*" multiple style="display:none" />
-<div class="cam" id="camOverlay">
-  <div class="cam-top">
-    <button type="button" class="cam-ib" id="camClose" aria-label="Close"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
-    <span class="sp"></span>
-    <button type="button" class="cam-ib" id="camFlash" aria-label="Flash"></button>
-    <button type="button" class="cam-ib" id="camHd" aria-label="HD"><span class="cam-hd" id="camHdTxt">HD</span></button>
-    <button type="button" class="cam-ib" id="camHelp" aria-label="Help"><svg width="28" height="28" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#fff"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .8-1 1.7M12 16.6v.1" stroke="#000" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
-    <button type="button" class="cam-ib" id="camMore" aria-label="More"><svg width="26" height="26" viewBox="0 0 24 24" fill="#fff"><circle cx="12" cy="4" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="20" r="2"/></svg></button>
-  </div>
-  <div class="cam-view">
-    <video id="camVideo" playsinline muted autoplay></video>
-    <div class="cam-grid" id="camGrid"></div>
-    <div class="cam-hint" id="camHint"></div>
-    <div class="cam-load" id="camLoad"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>Loading…</div>
-    <div class="cam-seg"><button type="button" id="camSingle" class="on">Single</button><button type="button" id="camBatch">Batch</button></div>
-    <button type="button" class="cam-done" id="camDone">Done</button>
-  </div>
-  <div class="cam-modes" id="camModes"></div>
-  <div class="cam-bar">
-    <button type="button" class="cb" id="camAll"><svg width="30" height="30" viewBox="0 0 24 24" fill="#fff"><g id="dots"></g><path d="M4 4h3v3H4zM10.5 4h3v3h-3zM17 4h3v3h-3zM4 10.5h3v3H4zM10.5 10.5h3v3h-3zM17 10.5h3v3h-3zM4 17h3v3H4zM10.5 17h3v3h-3zM17 17h3v3h-3z"/></svg>All Features</button>
-    <button type="button" class="cam-shutter" id="camShutter" aria-label="Capture"></button>
-    <button type="button" class="cb" id="camImg"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v7"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M3 17l5-5 4 4M16 16l-3 3 3 3M13 19h8"/></svg>Import<br>Images</button>
-    <button type="button" class="cb" id="camFile"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h6M14 2l6 6v4M14 2v6h6"/><path d="M15 17l-3 3 3 3M12 20h9"/></svg>Import Files</button>
-  </div>
-</div>
-<div class="feat" id="featOverlay">
-  <div class="feat-h"><h2>All Features</h2><button type="button" class="feat-x" id="featClose" aria-label="Close">✕</button></div>
-  <div id="featBody"></div>
-</div>
 
   <script>
     // =========================================================================
@@ -1184,7 +1500,7 @@
         rawPages: [],
         currentImg: null,
         corners: [],
-        activeFilter: window.__pf || state.defaultFilter || 'magic',
+        activeFilter: state.defaultFilter || 'magic',
         showEdgeOverlay: true,
         draggingCornerIdx: -1,
         addTimestamp
@@ -1441,7 +1757,6 @@
       studioOverlay.classList.remove('open');
       showToast(`Saved "${title}" (${newDoc.pages.length} page${newDoc.pages.length > 1 ? 's' : ''})`);
       openDocumentViewer(newDoc.id);
-      window.__pf = null; if (window.__after) { const a = window.__after; window.__after = null; a(newDoc); }
     }
 
     document.getElementById('studioSaveBtn').addEventListener('click', () => commitCurrentStudioPageAndAdvance(true));
@@ -1725,11 +2040,378 @@
     // =========================================================================
     // INPUT WIRING, ID CARDS, MERGE & NAVIGATION
     // =========================================================================
-    document.getElementById('fabCameraBtn').addEventListener('click', () => {
+
+    // =========================================================================
+    // LIVE CAMERA VIEWFINDER, CAPTURE MODES & "ALL FEATURES" MENU
+    // =========================================================================
+    let camState = {
+      stream: null,
+      mode: 'scan',
+      captureType: 'single', // 'single' | 'batch'
+      hdOn: true,
+      torchOn: false,
+      batchFiles: []
+    };
+
+    const MODE_HINTS = {
+      'scan': 'Mode: Scan — Auto edge detection & enhancement',
+      'timestamp': 'Mode: Timestamp — Adds date & time stamp onto scan',
+      'extract-text': 'Mode: Extract Text — Captures & runs OCR text extraction',
+      'to-word': 'Mode: To Word — Captures & converts directly to Word (.doc)',
+      'sign': 'Mode: Sign — Captures & opens signature placement',
+      'smart-erase': 'Mode: Smart Erase — Clean background & remove marks',
+      'id-cards': 'Mode: ID Cards — Front & Back CR80 layout on A4',
+      'to-excel': 'Mode: To Excel — Captures table & exports spreadsheet (.csv)',
+      'book': 'Mode: Book — Splits two-page spread into separate pages',
+      'slides': 'Mode: Slides — Enhances presentation screen & exports PPTX',
+      'whiteboard': 'Mode: Whiteboard — Removes glare & boosts marker contrast',
+      'id-photo': 'Mode: ID Photo Maker — Passport/ID portrait crop & clean background',
+      'restore-photo': 'Mode: Restore Photo — Enhances clarity & color balance',
+      'scan-code': 'Mode: Scan Code — Reads QR codes & barcodes from camera',
+      'translate': 'Mode: Translate — Extracts text for instant translation',
+      'incorrect-question': 'Mode: Study / Exam — Clean worksheet & extract questions',
+      'formula': 'Mode: Formula — Captures math & science formulas',
+      'countcam': 'Mode: CountCam — Counts items/objects detected in frame',
+      'ai-chat': 'Mode: AI Chat — Ask questions about your scanned document'
+    };
+
+    function setCameraMode(mode) {
+      camState.mode = mode;
+      document.getElementById('camModeHint').textContent = MODE_HINTS[mode] || `Mode: ${mode}`;
+      document.querySelectorAll('#camModesStrip .cam-mode-item').forEach(btn => {
+        const isAct = btn.dataset.cmode === mode;
+        btn.classList.toggle('active', isAct);
+        if (isAct) btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+      });
+    }
+
+    async function openCameraInterface(initialMode = 'scan') {
+      camState.batchFiles = [];
+      updateBatchBadge();
+      setCameraMode(initialMode);
+      const overlay = document.getElementById('camOverlay');
+      const video = document.getElementById('camVideo');
+      const fallback = document.getElementById('camFallbackBox');
+      fallback.classList.remove('show');
+      overlay.classList.add('open');
+
+      stopCameraStream();
+      try {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          throw new Error('Camera API unavailable');
+        }
+        const constraints = {
+          video: {
+            facingMode: { ideal: 'environment' },
+            width: { ideal: camState.hdOn ? 1920 : 1280 },
+            height: { ideal: camState.hdOn ? 1080 : 720 }
+          },
+          audio: false
+        };
+        const stream = await navigator.mediaDevices.getUserMedia(constraints);
+        camState.stream = stream;
+        video.srcObject = stream;
+        await video.play();
+      } catch (_) {
+        fallback.classList.add('show');
+      }
+    }
+
+    function stopCameraStream() {
+      if (camState.stream) {
+        try { camState.stream.getTracks().forEach(t => t.stop()); } catch (_) {}
+        camState.stream = null;
+      }
+      const video = document.getElementById('camVideo');
+      if (video) video.srcObject = null;
+      camState.torchOn = false;
+      document.getElementById('camFlashBtn').classList.remove('active');
+    }
+
+    function closeCameraInterface() {
+      stopCameraStream();
+      document.getElementById('camOverlay').classList.remove('open');
+    }
+
+    function updateBatchBadge() {
+      const badge = document.getElementById('camBatchDoneBtn');
+      const countEl = document.getElementById('camBatchCount');
+      countEl.textContent = camState.batchFiles.length;
+      badge.classList.toggle('show', camState.captureType === 'batch' && camState.batchFiles.length > 0);
+    }
+
+    async function handleCapturedCameraFiles(fileList) {
+      const files = Array.from(fileList || []).filter(f => f.type && f.type.startsWith('image/'));
+      if (!files.length) return;
+      const mode = camState.mode;
+      closeCameraInterface();
+
+      if (mode === 'id-cards') {
+        openIdMaker();
+        await idLoadSide('front', files[0]);
+        if (files[1]) await idLoadSide('back', files[1]);
+        return;
+      }
+
+      if (mode === 'scan-code') {
+        await runQrOrBarcodeScanOnFile(files[0]);
+        return;
+      }
+
+      if (mode === 'countcam') {
+        await runCountCamOnFile(files[0]);
+        return;
+      }
+
+      if (mode === 'book') {
+        // Split captured two-page book spread into Left & Right half pages
+        const img = await readImageFile(files[0]);
+        const halfW = Math.floor(img.width / 2);
+        const splitFiles = [];
+        for (let side = 0; side < 2; side++) {
+          const c = document.createElement('canvas');
+          c.width = halfW; c.height = img.height;
+          c.getContext('2d').drawImage(img, side * halfW, 0, halfW, img.height, 0, 0, halfW, img.height);
+          const blob = await new Promise(res => c.toBlob(res, 'image/jpeg', 0.92));
+          splitFiles.push(new File([blob], `Book_Page_${side + 1}.jpg`, { type: 'image/jpeg' }));
+        }
+        await startStudioWithFiles(splitFiles, 'BookScan', false);
+        return;
+      }
+
+      const isTimestamp = mode === 'timestamp';
+      const prefixMap = {
+        'slides': 'Slides',
+        'whiteboard': 'Whiteboard',
+        'id-photo': 'ID_Photo',
+        'restore-photo': 'Restored',
+        'smart-erase': 'SmartErase',
+        'formula': 'Formula',
+        'incorrect-question': 'StudyNotes'
+      };
+      const prefix = prefixMap[mode] || 'SmartScan';
+
+      if (mode === 'whiteboard' || mode === 'smart-erase' || mode === 'incorrect-question') {
+        state.defaultFilter = 'noshadow';
+      } else if (mode === 'restore-photo' || mode === 'id-photo') {
+        state.defaultFilter = 'enhance';
+      }
+
+      await startStudioWithFiles(files, prefix, isTimestamp);
+
+      // Post-studio specialized follow-up actions
+      if (mode === 'extract-text' || mode === 'translate' || mode === 'formula') {
+        setTimeout(() => document.getElementById('stOcrNowBtn').click(), 350);
+      }
+    }
+
+    async function runQrOrBarcodeScanOnFile(file) {
+      const img = await readImageFile(file);
+      let decoded = '';
+      if ('BarcodeDetector' in window) {
+        try {
+          const det = new window.BarcodeDetector();
+          const codes = await det.detect(img);
+          if (codes && codes.length) decoded = codes.map(c => c.rawValue).join('\n');
+        } catch (_) {}
+      }
+      docModalTitle.textContent = 'Scan Code Result';
+      docModalBody.innerHTML = `
+        <div class="field">
+          <label>Detected QR / Barcode Content</label>
+          <textarea id="qrResArea" rows="5">${escapeHtml(decoded || 'No QR/barcode detected automatically. Ensure the code is sharp and well-lit.')}</textarea>
+        </div>
+        <button type="button" class="btn-emerald" id="copyQrResBtn">Copy Result</button>
+      `;
+      docModalBody.querySelector('#copyQrResBtn').addEventListener('click', () => {
+        navigator.clipboard.writeText(docModalBody.querySelector('#qrResArea').value).then(() => showToast('Copied')).catch(() => {});
+      });
+      docModal.classList.add('open');
+    }
+
+    async function runCountCamOnFile(file) {
+      const img = await readImageFile(file);
+      const w = 240, h = Math.max(120, Math.round(w * (img.height / img.width)));
+      const c = document.createElement('canvas'); c.width = w; c.height = h;
+      const ctx = c.getContext('2d'); ctx.drawImage(img, 0, 0, w, h);
+      const d = ctx.getImageData(0, 0, w, h).data;
+      const bgR = d[0], bgG = d[1], bgB = d[2];
+      const visited = new Uint8Array(w * h);
+      let blobs = 0;
+      const markers = [];
+      for (let y = 4; y < h - 4; y++) {
+        for (let x = 4; x < w - 4; x++) {
+          const idx = y * w + x;
+          if (visited[idx]) continue;
+          const k = idx * 4;
+          const dist = Math.hypot(d[k] - bgR, d[k + 1] - bgG, d[k + 2] - bgB);
+          if (dist < 52) continue;
+          // BFS connected component
+          const q = [idx]; visited[idx] = 1;
+          let count = 0, sumX = 0, sumY = 0;
+          while (q.length) {
+            const cur = q.pop(); count++;
+            const cx = cur % w, cy = (cur / w) | 0;
+            sumX += cx; sumY += cy;
+            for (const [dx, dy] of [[1,0],[-1,0],[0,1],[0,-1]]) {
+              const nx = cx + dx, ny = cy + dy;
+              if (nx < 1 || nx >= w - 1 || ny < 1 || ny >= h - 1) continue;
+              const ni = ny * w + nx;
+              if (visited[ni]) continue;
+              const nk = ni * 4;
+              if (Math.hypot(d[nk] - bgR, d[nk + 1] - bgG, d[nk + 2] - bgB) >= 52) {
+                visited[ni] = 1; q.push(ni);
+              }
+            }
+          }
+          if (count >= 18 && count <= w * h * 0.25) {
+            blobs++;
+            markers.push({ x: sumX / count, y: sumY / count, n: blobs });
+          }
+        }
+      }
+      ctx.font = 'bold 11px sans-serif';
+      markers.forEach(m => {
+        ctx.fillStyle = '#10b981';
+        ctx.beginPath(); ctx.arc(m.x, m.y, 8, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#052e16'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(String(m.n), m.x, m.y);
+      });
+      docModalTitle.textContent = `CountCam — ${blobs} Item(s) Detected`;
+      docModalBody.innerHTML = `
+        <img src="${c.toDataURL('image/jpeg', 0.9)}" style="width:100%;border-radius:12px;margin-bottom:12px;" />
+        <p class="id-intro">Detected <strong>${blobs}</strong> distinct item(s) against the background surface.</p>
+        <button type="button" class="btn-emerald" id="recountCamBtn">Count Again</button>
+      `;
+      docModalBody.querySelector('#recountCamBtn').addEventListener('click', () => {
+        docModal.classList.remove('open');
+        openCameraInterface('countcam');
+      });
+      docModal.classList.add('open');
+    }
+
+    // Camera UI Event Listeners
+    document.getElementById('camCloseBtn').addEventListener('click', closeCameraInterface);
+    document.getElementById('camSystemFallbackBtn').addEventListener('click', () => {
       document.getElementById('cameraCaptureInput').click();
     });
+    document.getElementById('camImportImgBtn').addEventListener('click', () => {
+      closeCameraInterface();
+      document.getElementById('galleryImportInput').click();
+    });
+    document.getElementById('camImportFileBtn').addEventListener('click', () => {
+      closeCameraInterface();
+      document.getElementById('importFilesInput').click();
+    });
+
+    document.getElementById('camFlashBtn').addEventListener('click', async () => {
+      if (!camState.stream) { showToast('Flash requires active live camera'); return; }
+      const track = camState.stream.getVideoTracks()[0];
+      if (!track || !track.applyConstraints) return;
+      camState.torchOn = !camState.torchOn;
+      try {
+        await track.applyConstraints({ advanced: [{ torch: camState.torchOn }] });
+        document.getElementById('camFlashBtn').classList.toggle('active', camState.torchOn);
+      } catch (_) {
+        showToast('Flashlight not supported on this device');
+      }
+    });
+
+    document.getElementById('camHdBtn').addEventListener('click', () => {
+      camState.hdOn = !camState.hdOn;
+      document.getElementById('camHdBtn').classList.toggle('on', camState.hdOn);
+      showToast(camState.hdOn ? 'HD Resolution On' : 'Standard Resolution');
+    });
+
+    document.getElementById('camHelpBtn').addEventListener('click', () => {
+      showToast('Place document on a contrasting surface for automatic 4-edge detection');
+    });
+
+    document.getElementById('camMoreBtn').addEventListener('click', () => {
+      document.getElementById('allFeaturesOverlay').classList.add('open');
+    });
+
+    document.querySelectorAll('.cam-sb-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.cam-sb-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        camState.captureType = btn.dataset.sb;
+        updateBatchBadge();
+        showToast(camState.captureType === 'batch' ? 'Batch multi-page capture active' : 'Single page capture');
+      });
+    });
+
+    document.querySelectorAll('#camModesStrip .cam-mode-item').forEach(btn => {
+      btn.addEventListener('click', () => setCameraMode(btn.dataset.cmode));
+    });
+
+    document.getElementById('camShutterBtn').addEventListener('click', async () => {
+      const video = document.getElementById('camVideo');
+      if (!camState.stream || !video.videoWidth) {
+        document.getElementById('cameraCaptureInput').click();
+        return;
+      }
+      const c = document.createElement('canvas');
+      c.width = video.videoWidth;
+      c.height = video.videoHeight;
+      c.getContext('2d').drawImage(video, 0, 0, c.width, c.height);
+      const blob = await new Promise(res => c.toBlob(res, 'image/jpeg', 0.94));
+      const file = new File([blob], `Capture_${Date.now()}.jpg`, { type: 'image/jpeg' });
+
+      if (camState.captureType === 'batch') {
+        camState.batchFiles.push(file);
+        updateBatchBadge();
+        showToast(`Captured page ${camState.batchFiles.length} — tap Done when finished`);
+      } else {
+        await handleCapturedCameraFiles([file]);
+      }
+    });
+
+    document.getElementById('camBatchDoneBtn').addEventListener('click', async () => {
+      if (!camState.batchFiles.length) return;
+      const batch = camState.batchFiles.slice();
+      camState.batchFiles = [];
+      await handleCapturedCameraFiles(batch);
+    });
+
+    // All Features Overlay Wiring
+    document.getElementById('camAllFeaturesBtn').addEventListener('click', () => {
+      document.getElementById('allFeaturesOverlay').classList.add('open');
+    });
+    document.getElementById('afCloseBtn').addEventListener('click', () => {
+      document.getElementById('allFeaturesOverlay').classList.remove('open');
+    });
+    document.querySelectorAll('[data-af]').forEach(tile => {
+      tile.addEventListener('click', () => {
+        const feat = tile.dataset.af;
+        document.getElementById('allFeaturesOverlay').classList.remove('open');
+        if (feat === 'id-cards') {
+          closeCameraInterface();
+          openIdMaker();
+        } else if (feat === 'to-word') {
+          if (state.docs.length) { closeCameraInterface(); toolToWord(); }
+          else openCameraInterface('to-word');
+        } else if (feat === 'to-excel') {
+          if (state.docs.length) { closeCameraInterface(); toolToExcel(); }
+          else openCameraInterface('to-excel');
+        } else if (feat === 'sign') {
+          if (state.docs.length) { closeCameraInterface(); toolSign(); }
+          else openCameraInterface('sign');
+        } else if (feat === 'ai-chat') {
+          closeCameraInterface();
+          if (!state.docs.length) showToast('Scan or import a document first to inspect its text');
+          else openDocumentViewer(state.docs[0].id);
+        } else {
+          openCameraInterface(feat);
+        }
+      });
+    });
+
+    document.getElementById('fabCameraBtn').addEventListener('click', () => {
+      openCameraInterface('scan');
+    });
     document.getElementById('cameraCaptureInput').addEventListener('change', (e) => {
-      startStudioWithFiles(e.target.files, 'SmartScan', false);
+      handleCapturedCameraFiles(e.target.files);
       e.target.value = '';
     });
     document.getElementById('galleryImportInput').addEventListener('change', (e) => {
@@ -2174,9 +2856,7 @@
     }
 
     // ---------- document picker ----------
-    let _pick = null;
     function openDocPicker(title, multi, cb) {
-      if (_pick) { const d = _pick; _pick = null; cb(d); return; }
       if (!state.docs.length) { showToast('Scan or import a document first'); return; }
       docModalTitle.textContent = title;
       docModalBody.innerHTML = `
@@ -2580,7 +3260,7 @@
 
 
     function handleAction(act) {
-      if (act === 'smart-scan') document.getElementById('cameraCaptureInput').click();
+      if (act === 'smart-scan') openCameraInterface('scan');
       else if (act === 'timestamp-scan') {
         pendingTimestamp = true;
         document.getElementById('cameraCaptureInput').click();
@@ -2694,7 +3374,7 @@
 
     document.getElementById('viewAllFilesBtn').addEventListener('click', () => switchTab('files'));
     document.getElementById('docSearchInput').addEventListener('input', renderAll);
-    document.getElementById('quickNewScanMeBtn').addEventListener('click', () => document.getElementById('cameraCaptureInput').click());
+    document.getElementById('quickNewScanMeBtn').addEventListener('click', () => openCameraInterface('scan'));
     document.getElementById('proCrownTopBtn').addEventListener('click', () => switchTab('me'));
 
     document.getElementById('meDefaultFilterRow').addEventListener('click', () => {
@@ -2971,132 +3651,6 @@
     }
 
     renderAll();
-  </script>
-  <script>
-(function(){
-const $=x=>document.getElementById(x),cv=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c;};
-const F={scan:['Scan','M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z M14 2v6h6 M8 13h8 M8 17h5'],id:['ID Cards','M3 5h18v14H3z M7 10h4 M7 14h3 M15 10h2'],book:['Book','M2 4h8a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H2z M22 4h-8a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h8z'],timestamp:['Timestamp','M12 7v5l3 2 M21 12a9 9 0 1 1-3-6.7'],word:['To Word','M4 4h12v16H4z M7 9l1.5 6L10 11l1.5 4L13 9 M18 8h2v10h-4'],excel:['To Excel','M4 4h12v16H4z M7 9l5 6 M12 9l-5 6 M18 8h2v10h-4'],sign:['Sign','M3 21c4 0 5-4 8-8l6-8 3 3-8 6c-4 3-4 7-9 7z M12 21h9'],extract:['Extract Text','M4 7V4h16v3 M9 20h6 M12 4v16'],translate:['Translate','M4 5h8 M8 3v2 M5 9c1 3 4 5 7 6 M11 9c-1 3-4 5-7 6 M13 21l4-10 4 10 M14.5 17h5'],incorrect:['Incorrect Question','M14 2H6a2 2 0 0 0-2 2v16h16V8z M9 14l2 2 4-4'],formula:['Formula','M18 6H8l5 6-5 6h10'],idphoto:['ID Photo Maker','M5 3h14v18H5z M12 8a2 2 0 1 0 .01 0 M8 17c0-3 8-3 8 0'],restore:['Restore Photo','M3 12a9 9 0 1 0 3-6.7L3 8 M3 3v5h5'],erase:['Smart Erase','M20 20H9l-5-5a2 2 0 0 1 0-3l8-8a2 2 0 0 1 3 0l5 5a2 2 0 0 1 0 3l-7 8 M7 13l6 6'],code:['Scan Code','M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h3v3h-3z M20 14v1 M14 20h2 M20 18v3'],slides:['Slides','M3 4h18v12H3z M12 16v4 M8 20h8 M10 8l4 2-4 2z'],whiteboard:['Whiteboard','M3 3h18v13H3z M7 12l3-4 3 3 4-5 M8 21l3-5 M16 21l-3-5'],countcam:['CountCam','M12 3l3 2v3l-3 2-3-2V5z M7 11l3 2v3l-3 2-3-2v-3z M17 11l3 2v3l-3 2-3-2v-3z'],aichat:['AI Chat','M12 3l2 6 6 3-6 3-2 6-2-6-6-3 6-3z']};
-const SECS=[['Scan Documents',['scan','id','book','timestamp']],['Convert Formats',['word','excel']],['Doc Tools',['sign','extract','translate','incorrect','formula']],['Enhance Images',['idphoto','restore','erase','code']],['Capture Screens',['slides','whiteboard']],['More',['countcam','aichat']]];
-const ORDER=SECS.flatMap(s=>s[1]);
-const HINT={id:'Capture the front, then the back (or tap Done for front only)',book:'Capture an open book spread — it is split into two pages',code:'Point at a QR code or barcode',countcam:'Capture a group of similar objects to count them',erase:'Capture a photo, then paint over what to remove',idphoto:'Frame the face in the middle of the shot',restore:'Capture an old or faded photo',formula:'Capture one formula or equation',translate:'Capture the text to translate',aichat:'Tap the shutter to open the document assistant'};
-const ico=(p,s)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${p}"/></svg>`;
-let mode='scan',stream=null,facing='environment',hd=true,torch=false,batch=false,shots=[],isOpen=false,scanning=false,timer=null,tick=null;
-const vid=$('camVideo'),ov=$('camOverlay'),ft=$('featOverlay');
-$('camModes').innerHTML=ORDER.map(i=>`<button type="button" data-m="${i}">${F[i][0]}</button>`).join('');
-$('featBody').innerHTML=SECS.map(s=>`<h3>${s[0]}</h3><div class="ft-grid">${s[1].map(i=>`<button type="button" class="ft" data-f="${i}"><span class="ft-i">${ico(F[i][1],30)}${i==='sign'?'<b>HOT</b>':''}</span><span>${F[i][0]}</span></button>`).join('')}</div>`).join('');
-const busy=b=>$('camLoad').classList.toggle('on',b);
-function paintTop(){$('camHdTxt').textContent=hd?'HD':'SD';$('camHdTxt').classList.toggle('off',!hd);$('camFlash').innerHTML=`<svg width="28" height="28" viewBox="0 0 24 24" fill="#fff" stroke="#fff" stroke-width="1"><path d="M13 2L4 14h6l-1 8 9-12h-6z"/>${torch?'':'<path d="M3 3l18 18" stroke-width="2"/>'}</svg>`;}
-function paintDone(){const d=$('camDone');d.style.display=shots.length?'block':'none';d.textContent=`Done (${shots.length})`;}
-function setMode(m){mode=m;$('camModes').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));const b=$('camModes').querySelector(`[data-m="${m}"]`);if(b)b.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'});shots=[];paintDone();$('camHint').textContent=HINT[m]||'';codeLoop(m==='code');}
-$('camModes').addEventListener('scroll',()=>{clearTimeout(tick);tick=setTimeout(()=>{const r=$('camModes').getBoundingClientRect(),mid=r.left+r.width/2;let best=null,bd=1e9;$('camModes').querySelectorAll('button').forEach(b=>{const q=b.getBoundingClientRect(),d=Math.abs(q.left+q.width/2-mid);if(d<bd){bd=d;best=b;}});if(best&&best.dataset.m!==mode)setMode(best.dataset.m);},160);});
-$('camModes').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.m);});
-async function startCam(){stopCam();try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:facing},width:{ideal:hd?1920:1280},height:{ideal:hd?1080:720}},audio:false});vid.srcObject=stream;await vid.play().catch(()=>{});torch=false;paintTop();}catch(e){closeCam();showToast('Live camera unavailable — opening phone camera');$('cameraCaptureInput').click();}}
-function stopCam(){if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;vid.srcObject=null;}
-function openCam(m){isOpen=true;ov.classList.add('open');paintTop();setMode(m||'scan');startCam();}
-function closeCam(){isOpen=false;ov.classList.remove('open');stopCam();clearInterval(timer);shots=[];}
-const openFeat=()=>ft.classList.add('open');
-function snap(){return new Promise(r=>{const c=cv(vid.videoWidth,vid.videoHeight);c.getContext('2d').drawImage(vid,0,0);c.toBlob(b=>r(new File([b],'cap_'+Date.now()+'.jpg',{type:'image/jpeg'})),'image/jpeg',hd?.92:.8);});}
-async function shoot(){
-  if(mode==='aichat'){closeCam();chat();return;}
-  if(mode==='code'){showToast('Hold steady — codes are read automatically');return;}
-  if(!vid.videoWidth)return;
-  busy(true);const f=await snap();busy(false);
-  if(mode==='id'||batch){shots.push(f);paintDone();if(mode==='id'&&shots.length===1)showToast('Now capture the back, or tap Done for front only');if(mode==='id'&&shots.length>=2)finish();else if(mode!=='id')showToast(`Page ${shots.length} captured`);return;}
-  shots=[f];finish();
-}
-function finish(){const f=shots.slice();shots=[];closeCam();run(mode,f);}
-async function split(files){const out=[];for(const f of files){const b=await createImageBitmap(f),h=b.width>>1;[0,1].forEach(i=>{});for(const i of[0,1]){const c=cv(h,b.height);c.getContext('2d').drawImage(b,i*h,0,h,b.height,0,0,h,b.height);out.push(await new Promise(r=>c.toBlob(x=>r(new File([x],`bk${Date.now()}_${i}.jpg`,{type:'image/jpeg'})),'image/jpeg',.92)));}}return out;}
-const AFTER={word:()=>toolToWord(),excel:()=>toolToExcel(),sign:()=>toolSign(),slides:()=>toolToPpt()};
-async function run(m,files){
-  if(!files.length)return;
-  if(m==='id'){openIdMaker();await idLoadSide('front',files[0]);if(files[1])await idLoadSide('back',files[1]);return;}
-  if(['extract','translate','formula'].includes(m))return ocr(files[0],m);
-  if(m==='idphoto')return idPhoto(files[0]);
-  if(m==='restore')return restore(files[0]);
-  if(m==='erase')return erase(files[0]);
-  if(m==='countcam')return count(files[0]);
-  if(m==='code')return detectFile(files[0]);
-  if(m==='aichat'){chat();return;}
-  if(m==='book')files=await split(files);
-  window.__pf={whiteboard:'noshadow',slides:'enhance'}[m]||null;
-  window.__after=AFTER[m]?(d=>{_pick=d;AFTER[m]();}):null;
-  const pre={slides:'Slides',whiteboard:'Whiteboard',incorrect:'Incorrect Question',book:'Book'}[m]||'SmartScan';
-  startStudioWithFiles(files,pre,m==='timestamp');
-}
-const modal=(t,h)=>{docModalTitle.textContent=t;docModalBody.innerHTML=h;docModal.classList.add('open');return docModalBody;};
-const copyBtn=(b,sel)=>b.querySelector('#cpy').addEventListener('click',()=>navigator.clipboard.writeText(b.querySelector(sel).value).then(()=>showToast('Copied!')).catch(()=>{}));
-async function ocr(file,m){
-  if(!window.Tesseract){showToast('Text engine loading — check connection');return;}
-  busyToast('Reading text…');let t='';
-  try{t=((await Tesseract.recognize(file,'eng')).data.text||'').trim();}catch(e){showToast('Could not read text');return;}
-  if(m==='formula')t=t.replace(/[—–]/g,'−').replace(/\*/g,'×');
-  const tr=m==='translate';
-  const b=modal(tr?'Translate':m==='formula'?'Formula':'Extracted Text',`<div class="field"><label>Recognized text (edit if needed)</label><textarea id="ocT" rows="7">${escapeHtml(t||'No readable text found.')}</textarea></div>${tr?'<div class="field"><label>Translate to</label><select id="trL"><option value="am">Amharic</option><option value="om">Afan Oromo</option><option value="ar">Arabic</option><option value="fr">French</option><option value="es">Spanish</option><option value="de">German</option><option value="zh-CN">Chinese</option><option value="en">English</option></select></div><div class="field"><textarea id="trO" rows="6" placeholder="Translation appears here (needs internet)"></textarea></div><button type="button" class="btn-emerald" id="trGo" style="margin-bottom:8px">Translate</button>':''}<button type="button" class="btn-emerald" id="cpy">Copy ${tr?'Original':'Text'}</button>`);
-  copyBtn(b,'#ocT');
-  if(tr)b.querySelector('#trGo').addEventListener('click',async()=>{const out=b.querySelector('#trO');out.value='Translating…';const lines=b.querySelector('#ocT').value.split('\n'),chunks=[];let cur='';lines.forEach(l=>{if((cur+'\n'+l).length>450){chunks.push(cur);cur=l;}else cur+=(cur?'\n':'')+l;});if(cur)chunks.push(cur);try{let r='';for(const c of chunks){const j=await(await fetch('https://api.mymemory.translated.net/get?q='+encodeURIComponent(c)+'&langpair=en|'+b.querySelector('#trL').value)).json();r+=(j.responseData.translatedText||c)+'\n';}out.value=r.trim();}catch(e){out.value='';showToast('Translation needs an internet connection');}});
-}
-const busyToast=m=>showToast(m);
-const bmp=f=>createImageBitmap(f);
-async function idPhoto(f){const b=await bmp(f),W=413,H=531,k=Math.max(W/b.width,H/b.height),c=cv(W,H),x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,H);x.drawImage(b,(W-b.width*k)/2,(H-b.height*k)/2,b.width*k,b.height*k);const d=addDoc('ID Photo '+formatScanTimestamp(Date.now()),[c.toDataURL('image/jpeg',.92)]);openDocumentViewer(d.id);showToast('ID photo saved (35×45 mm)');}
-async function restore(f){const b=await bmp(f),k=Math.min(1,1600/Math.max(b.width,b.height)),c=cv(b.width*k|0,b.height*k|0),x=c.getContext('2d'),w=c.width;x.drawImage(b,0,0,w,c.height);const im=x.getImageData(0,0,w,c.height),d=im.data,n=d.length/4;
-  for(let ch=0;ch<3;ch++){const h=new Uint32Array(256);for(let i=ch;i<d.length;i+=4)h[d[i]]++;let lo=0,hi=255,s=0;while(lo<254&&(s+=h[lo])<n*.01)lo++;s=0;while(hi>1&&(s+=h[hi])<n*.01)hi--;const sc=255/Math.max(1,hi-lo);for(let i=ch;i<d.length;i+=4)d[i]=(d[i]-lo)*sc;}
-  const o=new Uint8ClampedArray(d);for(let y=1;y<c.height-1;y++)for(let i=1;i<w-1;i++)for(let ch=0;ch<3;ch++){const p=(y*w+i)*4+ch;d[p]=5*o[p]-o[p-4]-o[p+4]-o[p-w*4]-o[p+w*4];}
-  x.putImageData(im,0,0);const r=addDoc('Restored '+formatScanTimestamp(Date.now()),[c.toDataURL('image/jpeg',.92)]);openDocumentViewer(r.id);showToast('Photo restored');}
-async function erase(f){const b=await bmp(f),k=Math.min(1,760/Math.max(b.width,b.height)),W=b.width*k|0,H=b.height*k|0;
-  const bd=modal('Smart Erase',`<p class="id-intro">Paint over what you want removed, then tap Erase.</p><canvas id="erC" style="width:100%;touch-action:none;border-radius:10px;background:#000"></canvas><button type="button" class="btn-emerald" id="erGo" style="margin-top:10px">Erase &amp; Save</button>`);
-  const c=bd.querySelector('#erC');c.width=W;c.height=H;const x=c.getContext('2d');x.drawImage(b,0,0,W,H);const base=x.getImageData(0,0,W,H),m=new Uint8Array(W*H);let down=false;
-  const paint=e=>{const r=c.getBoundingClientRect(),px=(e.clientX-r.left)*W/r.width,py=(e.clientY-r.top)*H/r.height,R=Math.max(8,W/40);for(let y=Math.max(0,py-R|0);y<Math.min(H,py+R);y++)for(let i=Math.max(0,px-R|0);i<Math.min(W,px+R);i++)if((i-px)**2+(y-py)**2<R*R)m[y*W+i]=1;x.fillStyle='rgba(239,68,68,.55)';x.beginPath();x.arc(px,py,R,0,7);x.fill();};
-  c.addEventListener('pointerdown',e=>{down=true;c.setPointerCapture(e.pointerId);paint(e);});c.addEventListener('pointermove',e=>down&&paint(e));c.addEventListener('pointerup',()=>down=false);
-  bd.querySelector('#erGo').addEventListener('click',()=>{const d=new Uint8ClampedArray(base.data);for(let y=0;y<H;y++){let last=-1;for(let i=0;i<W;i++){const q=y*W+i;if(!m[q])last=q;else if(last>=0)for(let ch=0;ch<3;ch++)d[q*4+ch]=d[last*4+ch];}}
-    for(let it=0;it<80;it++)for(let y=1;y<H-1;y++)for(let i=1;i<W-1;i++){const q=y*W+i;if(!m[q])continue;for(let ch=0;ch<3;ch++)d[q*4+ch]=(d[(q-1)*4+ch]+d[(q+1)*4+ch]+d[(q-W)*4+ch]+d[(q+W)*4+ch])>>2;}
-    x.putImageData(new ImageData(d,W,H),0,0);const r=addDoc('Erased '+formatScanTimestamp(Date.now()),[c.toDataURL('image/jpeg',.92)]);openDocumentViewer(r.id);showToast('Saved');});}
-async function count(f){const b=await bmp(f),W=320,H=Math.round(b.height*W/b.width),c=cv(W,H),x=c.getContext('2d');x.drawImage(b,0,0,W,H);const px=x.getImageData(0,0,W,H).data,g=new Float32Array(W*H);for(let i=0;i<W*H;i++)g[i]=.3*px[i*4]+.59*px[i*4+1]+.11*px[i*4+2];
-  const I=new Float64Array((W+1)*(H+1));for(let y=0;y<H;y++){let s=0;for(let i=0;i<W;i++){s+=g[y*W+i];I[(y+1)*(W+1)+i+1]=I[y*(W+1)+i+1]+s;}}
-  let pts=[];const bd=modal('CountCam',`<canvas id="cnC" style="width:100%;border-radius:10px"></canvas><div class="field" style="margin-top:8px"><label>Sensitivity</label><input type="range" id="cnS" min="4" max="40" value="14" style="width:100%"></div><div style="display:flex;gap:8px;margin-bottom:8px"><button type="button" class="mrow" id="cnD" style="margin:0">Dark objects</button></div><p class="id-intro">Tap the image to add or remove a marker.</p><div id="cnN" style="font-size:2rem;font-weight:800;text-align:center">0</div>`);
-  const out=bd.querySelector('#cnC'),oc=out.getContext('2d');out.width=W;out.height=H;let dark=true;
-  const draw=()=>{oc.drawImage(c,0,0);pts.forEach((p,i)=>{oc.fillStyle='#14b8a6';oc.beginPath();oc.arc(p[0],p[1],8,0,7);oc.fill();oc.fillStyle='#000';oc.font='bold 9px sans-serif';oc.textAlign='center';oc.fillText(i+1,p[0],p[1]+3);});bd.querySelector('#cnN').textContent=pts.length;};
-  const detect=()=>{const t=+bd.querySelector('#cnS').value,R=12,seen=new Uint8Array(W*H),mk=new Uint8Array(W*H);for(let y=0;y<H;y++)for(let i=0;i<W;i++){const x0=Math.max(0,i-R),x1=Math.min(W,i+R+1),y0=Math.max(0,y-R),y1=Math.min(H,y+R+1),mean=(I[y1*(W+1)+x1]-I[y0*(W+1)+x1]-I[y1*(W+1)+x0]+I[y0*(W+1)+x0])/((x1-x0)*(y1-y0)),v=g[y*W+i]-mean;mk[y*W+i]=(dark?v<-t:v>t)?1:0;}
-    pts=[];for(let q=0;q<W*H;q++){if(!mk[q]||seen[q])continue;const st=[q];seen[q]=1;let n=0,sx=0,sy=0;while(st.length){const p=st.pop(),py=p/W|0,pi=p%W;n++;sx+=pi;sy+=py;[[1,0],[-1,0],[0,1],[0,-1]].forEach(([dx,dy])=>{const ni=pi+dx,ny=py+dy;if(ni<0||ny<0||ni>=W||ny>=H)return;const z=ny*W+ni;if(mk[z]&&!seen[z]){seen[z]=1;st.push(z);}});}
-      if(n>=W*H*.0004&&n<W*H*.1)pts.push([sx/n,sy/n]);}draw();};
-  bd.querySelector('#cnS').addEventListener('change',detect);bd.querySelector('#cnD').addEventListener('click',e=>{dark=!dark;e.target.textContent=dark?'Dark objects':'Light objects';detect();});
-  out.addEventListener('click',e=>{const r=out.getBoundingClientRect(),X=(e.clientX-r.left)*W/r.width,Y=(e.clientY-r.top)*H/r.height,j=pts.findIndex(p=>Math.hypot(p[0]-X,p[1]-Y)<12);if(j>=0)pts.splice(j,1);else pts.push([X,Y]);draw();});detect();}
-function showCode(t){const u=/^https?:\/\//i.test(t),b=modal('Scan Code',`<div class="field"><textarea id="cdT" rows="4">${escapeHtml(t)}</textarea></div><button type="button" class="btn-emerald" id="cpy" style="margin-bottom:8px">Copy</button>${u?'<button type="button" class="btn-emerald" id="cdO">Open link</button>':''}`);copyBtn(b,'#cdT');if(u)b.querySelector('#cdO').addEventListener('click',()=>window.open(t,'_blank','noopener'));}
-async function detectFile(f){if(!('BarcodeDetector' in window)){showToast('Code scanning needs Chrome on Android or a recent browser');return;}try{const r=await new BarcodeDetector().detect(await bmp(f));r.length?showCode(r[0].rawValue):showToast('No code found in this image');}catch(e){showToast('Could not read this image');}}
-function codeLoop(on){clearInterval(timer);if(!on)return;if(!('BarcodeDetector' in window)){showToast('Live code scanning needs Chrome on Android');return;}const d=new BarcodeDetector();timer=setInterval(async()=>{if(scanning&&!docModal.classList.contains('open'))scanning=false;if(scanning||!vid.videoWidth)return;try{const r=await d.detect(vid);if(r.length){scanning=true;showCode(r[0].rawValue);}}catch(e){}},500);}
-function chat(){
-  if(!state.docs.length){showToast('Scan or import a document first');return;}
-  const b=modal('AI Chat — document assistant',`<div class="field"><label>Document</label><select id="chD">${state.docs.map(d=>`<option value="${d.id}">${escapeHtml(d.title)}</option>`).join('')}</select></div><div class="chat-log" id="chL"><div>Ask about this document: try “summary”, “numbers”, “emails”, “dates” or any keyword. Runs offline on the scanned text.</div></div><div style="display:flex;gap:8px"><input type="text" id="chQ" placeholder="Ask…" style="flex:1"><button type="button" class="btn-emerald" id="chS" style="width:auto;padding:0 18px">Send</button></div>`);
-  const log=b.querySelector('#chL'),add=(t,c)=>{const e=document.createElement('div');e.className=c||'';e.textContent=t;log.appendChild(e);log.scrollTop=1e5;};
-  const send=async()=>{const q=b.querySelector('#chQ').value.trim();if(!q)return;b.querySelector('#chQ').value='';add(q,'me');const d=state.docs.find(x=>x.id===b.querySelector('#chD').value);
-    if(!d.ocrText){if(!window.Tesseract){add('Text engine loading — check connection');return;}add('Reading the document…');try{let t='';for(const p of d.pages.slice(0,5))t+=(await Tesseract.recognize(p,'eng')).data.text+'\n';d.ocrText=t.trim();saveState();}catch(e){add('Could not read this document.');return;}}
-    const T=d.ocrText,l=q.toLowerCase(),re={numbers:/\b\d[\d,.\/-]*\d\b|\b\d\b/g,emails:/[\w.+-]+@[\w-]+\.[\w.-]+/g,dates:/\b\d{1,4}[\/.-]\d{1,2}[\/.-]\d{1,4}\b/g,phones:/\+?\d[\d\s-]{7,}\d/g};
-    const key=Object.keys(re).find(k=>l.includes(k.slice(0,-1)));
-    if(key){const m=[...new Set(T.match(re[key])||[])];add(m.length?m.join('\n'):`No ${key} found.`);return;}
-    const S=T.split(/(?<=[.!?])\s+|\n+/).map(s=>s.trim()).filter(s=>s.length>12);
-    if(/summar|overview|about/.test(l)){const f={};T.toLowerCase().match(/[a-z]{4,}/g).forEach(w=>f[w]=(f[w]||0)+1);add(S.map(s=>[s,(s.toLowerCase().match(/[a-z]{4,}/g)||[]).reduce((a,w)=>a+(f[w]||0),0)/Math.sqrt(s.length)]).sort((a,c)=>c[1]-a[1]).slice(0,4).map(x=>'• '+x[0]).join('\n')||'Not enough text.');return;}
-    const W=l.match(/[a-z0-9]{3,}/g)||[],r=S.map(s=>[s,W.filter(w=>s.toLowerCase().includes(w)).length]).filter(x=>x[1]).sort((a,c)=>c[1]-a[1]).slice(0,3);add(r.length?r.map(x=>'• '+x[0]).join('\n'):'I couldn’t find that in the document.');};
-  b.querySelector('#chS').addEventListener('click',send);b.querySelector('#chQ').addEventListener('keydown',e=>{if(e.key==='Enter')send();});}
-// ---- wiring ----
-$('camClose').onclick=closeCam;$('camShutter').onclick=shoot;$('camDone').onclick=finish;
-$('camSingle').onclick=()=>{batch=false;$('camSingle').classList.add('on');$('camBatch').classList.remove('on');};
-$('camBatch').onclick=()=>{batch=true;$('camBatch').classList.add('on');$('camSingle').classList.remove('on');};
-$('camHd').onclick=()=>{hd=!hd;paintTop();startCam();showToast(hd?'HD on':'Standard quality');};
-$('camFlash').onclick=async()=>{const t=stream&&stream.getVideoTracks()[0];if(!t||!(t.getCapabilities&&t.getCapabilities().torch)){showToast('Flash isn’t supported by this camera');return;}torch=!torch;try{await t.applyConstraints({advanced:[{torch}]});}catch(e){torch=false;}paintTop();};
-$('camHelp').onclick=()=>modal('Camera help','<p class="id-intro">• Pick a mode by swiping the strip above the shutter.<br>• Single saves one shot; Batch keeps the camera open — tap Done when finished.<br>• Flash turns the torch on, HD switches between HD and standard quality.<br>• All Features lists every tool. Import Images / Files open pictures or PDFs from your phone.<br>• Good light and a dark background give the best edge detection.</p>');
-$('camMore').onclick=()=>{const b=modal('Camera options',`<button type="button" class="mrow" id="mG"><span>Grid lines</span><span>${$('camGrid').classList.contains('on')?'On':'Off'}</span></button><button type="button" class="mrow" id="mS"><span>Switch camera</span><span>${facing==='environment'?'Back':'Front'}</span></button><button type="button" class="mrow" id="mB"><span>Mode</span><span>${batch?'Batch':'Single'}</span></button>`);
-  b.querySelector('#mG').onclick=()=>{$('camGrid').classList.toggle('on');docModal.classList.remove('open');};
-  b.querySelector('#mS').onclick=()=>{facing=facing==='environment'?'user':'environment';docModal.classList.remove('open');startCam();};
-  b.querySelector('#mB').onclick=()=>{(batch?$('camSingle'):$('camBatch')).click();docModal.classList.remove('open');};};
-$('camAll').onclick=openFeat;$('featClose').onclick=()=>ft.classList.remove('open');
-$('featBody').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;ft.classList.remove('open');const m=b.dataset.f;if(m==='aichat'){closeCam();chat();return;}isOpen?setMode(m):openCam(m);});
-$('camImg').onclick=()=>$('camImgIn').click();$('camFile').onclick=()=>$('camFileIn').click();
-$('camImgIn').onchange=e=>{const f=[...e.target.files].filter(x=>x.type.startsWith('image/'));e.target.value='';if(f.length){closeCam();run(mode,f);}};
-$('camFileIn').onchange=async e=>{const all=[...e.target.files];e.target.value='';closeCam();const pdf=all.filter(f=>/pdf$/i.test(f.type)||/\.pdf$/i.test(f.name)),img=all.filter(f=>f.type.startsWith('image/'));for(const f of pdf)await importPdfFile(f);if(img.length)run(mode,img);};
-// ---- entry points ----
-const _ha=handleAction;
-handleAction=function(a){const M={'smart-scan':'scan','timestamp-scan':'timestamp','extract-text':'extract','id-cards':'id'};if(M[a])return openCam(M[a]);if(a==='all-tools')return openFeat();return _ha(a);};
-['fabCameraBtn','quickNewScanMeBtn'].forEach(id=>{const o=$(id);if(!o)return;const n=o.cloneNode(true);o.replaceWith(n);n.addEventListener('click',()=>openCam('scan'));});
-})();
   </script>
 </body>
 </html>
