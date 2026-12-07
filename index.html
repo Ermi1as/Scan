@@ -316,6 +316,32 @@
     }
 
 
+    /* ---------- Settings tab ---------- */
+    .set-head { font-size: 0.7rem; letter-spacing: 0.09em; font-weight: 800; color: var(--muted); text-transform: uppercase; margin: 16px 4px 7px; }
+    .set-ico { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; font-size: 1.05rem; background: var(--surface-2); flex: none; }
+    .menu-right .ok { color: #34d399; font-weight: 700; }
+    .menu-right .warn { color: #fbbf24; font-weight: 700; }
+    .about-card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 16px; padding: 16px; margin-bottom: 12px; }
+    .about-card h4 { font-size: 1.05rem; font-weight: 800; color: #6ee7b7; margin-bottom: 8px; }
+    .about-card p { font-size: 0.84rem; color: #cbd5e1; line-height: 1.5; margin-bottom: 10px; }
+    .about-card ul { margin: 0 0 12px 18px; font-size: 0.82rem; color: #cbd5e1; line-height: 1.6; }
+    .about-card .ver { font-size: 0.74rem; color: var(--muted); }
+    html.locked body > *:not(#lockOverlay) { visibility: hidden !important; }
+    .lock-overlay { position: fixed; inset: 0; z-index: 9999; background: #0b0d12; display: none; flex-direction: column; align-items: center; justify-content: center; padding: 24px; }
+    .lock-overlay.open { display: flex; }
+    .lock-title { font-size: 1.15rem; font-weight: 800; color: #fff; margin-bottom: 4px; }
+    .lock-sub { font-size: 0.84rem; color: var(--muted); margin-bottom: 20px; text-align: center; min-height: 1.2em; }
+    .pin-dots { display: flex; gap: 14px; margin-bottom: 10px; }
+    .pin-dots i { width: 14px; height: 14px; border-radius: 50%; border: 2px solid #4b5563; display: block; }
+    .pin-dots i.on { background: #10b981; border-color: #10b981; }
+    .pin-msg { color: #fda4af; font-size: 0.8rem; min-height: 1.3em; margin-bottom: 14px; }
+    .pin-pad { display: grid; grid-template-columns: repeat(3, 72px); gap: 14px; }
+    .pin-pad button { height: 64px; border-radius: 50%; border: 1px solid var(--border); background: var(--surface-1); color: #fff; font-size: 1.4rem; font-weight: 700; cursor: pointer; }
+    .pin-pad button:active { background: #10b981; color: #052e16; }
+    .pin-link { margin-top: 18px; background: none; border: none; color: #9ca3af; font-size: 0.85rem; font-weight: 600; cursor: pointer; padding: 8px; }
+    @keyframes pinshake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-9px); } 75% { transform: translateX(9px); } }
+    .pin-dots.shake { animation: pinshake 0.3s; }
+
     /* ---------- PDF Tools ---------- */
     .pt-sec { font-size: 0.8rem; font-weight: 800; color: #e5e7eb; margin: 12px 0 8px; }
     .pt-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
@@ -367,6 +393,8 @@
     }
     .toast.show { opacity: 1; }
   </style>
+  <meta name="app-build" content="v6" />
+  <script>try{if(localStorage.getItem('smartscan_pin'))document.documentElement.classList.add('locked');}catch(e){}</script>
 </head>
 <body>
 
@@ -577,6 +605,56 @@
           <span class="menu-right">&rsaquo;</span>
         </div>
       </div>
+    
+      <div class="set-head">Security</div>
+      <div class="menu-group">
+        <div class="menu-row" id="setPinRow">
+          <div class="menu-left"><span class="set-ico">🔒</span><span>Set up PIN Lock</span></div>
+          <span class="menu-right"><span id="pinStateLabel">Off</span> &rsaquo;</span>
+        </div>
+      </div>
+
+      <div class="set-head">Support Team</div>
+      <div class="menu-group">
+        <div class="menu-row" id="setEmailRow">
+          <div class="menu-left"><span class="set-ico">✉️</span><span>Email Support</span></div>
+          <span class="menu-right">&rsaquo;</span>
+        </div>
+      </div>
+
+      <div class="set-head">App</div>
+      <div class="menu-group">
+        <div class="menu-row" id="setUpdateRow">
+          <div class="menu-left"><span class="set-ico" style="background:#064e3b;">⬇️</span><span>Check for Updates</span></div>
+          <span class="menu-right"><span id="updateLabel">v6</span> &rsaquo;</span>
+        </div>
+        <div class="menu-row" id="setInstallRow" style="display:none;">
+          <div class="menu-left"><span class="set-ico">📲</span><span>Install App</span></div>
+          <span class="menu-right">&rsaquo;</span>
+        </div>
+        <div class="menu-row" id="setStorageRow">
+          <div class="menu-left"><span class="set-ico">💾</span><span>Storage Used</span></div>
+          <span class="menu-right"><span id="storageLabel">0%</span></span>
+        </div>
+        <div class="menu-row" id="setShareRow">
+          <div class="menu-left"><span class="set-ico" style="background:#1e3a8a;">🔗</span><span>Share this App</span></div>
+          <span class="menu-right">&rsaquo;</span>
+        </div>
+      </div>
+
+      <div class="set-head">About</div>
+      <div class="about-card">
+        <h4>SmartScan Pro</h4>
+        <p>A fast, private document scanner. Capture with your camera, crop edges automatically, clean up the page and export to PDF — all on your own device.</p>
+        <ul>
+          <li>Works offline after the first load</li>
+          <li>Auto edge detection, filters and OCR text</li>
+          <li>ID cards on one A4 page (front &amp; back)</li>
+          <li>PDF tools: merge, sign, compress, protect</li>
+          <li>PIN lock to protect your scans</li>
+        </ul>
+        <div class="ver" id="aboutVersion">Version 1.5 · Developed by Jemmy Digital Hub</div>
+      </div>
     </section>
   </main>
 
@@ -600,10 +678,25 @@
       <span>Tools</span>
     </button>
     <button type="button" class="nav-btn" data-tab="me">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-      <span>Me</span>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      <span>Settings</span>
     </button>
   </nav>
+
+  <div class="lock-overlay" id="lockOverlay">
+    <div class="lock-title" id="lockTitle">Enter PIN</div>
+    <div class="lock-sub" id="lockSub"></div>
+    <div class="pin-dots" id="pinDots"><i></i><i></i><i></i><i></i></div>
+    <div class="pin-msg" id="pinMsg"></div>
+    <div class="pin-pad" id="pinPad">
+      <button type="button" data-k="1">1</button><button type="button" data-k="2">2</button><button type="button" data-k="3">3</button>
+      <button type="button" data-k="4">4</button><button type="button" data-k="5">5</button><button type="button" data-k="6">6</button>
+      <button type="button" data-k="7">7</button><button type="button" data-k="8">8</button><button type="button" data-k="9">9</button>
+      <button type="button" data-k="del" aria-label="Delete">⌫</button><button type="button" data-k="0">0</button><span></span>
+    </div>
+    <button type="button" class="pin-link" id="pinForgot" style="display:none;">Forgot PIN?</button>
+    <button type="button" class="pin-link" id="pinCancel" style="display:none;">Cancel</button>
+  </div>
 
   <!-- ==================== FULLSCREEN EDGE-DETECTION & ENHANCEMENT STUDIO ==================== -->
   <div class="studio-overlay" id="studioOverlay">
@@ -2573,6 +2666,237 @@
       renderAll();
       showToast('All local scans cleared');
     });
+
+    // =========================================================================
+    // SETTINGS — PIN lock, support, updates, share, storage
+    // =========================================================================
+    const APP_BUILD = (document.querySelector('meta[name="app-build"]') || {}).content || 'v6';
+    const SUPPORT_EMAIL = 'Jemmyhouse1@gmail.com';
+    const PIN_KEY = 'smartscan_pin';
+    const $id = (x) => document.getElementById(x);
+
+    // ----- PIN screen -----
+    let pinBuf = '', pinResolver = null, pinBlockedUntil = 0;
+    function pinPaint() { $id('pinDots').querySelectorAll('i').forEach((d, i) => d.classList.toggle('on', i < pinBuf.length)); }
+    function pinAsk(opts) {
+      return new Promise((resolve) => {
+        pinBuf = ''; pinResolver = resolve;
+        $id('lockTitle').textContent = opts.title;
+        $id('lockSub').textContent = opts.sub || '';
+        $id('pinMsg').textContent = opts.msg || '';
+        $id('pinForgot').style.display = opts.forgot ? '' : 'none';
+        $id('pinCancel').style.display = opts.cancelable ? '' : 'none';
+        $id('lockOverlay').classList.add('open');
+        pinPaint();
+      });
+    }
+    function pinFinish(val) {
+      const r = pinResolver; pinResolver = null;
+      $id('lockOverlay').classList.remove('open');
+      if (r) r(val);
+    }
+    $id('pinPad').addEventListener('click', (e) => {
+      const b = e.target.closest('button'); if (!b || !pinResolver) return;
+      if (Date.now() < pinBlockedUntil) return;
+      const k = b.dataset.k;
+      if (k === 'del') pinBuf = pinBuf.slice(0, -1);
+      else if (pinBuf.length < 4) pinBuf += k;
+      $id('pinMsg').textContent = '';
+      pinPaint();
+      if (pinBuf.length === 4) { const v = pinBuf; setTimeout(() => pinFinish(v), 120); }
+    });
+    $id('pinCancel').addEventListener('click', () => pinFinish(null));
+    $id('pinForgot').addEventListener('click', () => pinFinish('__forgot__'));
+
+    async function pinHash(pin, salt) {
+      const data = new TextEncoder().encode(salt + ':' + pin);
+      if (window.crypto && crypto.subtle) {
+        const buf = await crypto.subtle.digest('SHA-256', data);
+        return Array.from(new Uint8Array(buf)).map((x) => x.toString(16).padStart(2, '0')).join('');
+      }
+      let h = 2166136261; for (const c of data) { h ^= c; h = Math.imul(h, 16777619); } return String(h >>> 0);
+    }
+    const pinStored = () => { try { return JSON.parse(localStorage.getItem(PIN_KEY) || 'null'); } catch (_) { return null; } };
+    async function pinSave(pin) {
+      const salt = Math.random().toString(36).slice(2) + Date.now().toString(36);
+      localStorage.setItem(PIN_KEY, JSON.stringify({ s: salt, h: await pinHash(pin, salt) }));
+      refreshSettingsLabels();
+    }
+    async function pinCheck(pin) { const d = pinStored(); return !!d && (await pinHash(pin, d.s)) === d.h; }
+
+    // Asks for the current PIN (before changing/removing it). Resolves true if correct.
+    async function pinVerify(title) {
+      for (let tries = 0; tries < 5; tries++) {
+        const v = await pinAsk({ title, sub: 'Enter your current PIN', cancelable: true, msg: tries ? 'Wrong PIN, try again' : '' });
+        if (v === null) return false;
+        if (await pinCheck(v)) return true;
+      }
+      showToast('Too many wrong attempts');
+      return false;
+    }
+
+    let lockActive = false, wrongCount = 0;
+    async function requireUnlock() {
+      if (!pinStored()) { document.documentElement.classList.remove('locked'); return; }
+      if (lockActive) return;
+      lockActive = true;
+      let msg = '';
+      for (;;) {
+        const v = await pinAsk({ title: 'Enter PIN', sub: 'SmartScan Pro is locked', forgot: true, msg });
+        document.documentElement.classList.remove('locked');
+        if (v === '__forgot__') {
+          if (confirm('Forgot your PIN? The only way in is to erase ALL scans and the PIN from this device. Continue?')) {
+            localStorage.removeItem(PIN_KEY); localStorage.removeItem(STORAGE_KEY);
+            location.reload(); return;
+          }
+          msg = ''; continue;
+        }
+        if (await pinCheck(v)) { wrongCount = 0; break; }
+        wrongCount++;
+        msg = 'Wrong PIN';
+        if (wrongCount >= 5) {
+          wrongCount = 0;
+          pinResolver = null;
+          for (let sec = 30; sec > 0; sec--) {
+            pinBlockedUntil = Date.now() + 1100;
+            $id('lockOverlay').classList.add('open');
+            $id('pinMsg').textContent = `Too many attempts. Wait ${sec}s`;
+            await sleep(1000);
+          }
+          pinBlockedUntil = 0; msg = '';
+        }
+      }
+      lockActive = false;
+    }
+
+    let hiddenAt = 0;
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) { hiddenAt = Date.now(); return; }
+      if (pinStored() && hiddenAt && Date.now() - hiddenAt > 30000 && !lockActive) {
+        document.documentElement.classList.add('locked');
+        requireUnlock();
+      }
+    });
+
+    // ----- settings rows -----
+    function refreshSettingsLabels() {
+      const on = !!pinStored();
+      $id('pinStateLabel').textContent = on ? 'On' : 'Off';
+      $id('pinStateLabel').className = on ? 'ok' : '';
+      try {
+        const used = (localStorage.getItem(STORAGE_KEY) || '').length;
+        const pct = Math.min(100, Math.round((used / 5000000) * 100));
+        const el = $id('storageLabel');
+        el.textContent = `${pct}% of ~5 MB`;
+        el.className = pct >= 80 ? 'warn' : '';
+      } catch (_) {}
+    }
+
+    $id('setPinRow').addEventListener('click', async () => {
+      if (!pinStored()) {
+        const a = await pinAsk({ title: 'Create PIN', sub: 'Choose a 4-digit PIN', cancelable: true });
+        if (a === null) return;
+        const b = await pinAsk({ title: 'Confirm PIN', sub: 'Enter the same PIN again', cancelable: true });
+        if (b === null) return;
+        if (a !== b) { showToast('PINs did not match — try again'); return; }
+        await pinSave(a);
+        showToast('PIN lock is on');
+        return;
+      }
+      docModalTitle.textContent = 'PIN Lock';
+      docModalBody.innerHTML = `
+        <p class="id-intro">PIN lock is <strong>on</strong>. The app asks for your PIN when it opens and after being away for 30 seconds. This keeps casual viewers out; it does not encrypt the files stored on the device.</p>
+        <button type="button" class="btn-dark" id="pinChange" style="margin-bottom:8px;">Change PIN</button>
+        <button type="button" class="btn-dark" id="pinOff" style="color:#fda4af;">Turn off PIN lock</button>`;
+      docModal.classList.add('open');
+      docModalBody.querySelector('#pinChange').addEventListener('click', async () => {
+        docModal.classList.remove('open');
+        if (!(await pinVerify('Change PIN'))) return;
+        const a = await pinAsk({ title: 'New PIN', sub: 'Choose a 4-digit PIN', cancelable: true });
+        if (a === null) return;
+        const b = await pinAsk({ title: 'Confirm new PIN', cancelable: true });
+        if (b === null) return;
+        if (a !== b) { showToast('PINs did not match'); return; }
+        await pinSave(a); showToast('PIN changed');
+      });
+      docModalBody.querySelector('#pinOff').addEventListener('click', async () => {
+        docModal.classList.remove('open');
+        if (!(await pinVerify('Turn off PIN'))) return;
+        localStorage.removeItem(PIN_KEY); refreshSettingsLabels(); showToast('PIN lock is off');
+      });
+    });
+
+    $id('setEmailRow').addEventListener('click', () => {
+      const body = encodeURIComponent(`\n\n—\nSmartScan Pro ${APP_BUILD}\n${navigator.userAgent}`);
+      window.location.href = `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent('SmartScan Pro Support')}&body=${body}`;
+    });
+
+    // ----- updates -----
+    let updateAvailable = null;
+    async function checkForUpdates(silent) {
+      const label = $id('updateLabel');
+      if (!silent) label.textContent = 'Checking…';
+      try {
+        const res = await fetch('./index.html?check=' + Date.now(), { cache: 'no-store' });
+        if (!res.ok) throw new Error('bad response');
+        const m = (await res.text()).match(/name="app-build" content="([^"]+)"/);
+        const latest = m && m[1];
+        if (latest && latest !== APP_BUILD) {
+          updateAvailable = latest;
+          label.innerHTML = `<span class="warn">Update ${latest}</span>`;
+          if (!silent) showUpdateDialog();
+        } else {
+          updateAvailable = null;
+          label.textContent = APP_BUILD;
+          if (!silent) showToast(`You’re on the latest version (${APP_BUILD})`);
+        }
+      } catch (_) {
+        label.textContent = APP_BUILD;
+        if (!silent) showToast('Can’t check right now — connect to the internet');
+      }
+    }
+    function showUpdateDialog() {
+      docModalTitle.textContent = 'Update available';
+      docModalBody.innerHTML = `
+        <p class="id-intro">A newer version of SmartScan Pro is ready: <strong>${APP_BUILD}</strong> → <strong>${updateAvailable}</strong>. Your scans stay on your device.</p>
+        <button type="button" class="btn-emerald" id="updNow">Update now</button>`;
+      docModal.classList.add('open');
+      docModalBody.querySelector('#updNow').addEventListener('click', async () => {
+        showToast('Updating…');
+        try {
+          if ('serviceWorker' in navigator) (await navigator.serviceWorker.getRegistrations()).forEach((r) => r.unregister());
+          if (window.caches) (await caches.keys()).forEach((k) => caches.delete(k));
+        } catch (_) {}
+        location.reload();
+      });
+    }
+    $id('setUpdateRow').addEventListener('click', () => {
+      if (updateAvailable) showUpdateDialog(); else checkForUpdates(false);
+    });
+
+    // ----- install / share / storage -----
+    let deferredInstall = null;
+    window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredInstall = e; $id('setInstallRow').style.display = ''; });
+    window.addEventListener('appinstalled', () => { deferredInstall = null; $id('setInstallRow').style.display = 'none'; showToast('App installed'); });
+    $id('setInstallRow').addEventListener('click', async () => {
+      if (!deferredInstall) return;
+      deferredInstall.prompt(); await deferredInstall.userChoice; deferredInstall = null; $id('setInstallRow').style.display = 'none';
+    });
+    $id('setShareRow').addEventListener('click', async () => {
+      const url = location.origin + location.pathname.replace(/index\.html$/, '');
+      const data = { title: 'SmartScan Pro', text: 'Scan documents, IDs and PDFs right from your phone — SmartScan Pro.', url };
+      if (navigator.share) { try { await navigator.share(data); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+      try { await navigator.clipboard.writeText(url); showToast('Link copied'); } catch (_) { showToast(url); }
+    });
+    $id('setStorageRow').addEventListener('click', () => {
+      showToast('Scans are kept on this device. Export or delete old ones if this fills up.');
+    });
+    $id('aboutVersion').textContent = `Version 1.5 (${APP_BUILD}) · Developed by Jemmy Digital Hub`;
+
+    document.querySelectorAll('.nav-btn[data-tab="me"]').forEach((b) => b.addEventListener('click', refreshSettingsLabels));
+    refreshSettingsLabels();
+    requireUnlock();
+    setTimeout(() => checkForUpdates(true), 4000);
 
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
