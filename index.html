@@ -1042,6 +1042,46 @@
     .id-actions-row { display: grid; grid-template-columns: 1.25fr 1fr; gap: 8px; }
     .id-actions-row .btn-emerald, .id-actions-row .btn-dark { margin: 0; width: 100%; padding: 13px 8px; }
     .id-actions-row .btn-dark:disabled { opacity: .45; cursor: not-allowed; }
+  
+    /* ===== multi-select mode, action bar, More sheet ===== */
+    .doc-card { position: relative; }
+    .doc-card.sel { background: rgba(20,184,166,0.16); border-color: rgba(20,184,166,0.55); }
+    .doc-chk { -webkit-appearance: none; appearance: none; width: 22px; height: 22px; border: 2px solid #5b6270; border-radius: 5px; background: transparent; position: relative; }
+    .doc-chk:checked { background: #10b981; border-color: #10b981; }
+    .doc-chk:checked::after { content: ''; position: absolute; left: 5px; top: 1px; width: 6px; height: 11px; border: solid #fff; border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); }
+    .doc-thumb.locked { filter: blur(7px); }
+    .doc-lock-ico { font-size: 0.72rem; }
+    .folder-card.active { border-color: #10b981; background: rgba(16,185,129,0.1); }
+    .doc-busy { position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); display: flex; align-items: center; gap: 9px; background: rgba(20,23,28,0.92); color: #fff; font-weight: 800; font-size: 0.82rem; padding: 9px 14px; border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,.45); pointer-events: none; z-index: 4; }
+    .doc-busy i { width: 15px; height: 15px; border-radius: 50%; border: 3px solid rgba(16,185,129,.28); border-top-color: #10b981; animation: ssspin .8s linear infinite; }
+
+    .sel-top { position: fixed; top: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: var(--phone-max); z-index: 70; background: #17191d; display: none; align-items: center; gap: 14px; padding: calc(14px + env(safe-area-inset-top)) 16px 14px; }
+    .sel-top button { border: none; background: transparent; cursor: pointer; }
+    #selClose { color: #fff; font-size: 1.5rem; line-height: 1; padding: 2px 6px; }
+    #selCount { flex: 1; color: #fff; font-weight: 800; font-size: 1.15rem; }
+    #selAll { color: #10b981; font-weight: 800; font-size: 0.98rem; }
+    .sel-bottom { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: var(--phone-max); z-index: 71; background: #191c21; border-top: 1px solid var(--border); display: none; grid-template-columns: repeat(5, 1fr); padding: 8px 4px calc(10px + env(safe-area-inset-bottom)); }
+    body.sel-mode .sel-top { display: flex; }
+    body.sel-mode .sel-bottom { display: grid; }
+    body.sel-mode .bottom-nav, body.sel-mode .fab-cam { display: none; }
+    .sel-act { border: none; background: transparent; color: #e5e7eb; display: flex; flex-direction: column; align-items: center; gap: 5px; font-size: 0.74rem; font-weight: 700; cursor: pointer; padding: 4px 2px; }
+    .sel-act svg { width: 24px; height: 24px; }
+    .sel-act:active { color: #10b981; }
+    .sel-act.dim { opacity: .4; }
+
+    .ss-sheet-ov { position: fixed; inset: 0; z-index: 130; background: rgba(0,0,0,.45); display: none; align-items: flex-end; justify-content: center; }
+    .ss-sheet-ov.open { display: flex; }
+    .ss-sheet { width: 100%; max-width: var(--phone-max); background: #17191d; border-radius: 22px 22px 0 0; padding-bottom: calc(18px + env(safe-area-inset-bottom)); max-height: 92dvh; overflow-y: auto; animation: sssheet .22s ease-out; }
+    @keyframes sssheet { from { transform: translateY(40px); opacity: .4; } to { transform: none; opacity: 1; } }
+    .ss-sheet-head { display: flex; align-items: center; justify-content: space-between; background: #34363b; padding: 18px 18px 18px 20px; border-radius: 22px 22px 0 0; }
+    .ss-sheet-head h3 { color: #fff; font-size: 1.35rem; font-weight: 800; }
+    .ss-sheet-x { width: 40px; height: 40px; border-radius: 50%; border: none; background: #4a4c52; color: #fff; font-size: 1.1rem; cursor: pointer; }
+    .ss-sheet-card { background: #26282d; border-radius: 18px; margin: 16px 18px 0; padding: 0 6px; }
+    .ss-sheet-row { width: 100%; border: none; background: transparent; color: #fff; display: flex; align-items: center; gap: 18px; padding: 20px 14px; font-size: 1.12rem; font-weight: 700; text-align: left; cursor: pointer; border-bottom: 1px solid #383b41; }
+    .ss-sheet-row:last-child { border-bottom: none; }
+    .ss-sheet-row svg { width: 26px; height: 26px; flex-shrink: 0; color: #e5e7eb; }
+    .ss-sheet-row:active { background: rgba(255,255,255,.05); }
+    .ss-sheet-row.dis { opacity: .45; }
   </style>
   <meta name="app-build" content="v10" />
   <script>try{if(localStorage.getItem('smartscan_pin'))document.documentElement.classList.add('locked');}catch(e){}</script>
@@ -1712,6 +1752,38 @@
       <button type="button" class="pgv-act" id="pgvWord"><i>W</i><span>To Word</span></button>
       <button type="button" class="pgv-act" id="pgvSave"><i>⬇</i><span>Save to Gallery</span></button>
       <button type="button" class="pgv-act" id="pgvShare"><i>⇪</i><span>Share</span></button>
+    </div>
+  </div>
+
+
+  <!-- ==================== MULTI-SELECT BARS + MORE SHEET ==================== -->
+  <div class="sel-top" id="selTop">
+    <button type="button" id="selClose" title="Close">✕</button>
+    <div id="selCount">1 selected</div>
+    <button type="button" id="selAll">Select All</button>
+  </div>
+  <div class="sel-bottom" id="selBottom">
+    <button type="button" class="sel-act" data-sel="share"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.3 10.8l7.4-4.3M8.3 13.2l7.4 4.3"/></svg><span>Share</span></button>
+    <button type="button" class="sel-act" data-sel="move"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 4H6a2 2 0 0 0-2 2v10"/><path d="M14 11v6M11 14h6"/></svg><span>Move/Copy</span></button>
+    <button type="button" class="sel-act" data-sel="rename" id="selRenameBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4l5 5L9 20H4v-5z"/><path d="M13 21h8"/></svg><span>Rename</span></button>
+    <button type="button" class="sel-act" data-sel="delete"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg><span>Delete</span></button>
+    <button type="button" class="sel-act" data-sel="more"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="1.7" fill="currentColor"/><circle cx="12" cy="12" r="1.7" fill="currentColor"/><circle cx="12" cy="19" r="1.7" fill="currentColor"/></svg><span>More</span></button>
+  </div>
+  <div class="ss-sheet-ov" id="selMoreOv">
+    <div class="ss-sheet">
+      <div class="ss-sheet-head"><h3>More</h3><button type="button" class="ss-sheet-x" id="selMoreX">✕</button></div>
+      <div class="ss-sheet-card">
+        <button type="button" class="ss-sheet-row" data-more="gallery"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg><span>Save to Gallery</span></button>
+        <button type="button" class="ss-sheet-row" data-more="pc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg><span>Send to PC</span></button>
+        <button type="button" class="ss-sheet-row" data-more="upload"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a4 4 0 0 1-.6-7.96A6 6 0 0 1 18 9.5 4.3 4.3 0 0 1 17.5 18"/><path d="M12 12v8M9 15l3-3 3 3"/></svg><span>Upload/Fax</span></button>
+        <button type="button" class="ss-sheet-row" data-more="print"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9V3h10v6M7 17H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2"/><rect x="7" y="14" width="10" height="7" rx="1"/></svg><span>Print</span></button>
+      </div>
+      <div class="ss-sheet-card">
+        <button type="button" class="ss-sheet-row" data-more="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg><span>Add to Home Screen</span></button>
+        <button type="button" class="ss-sheet-row" data-more="tags"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.3"/></svg><span>Tags</span></button>
+        <button type="button" class="ss-sheet-row" data-more="lock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15" r="1.2"/></svg><span id="selLockLbl">Lock</span></button>
+        <button type="button" class="ss-sheet-row" data-more="hide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14h16v6H4z"/><path d="M8 14v6M12 14v6M16 14v6"/><path d="M10 14V8l4-5 2 2-2 4v5"/></svg><span id="selHideLbl">Hide History</span></button>
+      </div>
     </div>
   </div>
 
@@ -2789,21 +2861,29 @@
       document.getElementById('defaultFilterLabel').textContent = ({ magic: 'Magic Pro', bw: 'B&W Crisp', enhance: 'Enhance', lighten: 'Lighten', noshadow: 'No Shadow', original: 'Original' })[state.defaultFilter] || 'Magic Pro';
       document.getElementById('pdfPageSizeLabel').textContent = state.pageSize.toUpperCase();
 
-      document.getElementById('foldersContainer').innerHTML = (state.folders || []).map(f => `
-        <div class="folder-card">
+      const fc = document.getElementById('foldersContainer');
+      fc.innerHTML = (state.folders || []).map(f => {
+        const n = state.docs.filter(d => d.folderId === f.id).length;
+        return `
+        <div class="folder-card ${state.folderFilter === f.id ? 'active' : ''}" data-folder="${f.id}">
           <div class="folder-left">
             <div class="folder-badge">📁</div>
             <div>
               <div style="font-size:0.9rem;font-weight:700;color:#fff;">${escapeHtml(f.name)}</div>
-              <div style="font-size:0.72rem;color:var(--muted);">Folder</div>
+              <div style="font-size:0.72rem;color:var(--muted);">${n} file${n === 1 ? '' : 's'}</div>
             </div>
           </div>
-          <span style="color:var(--muted);">•••</span>
-        </div>
-      `).join('');
+          <span style="color:var(--muted);">${state.folderFilter === f.id ? '✕' : '›'}</span>
+        </div>`;
+      }).join('');
+      fc.querySelectorAll('[data-folder]').forEach(el => el.addEventListener('click', () => {
+        state.folderFilter = state.folderFilter === el.dataset.folder ? null : el.dataset.folder;
+        renderAll();
+      }));
 
-      renderDocList(document.getElementById('recentsListContainer'), filtered, true);
-      renderDocList(document.getElementById('allFilesContainer'), filtered, false);
+      renderDocList(document.getElementById('recentsListContainer'), filtered.filter(d => !d.hidden), true);
+      renderDocList(document.getElementById('allFilesContainer'), filtered.filter(d => !state.folderFilter || d.folderId === state.folderFilter), false);
+      ssSelUpdate();
     }
 
     let expandedActionDocId = null;
@@ -2824,14 +2904,16 @@
         const checked = state.selectedIds.includes(doc.id) ? 'checked' : '';
         const showBar = expandedActionDocId === doc.id;
         return `
-          <div class="doc-card">
+          <div class="doc-card ${checked ? 'sel' : ''}" data-card="${doc.id}">
             <div class="doc-main-row">
-              <img class="doc-thumb" src="${thumb}" alt="${escapeHtml(doc.title)}" data-open-doc="${doc.id}" />
+              <img class="doc-thumb ${doc.locked ? 'locked' : ''}" src="${thumb}" alt="${escapeHtml(doc.title)}" data-open-doc="${doc.id}" />
               <div class="doc-info" data-open-doc="${doc.id}">
                 <div class="doc-title">${escapeHtml(doc.title)}</div>
                 <div class="doc-meta">
                   <span>${formatMetaDate(doc.createdAt)}</span>
                   <span class="page-badge">📄 ${pageCount}</span>
+                  ${doc.locked ? '<span class="page-badge doc-lock-ico">🔒</span>' : ''}
+                  ${doc.hidden ? '<span class="page-badge" title="Hidden from Recents">🙈</span>' : ''}
                   ${doc.tags && doc.tags.length ? `<span class="page-badge" style="color:#6ee7b7;">#${escapeHtml(doc.tags[0])}</span>` : ''}
                 </div>
               </div>
@@ -2850,7 +2932,7 @@
       }).join('');
 
       container.querySelectorAll('[data-open-doc]').forEach(el => {
-        el.addEventListener('click', () => openDocumentViewer(el.dataset.openDoc));
+        el.addEventListener('click', () => ssOpenDoc(el.dataset.openDoc));
       });
       container.querySelectorAll('[data-toggle-actions]').forEach(btn => {
         btn.addEventListener('click', (e) => {
@@ -2865,14 +2947,16 @@
           const id = chk.dataset.chkDoc;
           if (chk.checked && !state.selectedIds.includes(id)) state.selectedIds.push(id);
           else state.selectedIds = state.selectedIds.filter(x => x !== id);
+          ssSelUpdate();
         });
       });
       container.querySelectorAll('[data-share-doc]').forEach(btn => {
-        btn.addEventListener('click', () => exportDocAsPdf(btn.dataset.shareDoc, true));
+        btn.addEventListener('click', async () => { if (await ssGuard([btn.dataset.shareDoc])) exportDocAsPdf(btn.dataset.shareDoc, true); });
       });
       container.querySelectorAll('[data-word-doc]').forEach(btn => {
-        btn.addEventListener('click', () => exportDocToWord(btn.dataset.wordDoc));
+        btn.addEventListener('click', async () => { if (await ssGuard([btn.dataset.wordDoc])) exportDocToWord(btn.dataset.wordDoc); });
       });
+      ssWireCards(container);
     }
 
     const docModal = document.getElementById('docModal');
@@ -5569,6 +5653,7 @@
     });
 
     function switchTab(tab) {
+      if (state.selectedIds.length) { state.selectedIds = []; ssSelUpdate(); }
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
       const panel = document.getElementById('tab-' + tab);
@@ -7221,6 +7306,337 @@
       activeRecordId = doc.id;
       ssOpenPageViewer(Math.min(reState.pageIdx || 0, Math.max(0, (doc.pages || []).length - 1)), 'original');
     });
+
+
+    // =========================================================================
+    // MULTI-SELECT MODE + ACTION BAR + MORE SHEET (non-blocking, on-item progress)
+    // =========================================================================
+    const ssUnlocked = new Set();
+    const ssBusyIds = new Set();
+    let ssLongFired = false;
+    const $sel = (id) => document.getElementById(id);
+    const ssSelDocs = () => state.docs.filter((d) => state.selectedIds.includes(d.id));
+
+    function ssSelUpdate() {
+      const n = state.selectedIds.length;
+      document.body.classList.toggle('sel-mode', n > 0);
+      $sel('selCount').textContent = `${n} selected`;
+      document.querySelectorAll('[data-card]').forEach((c) => {
+        const on = state.selectedIds.includes(c.dataset.card);
+        c.classList.toggle('sel', on);
+        const k = c.querySelector('.doc-chk'); if (k) k.checked = on;
+      });
+      const ids = ssVisibleIds();
+      $sel('selAll').textContent = ids.length && ids.every((x) => state.selectedIds.includes(x)) ? 'Deselect All' : 'Select All';
+      $sel('selRenameBtn').classList.toggle('dim', n !== 1);
+    }
+    function ssVisibleIds() {
+      const panel = document.querySelector('.tab-panel.active');
+      const out = [];
+      if (panel) panel.querySelectorAll('[data-card]').forEach((c) => { if (!out.includes(c.dataset.card)) out.push(c.dataset.card); });
+      return out;
+    }
+    function ssSelToggle(id, forceOn) {
+      const has = state.selectedIds.includes(id);
+      if (has && !forceOn) state.selectedIds = state.selectedIds.filter((x) => x !== id);
+      else if (!has) state.selectedIds.push(id);
+      ssSelUpdate();
+    }
+    function ssSelClear() { state.selectedIds = []; ssSelUpdate(); }
+
+    function ssWireCards(container) {
+      container.querySelectorAll('[data-card]').forEach((card) => {
+        let timer = null, sx = 0, sy = 0;
+        const cancel = () => { clearTimeout(timer); timer = null; };
+        const arm = (x, y) => {
+          cancel(); sx = x; sy = y;
+          timer = setTimeout(() => {
+            timer = null; ssLongFired = true;
+            try { if (navigator.vibrate) navigator.vibrate(18); } catch (_) {}
+            ssSelToggle(card.dataset.card, true);
+            setTimeout(() => { ssLongFired = false; }, 450);
+          }, 450);
+        };
+        card.addEventListener('touchstart', (e) => { if (e.touches.length === 1) arm(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+        card.addEventListener('touchmove', (e) => { const t = e.touches[0]; if (Math.abs(t.clientX - sx) > 8 || Math.abs(t.clientY - sy) > 8) cancel(); }, { passive: true });
+        card.addEventListener('touchend', cancel); card.addEventListener('touchcancel', cancel);
+        card.addEventListener('mousedown', (e) => { if (e.button === 0) arm(e.clientX, e.clientY); });
+        card.addEventListener('mouseup', cancel); card.addEventListener('mouseleave', cancel);
+        card.addEventListener('contextmenu', (e) => e.preventDefault());
+        card.addEventListener('click', (e) => {
+          if (ssLongFired) { e.stopPropagation(); e.preventDefault(); return; }
+          if (!state.selectedIds.length) return;
+          if (e.target.closest('.doc-chk')) return;
+          e.stopPropagation(); e.preventDefault();
+          ssSelToggle(card.dataset.card);
+        }, true);
+      });
+      ssBusyPaint();
+    }
+
+    // ---------- progress shown directly on the item, preview stays visible ----------
+    function ssBusyPaint() {
+      document.querySelectorAll('[data-card]').forEach((c) => {
+        const on = ssBusyIds.has(c.dataset.card);
+        let b = c.querySelector('.doc-busy');
+        if (on && !b) { b = document.createElement('div'); b.className = 'doc-busy'; b.innerHTML = '<i></i><span>Processing…</span>'; c.appendChild(b); }
+        else if (!on && b) b.remove();
+      });
+    }
+    async function ssRunBusy(docs, fn) {
+      docs.forEach((d) => ssBusyIds.add(d.id)); ssBusyPaint();
+      await new Promise((r) => setTimeout(r, 30));
+      try { return await fn(); }
+      finally { docs.forEach((d) => ssBusyIds.delete(d.id)); ssBusyPaint(); }
+    }
+
+    // ---------- per-document lock ----------
+    async function ssGuard(ids) {
+      const locked = state.docs.filter((d) => ids.includes(d.id) && d.locked && !ssUnlocked.has(d.id));
+      if (!locked.length || !pinStored()) return true;
+      const ok = await pinVerify('Locked document');
+      if (ok) locked.forEach((d) => ssUnlocked.add(d.id));
+      return ok;
+    }
+    async function ssOpenDoc(id) {
+      if (await ssGuard([id])) openDocumentViewer(id);
+    }
+
+    // ---------- helpers ----------
+    async function ssShareFiles(files, title) {
+      if (navigator.canShare && navigator.canShare({ files })) {
+        try { await navigator.share({ title, files }); return true; } catch (e) { if (e && e.name === 'AbortError') return true; }
+      }
+      files.forEach((f, i) => setTimeout(() => downloadBlob(f, f.name), i * 400));
+      showToast(files.length > 1 ? `Saved ${files.length} files` : `Saved ${files[0].name}`);
+      return false;
+    }
+    function ssDocPdfFile(d) {
+      return new File([makePdf(d.pages).output('blob')], `${safeName(d.title)}.pdf`, { type: 'application/pdf' });
+    }
+    const ssOrigKeys = (d) => [...(d.pages || []).map((_, i) => `${d.id}:${i}`), `${d.id}:front`, `${d.id}:back`];
+
+    // ---------- bottom bar actions ----------
+    async function ssActShare() {
+      const docs = ssSelDocs(); if (!docs.length) return;
+      if (!(await ssGuard(docs.map((d) => d.id)))) return;
+      await ssRunBusy(docs, async () => {
+        try { await ssShareFiles(docs.map(ssDocPdfFile), docs.length === 1 ? docs[0].title : `${docs.length} documents`); }
+        catch (_) { showToast('PDF engine loading — check connection'); }
+      });
+    }
+
+    function ssActMoveCopy() {
+      const docs = ssSelDocs(); if (!docs.length) return;
+      let mode = 'move';
+      const draw = () => {
+        docModalTitle.textContent = 'Move / Copy';
+        docModalBody.innerHTML = `
+          <div class="pgv-seg" style="display:flex;margin-bottom:12px;">
+            <button type="button" data-mc="move" class="${mode === 'move' ? 'on' : ''}" style="flex:1;">Move</button>
+            <button type="button" data-mc="copy" class="${mode === 'copy' ? 'on' : ''}" style="flex:1;">Copy</button>
+          </div>
+          <div class="more-sec-lbl">${mode === 'move' ? 'Move' : 'Copy'} ${docs.length} document${docs.length === 1 ? '' : 's'} to</div>
+          <button type="button" class="btn-dark" data-mcf="" style="margin-bottom:8px;text-align:left;">🏠 Home (no folder)</button>
+          ${(state.folders || []).map((f) => `<button type="button" class="btn-dark" data-mcf="${f.id}" style="margin-bottom:8px;text-align:left;">📁 ${escapeHtml(f.name)}</button>`).join('')}
+          <button type="button" class="btn-emerald" data-mcnew="1">➕ New folder…</button>`;
+        docModalBody.querySelectorAll('[data-mc]').forEach((b) => b.addEventListener('click', () => { mode = b.dataset.mc; draw(); }));
+        docModalBody.querySelectorAll('[data-mcf]').forEach((b) => b.addEventListener('click', () => apply(b.dataset.mcf || null)));
+        docModalBody.querySelector('[data-mcnew]').addEventListener('click', () => {
+          const name = (prompt('Folder name:', '') || '').trim();
+          if (!name) return;
+          const f = { id: 'fld_' + Date.now(), name };
+          (state.folders = state.folders || []).push(f);
+          apply(f.id);
+        });
+      };
+      const apply = async (fid) => {
+        docModal.classList.remove('open');
+        await ssRunBusy(docs, async () => {
+          if (mode === 'move') {
+            docs.forEach((d) => { if (fid) d.folderId = fid; else delete d.folderId; });
+          } else {
+            const now = Date.now(); let k = 0;
+            for (const d of docs) {
+              const c = JSON.parse(JSON.stringify(d));
+              c.id = 'doc_' + now + '_' + (k++) + '_' + Math.floor(Math.random() * 1000);
+              c.title = d.title + ' (copy)'; c.createdAt = now + k;
+              if (fid) c.folderId = fid; else delete c.folderId;
+              for (const key of ssOrigKeys(d)) {
+                const v = await OrigStore.get(key);
+                if (v) await OrigStore.put(key.replace(d.id, c.id), v);
+              }
+              state.docs.unshift(c);
+            }
+          }
+          saveState();
+        });
+        showToast(mode === 'move' ? 'Moved' : 'Copied');
+        ssSelClear(); renderAll();
+      };
+      draw();
+      docModal.classList.add('open');
+    }
+
+    function ssActRename() {
+      const docs = ssSelDocs();
+      if (docs.length !== 1) { showToast('Select one document to rename'); return; }
+      const d = docs[0];
+      docModalTitle.textContent = 'Rename';
+      docModalBody.innerHTML = `
+        <div class="field"><label for="ssRenameInput">Document name</label><input type="text" id="ssRenameInput" value="${escapeHtml(d.title)}" /></div>
+        <button type="button" class="btn-emerald" id="ssRenameOk">Save</button>`;
+      docModal.classList.add('open');
+      const inp = docModalBody.querySelector('#ssRenameInput');
+      setTimeout(() => { inp.focus(); inp.select(); }, 80);
+      const go = () => {
+        const v = inp.value.trim();
+        if (!v) { showToast('Enter a name'); return; }
+        d.title = v; saveState(); docModal.classList.remove('open'); ssSelClear(); renderAll(); showToast('Renamed');
+      };
+      docModalBody.querySelector('#ssRenameOk').addEventListener('click', go);
+      inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') go(); });
+    }
+
+    async function ssActDelete() {
+      const docs = ssSelDocs(); if (!docs.length) return;
+      if (!(await ssGuard(docs.map((d) => d.id)))) return;
+      if (!confirm(`Delete ${docs.length} selected document${docs.length === 1 ? '' : 's'}? This cannot be undone.`)) return;
+      await ssRunBusy(docs, async () => {
+        for (const d of docs) for (const k of ssOrigKeys(d)) { try { await OrigStore.del(k); } catch (_) {} }
+      });
+      const ids = docs.map((d) => d.id);
+      state.docs = state.docs.filter((d) => !ids.includes(d.id));
+      saveState(); ssSelClear(); renderAll();
+      showToast(`Deleted ${ids.length} document${ids.length === 1 ? '' : 's'}`);
+    }
+
+    // ---------- More sheet ----------
+    function ssMoreOpen() {
+      const docs = ssSelDocs(); if (!docs.length) return;
+      $sel('selLockLbl').textContent = docs.every((d) => d.locked) ? 'Unlock' : 'Lock';
+      $sel('selHideLbl').textContent = docs.every((d) => d.hidden) ? 'Show in Recents' : 'Hide History';
+      $sel('selMoreOv').classList.add('open');
+    }
+    const ssMoreClose = () => $sel('selMoreOv').classList.remove('open');
+
+    async function ssMoreRun(act) {
+      ssMoreClose();
+      const docs = ssSelDocs(); if (!docs.length) return;
+      const needsAccess = ['gallery', 'pc', 'upload', 'print'].includes(act);
+      if (needsAccess && !(await ssGuard(docs.map((d) => d.id)))) return;
+
+      if (act === 'gallery') {
+        await ssRunBusy(docs, () => ssSaveToGallery(docs.flatMap((d) => (d.pages || []).map((u, i) => ({ url: u, name: `${safeName(d.title)}${d.pages.length > 1 ? '_' + (i + 1) : ''}.jpg` })))));
+      } else if (act === 'pc') {
+        await ssRunBusy(docs, async () => {
+          const specs = docs.map((d) => ssPdfSpec(d.pages, `${safeName(d.title)}.pdf`)).filter(Boolean);
+          if (!specs.length) { showToast('PDF engine loading — check connection'); return; }
+          const z = await ssZipFromSpecs(specs);
+          const f = new File([z.blob], `SmartScan_${formatScanTimestamp(Date.now())}.zip`, { type: 'application/zip' });
+          const shared = await ssShareFiles([f], 'Send to PC');
+          if (!shared) showToast('ZIP saved — copy it to your PC (USB, Quick Share or cloud)');
+        });
+      } else if (act === 'upload') {
+        await ssRunBusy(docs, async () => {
+          try {
+            const shared = await ssShareFiles(docs.map(ssDocPdfFile), 'Upload / Fax');
+            if (!shared) showToast('PDF saved — attach it in your cloud or fax app');
+          } catch (_) { showToast('PDF engine loading — check connection'); }
+        });
+      } else if (act === 'print') {
+        await ssRunBusy(docs, async () => {
+          if (docs.length === 1) { printDocument(docs[0].id); return; }
+          const tmp = { id: 'tmp_print_' + Date.now(), title: `${docs.length} documents`, pages: docs.flatMap((d) => d.pages || []) };
+          state.docs.push(tmp);
+          try { printDocument(tmp.id); } finally { state.docs = state.docs.filter((d) => d.id !== tmp.id); }
+        });
+      } else if (act === 'home') {
+        ssAddToHome();
+      } else if (act === 'tags') {
+        ssActTags(docs);
+      } else if (act === 'lock') {
+        await ssActLock(docs);
+      } else if (act === 'hide') {
+        const hide = !docs.every((d) => d.hidden);
+        docs.forEach((d) => { if (hide) d.hidden = true; else delete d.hidden; });
+        saveState(); ssSelClear(); renderAll();
+        showToast(hide ? 'Hidden from Recents (still in Files)' : 'Shown in Recents');
+      }
+    }
+
+    function ssAddToHome() {
+      if (typeof deferredInstall !== 'undefined' && deferredInstall) {
+        deferredInstall.prompt();
+        deferredInstall.userChoice.then(() => {});
+        return;
+      }
+      const ios = /iPad|iPhone|iPod/.test(navigator.userAgent);
+      docModalTitle.textContent = 'Add to Home Screen';
+      docModalBody.innerHTML = `
+        <p class="id-intro">${ios
+          ? 'Tap the <strong>Share</strong> button in Safari, then choose <strong>Add to Home Screen</strong>.'
+          : 'Open the browser menu <strong>⋮</strong> and choose <strong>Add to Home screen</strong> (or <strong>Install app</strong>).'}</p>
+        <button type="button" class="btn-emerald" id="ssHomeOk">Got it</button>`;
+      docModal.classList.add('open');
+      docModalBody.querySelector('#ssHomeOk').addEventListener('click', () => docModal.classList.remove('open'));
+    }
+
+    function ssActTags(docs) {
+      const single = docs.length === 1;
+      docModalTitle.textContent = 'Tags';
+      docModalBody.innerHTML = `
+        <div class="field"><label for="ssTagsInput">Tags (comma separated)</label>
+          <input type="text" id="ssTagsInput" placeholder="e.g. ID, Receipt, Contract" value="${single ? escapeHtml((docs[0].tags || []).join(', ')) : ''}" /></div>
+        ${single ? '' : '<p class="id-intro">These tags are added to all selected documents.</p>'}
+        <button type="button" class="btn-emerald" id="ssTagsOk">Save tags</button>`;
+      docModal.classList.add('open');
+      docModalBody.querySelector('#ssTagsOk').addEventListener('click', () => {
+        const list = docModalBody.querySelector('#ssTagsInput').value.split(',').map((t) => t.trim()).filter(Boolean);
+        docs.forEach((d) => { d.tags = single ? list : Array.from(new Set([...(d.tags || []), ...list])); });
+        saveState(); docModal.classList.remove('open'); ssSelClear(); renderAll(); showToast('Tags saved');
+      });
+    }
+
+    async function ssActLock(docs) {
+      if (docs.every((d) => d.locked)) {
+        if (pinStored() && !(await pinVerify('Unlock documents'))) return;
+        docs.forEach((d) => { delete d.locked; ssUnlocked.delete(d.id); });
+        saveState(); ssSelClear(); renderAll(); showToast('Unlocked');
+        return;
+      }
+      if (!pinStored()) {
+        const a = await pinAsk({ title: 'Create PIN', sub: 'Choose a 4-digit PIN to lock documents', cancelable: true });
+        if (a === null) return;
+        const b = await pinAsk({ title: 'Confirm PIN', sub: 'Enter the same PIN again', cancelable: true });
+        if (b === null) return;
+        if (a !== b) { showToast('PINs did not match — try again'); return; }
+        await pinSave(a);
+      }
+      docs.forEach((d) => { d.locked = true; ssUnlocked.delete(d.id); });
+      saveState(); ssSelClear(); renderAll();
+      showToast(`Locked ${docs.length} document${docs.length === 1 ? '' : 's'}`);
+    }
+
+    // ---------- wiring ----------
+    $sel('selClose').addEventListener('click', ssSelClear);
+    $sel('selAll').addEventListener('click', () => {
+      const ids = ssVisibleIds();
+      if (ids.length && ids.every((x) => state.selectedIds.includes(x))) state.selectedIds = state.selectedIds.filter((x) => !ids.includes(x));
+      else ids.forEach((x) => { if (!state.selectedIds.includes(x)) state.selectedIds.push(x); });
+      ssSelUpdate();
+    });
+    document.querySelectorAll('#selBottom [data-sel]').forEach((b) => b.addEventListener('click', () => {
+      const a = b.dataset.sel;
+      if (a === 'share') ssActShare();
+      else if (a === 'move') ssActMoveCopy();
+      else if (a === 'rename') ssActRename();
+      else if (a === 'delete') ssActDelete();
+      else if (a === 'more') ssMoreOpen();
+    }));
+    $sel('selMoreX').addEventListener('click', ssMoreClose);
+    $sel('selMoreOv').addEventListener('click', (e) => { if (e.target === $sel('selMoreOv')) ssMoreClose(); });
+    document.querySelectorAll('#selMoreOv [data-more]').forEach((b) => b.addEventListener('click', () => ssMoreRun(b.dataset.more)));
 
     requireUnlock();
     setTimeout(() => checkForUpdates(true), 4000);
