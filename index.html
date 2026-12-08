@@ -4431,7 +4431,7 @@
           closeCameraInterface();
           openDocumentViewer(state.docs[0].id);
           setTimeout(() => {
-            const ocrBtn = document.getElementById('ocrModalBtn');
+            const ocrBtn = document.getElementById('rvExtractTextBtn');
             if (ocrBtn) ocrBtn.click();
           }, 250);
         } else {
@@ -4454,7 +4454,7 @@
           if (!latestDoc) openCameraInterface('scan');
           else {
             openDocumentViewer(latestDoc.id);
-            setTimeout(() => { const b = document.getElementById('ocrModalBtn'); if (b) b.click(); }, 250);
+            setTimeout(() => { const b = document.getElementById('rvExtractTextBtn'); if (b) b.click(); }, 250);
           }
         });
         docModal.classList.add('open');
