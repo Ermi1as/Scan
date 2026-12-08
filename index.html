@@ -1099,7 +1099,7 @@
     .ss-sheet-row:active { background: rgba(255,255,255,.05); }
     .ss-sheet-row.dis { opacity: .45; }
   </style>
-  <meta name="app-build" content="v13" />
+  <meta name="app-build" content="v14" />
   <script>try{if(localStorage.getItem('smartscan_pin'))document.documentElement.classList.add('locked');}catch(e){}</script>
 <style>.ic{width:1.25em;height:1.25em;flex:none;display:inline-block;vertical-align:-0.25em}.tool-icon-box>.ic,.af-icon-box>.ic,.pt-ico>.ic,.more-tile .ic,.re-tool-ico>.ic{width:24px;height:24px}</style>
 <style>
@@ -1237,46 +1237,13 @@ html{font-size:118%}
         <p>Automatic edge detection, perspective straightening, shadow removal &amp; OCR workflows.</p>
       </div>
 
-      <div class="tool-cat-title">Scan</div>
-      <div class="tools-grid">
-        <button type="button" class="tool-tile" data-action="smart-scan">
-          <div class="tool-icon-box" style="color:#10b981;"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z" /><circle cx="12" cy="13" r="3" /></svg></div>
-          <span class="tool-lbl">Smart Scan</span>
-        </button>
-        <button type="button" class="tool-tile" data-action="id-cards">
-          <div class="tool-icon-box" style="color:#2dd4bf;"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 10h2" /><path d="M16 14h2" /><path d="M6.17 15a3 3 0 0 1 5.66 0" /><circle cx="9" cy="11" r="2" /><rect x="2" y="5" width="20" height="14" rx="2" /></svg></div>
-          <span class="tool-lbl">ID Cards</span>
-        </button>
-        <button type="button" class="tool-tile" data-action="extract-text">
-          <div class="tool-icon-box" style="color:#34d399;"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" /><path d="M14 2v4a2 2 0 0 0 2 2h4" /><path d="M10 9H8" /><path d="M16 13H8" /><path d="M16 17H8" /></svg></div>
-          <span class="tool-lbl">Extract Text</span>
-        </button>
-        <button type="button" class="tool-tile" data-action="timestamp-scan">
-          <div class="tool-icon-box" style="color:#60a5fa;"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" /></svg></div>
-          <span class="tool-lbl">Timestamp</span>
-        </button>
-      </div>
-
-      <div class="tool-cat-title">Convert &amp; Edit</div>
-      <div class="tools-grid">
-        <button type="button" class="tool-tile" data-action="to-word">
-          <div class="tool-icon-box" style="color:#3b82f6;"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" /><path d="M14 2v4a2 2 0 0 0 2 2h4" /><path d="M9 13v-1h6v1" /><path d="M12 12v6" /><path d="M11 18h2" /></svg></div>
-          <span class="tool-lbl">To Word</span>
-        </button>
-        <button type="button" class="tool-tile" data-action="pdf-tools">
-          <div class="tool-icon-box" style="color:#f43f5e;"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2v4a2 2 0 0 0 2 2h4" /><path d="m3.2 12.9-.9-.4" /><path d="m3.2 15.1-.9.4" /><path d="M4.677 21.5a2 2 0 0 0 1.313.5H18a2 2 0 0 0 2-2V7l-5-5H6a2 2 0 0 0-2 2v2.5" /><path d="m4.9 11.2-.4-.9" /><path d="m4.9 16.8-.4.9" /><path d="m7.5 10.3-.4.9" /><path d="m7.5 17.7-.4-.9" /><path d="m9.7 12.5-.9.4" /><path d="m9.7 15.5-.9-.4" /><circle cx="6" cy="14" r="3" /></svg></div>
-          <span class="tool-lbl">To PDF</span>
-        </button>
-        <button type="button" class="tool-tile" data-action="add-watermark">
-          <div class="tool-icon-box" style="color:#a78bfa;"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 16.3c2.2 0 4-1.83 4-4.05 0-1.16-.57-2.26-1.71-3.19S7.29 6.75 7 5.3c-.29 1.45-1.14 2.84-2.29 3.76S3 11.1 3 12.25c0 2.22 1.8 4.05 4 4.05z" /><path d="M12.56 6.6A10.97 10.97 0 0 0 14 3.02c.5 2.5 2 4.9 4 6.5s3 3.5 3 5.5a6.98 6.98 0 0 1-11.91 4.97" /></svg></div>
-          <span class="tool-lbl">Watermark</span>
-        </button>
-        <button type="button" class="tool-tile" data-action="merge-pdf">
-          <div class="tool-icon-box" style="color:#fbbf24;"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 18H5a3 3 0 0 1-3-3v-1" /><path d="M14 2a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2" /><path d="M20 2a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2" /><path d="m7 21 3-3-3-3" /><rect x="14" y="14" width="8" height="8" rx="2" /><rect x="2" y="2" width="8" height="8" rx="2" /></svg></div>
-          <span class="tool-lbl">Merge PDF</span>
-        </button>
-      </div>
-    </section>
+      <div class="tt-tabs"><button type="button" data-tj="Scan">Scan</button><button type="button" data-tj="Import">Import</button><button type="button" data-tj="Convert">Convert</button><button type="button" data-tj="Edit">Edit</button><button type="button" data-tj="Utilities">Utilities</button></div>
+<div class="tool-cat-title" id="tt-Scan">Scan</div><div class="tools-grid"><button type="button" class="tool-tile" data-t="id-cards"><div class="tool-icon-box" style="color:#2dd4bf"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M16 10h2" /><path d="M16 14h2" /><path d="M6.17 15a3 3 0 0 1 5.66 0" /><circle cx="9" cy="11" r="2" /><rect x="2" y="5" width="20" height="14" rx="2" /></svg></div><span>ID Cards</span></button><button type="button" class="tool-tile" data-t="extract-text"><div class="tool-icon-box" style="color:#2dd4bf"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2" /><path d="M17 3h2a2 2 0 0 1 2 2v2" /><path d="M21 17v2a2 2 0 0 1-2 2h-2" /><path d="M7 21H5a2 2 0 0 1-2-2v-2" /><path d="M7 8h8" /><path d="M7 12h10" /><path d="M7 16h6" /></svg></div><span>Extract Text</span></button><button type="button" class="tool-tile" data-t="id-photo"><div class="tool-icon-box" style="color:#60a5fa"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" /><circle cx="12" cy="10" r="3" /><path d="M7 21v-2a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v2" /></svg></div><span>ID Photo Maker</span></button><button type="button" class="tool-tile" data-t="formula"><div class="tool-icon-box" style="color:#2dd4bf"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 12h2l2 5 2-10h4" /><rect x="3" y="3" width="18" height="18" rx="2" /></svg></div><span>Formula</span></button><button type="button" class="tool-tile" data-t="translate"><div class="tool-icon-box" style="color:#60a5fa"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m5 8 6 6" /><path d="m4 14 6-6 2-3" /><path d="M2 5h12" /><path d="M7 2h1" /><path d="m22 22-5-10-5 10" /><path d="M14 18h6" /></svg></div><span>Photo Translation</span></button><button type="button" class="tool-tile" data-t="book"><div class="tool-icon-box" style="color:#38bdf8"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7v14" /><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z" /></svg></div><span>Book</span></button><button type="button" class="tool-tile" data-t="slides"><div class="tool-icon-box" style="color:#fb7185"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h20" /><path d="M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3" /><path d="m7 21 5-5 5 5" /></svg></div><span>Slides</span></button><button type="button" class="tool-tile" data-t="whiteboard"><div class="tool-icon-box" style="color:#38bdf8"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="4" x="8" y="2" rx="1" ry="1" /><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" /></svg></div><span>Whiteboard</span></button><button type="button" class="tool-tile" data-t="timestamp"><div class="tool-icon-box" style="color:#60a5fa"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" /></svg></div><span>Timestamp</span></button></div>
+<div class="tool-cat-title" id="tt-Import">Import</div><div class="tools-grid"><button type="button" class="tool-tile" data-t="images"><div class="tool-icon-box" style="color:#2dd4bf"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2" /><circle cx="9" cy="9" r="2" /><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" /></svg></div><span>Import Images</span></button><button type="button" class="tool-tile" data-t="files"><div class="tool-icon-box" style="color:#60a5fa"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z" /></svg></div><span>Import Files</span></button></div>
+<div class="tool-cat-title" id="tt-Convert">Convert</div><div class="tools-grid"><button type="button" class="tool-tile" data-t="toolToWord"><div class="tool-icon-box" style="color:#60a5fa"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" /><path d="M14 2v4a2 2 0 0 0 2 2h4" /><path d="M9 13v-1h6v1" /><path d="M12 12v6" /><path d="M11 18h2" /></svg></div><span>To Word</span></button><button type="button" class="tool-tile" data-t="toolToExcel"><div class="tool-icon-box" style="color:#2dd4bf"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" /><path d="M14 2v4a2 2 0 0 0 2 2h4" /><path d="M8 13h2" /><path d="M14 13h2" /><path d="M8 17h2" /><path d="M14 17h2" /></svg></div><span>To Excel</span></button><button type="button" class="tool-tile" data-t="toolToPpt"><div class="tool-icon-box" style="color:#fb7185"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h20" /><path d="M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3" /><path d="m7 21 5-5 5 5" /></svg></div><span>To PPT</span></button><button type="button" class="tool-tile" data-t="toolToImages"><div class="tool-icon-box" style="color:#2dd4bf"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2" /><circle cx="9" cy="9" r="2" /><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" /></svg></div><span>PDF to Images</span></button><button type="button" class="tool-tile" data-t="toolToLongImage"><div class="tool-icon-box" style="color:#38bdf8"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2h18" /><rect width="18" height="12" x="3" y="6" rx="2" /><path d="M3 22h18" /></svg></div><span>PDF to Long Image</span></button></div>
+<div class="tool-cat-title" id="tt-Edit">Edit</div><div class="tools-grid"><button type="button" class="tool-tile" data-t="toolSign"><div class="tool-icon-box" style="color:#2dd4bf"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m21 17-2.156-1.868A.5.5 0 0 0 18 15.5v.5a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1c0-2.545-3.991-3.97-8.5-4a1 1 0 0 0 0 5c4.153 0 4.745-11.295 5.708-13.5a2.5 2.5 0 1 1 3.31 3.284" /><path d="M3 21h18" /></svg></div><span>Sign</span></button><button type="button" class="tool-tile" data-t="toolWatermark"><div class="tool-icon-box" style="color:#60a5fa"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 16.3c2.2 0 4-1.83 4-4.05 0-1.16-.57-2.26-1.71-3.19S7.29 6.75 7 5.3c-.29 1.45-1.14 2.84-2.29 3.76S3 11.1 3 12.25c0 2.22 1.8 4.05 4 4.05z" /><path d="M12.56 6.6A10.97 10.97 0 0 0 14 3.02c.5 2.5 2 4.9 4 6.5s3 3.5 3 5.5a6.98 6.98 0 0 1-11.91 4.97" /></svg></div><span>Add Watermark</span></button><button type="button" class="tool-tile" data-t="smart-erase"><div class="tool-icon-box" style="color:#2dd4bf"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21" /><path d="M22 21H7" /><path d="m5 11 9 9" /></svg></div><span>Smart Erase</span></button><button type="button" class="tool-tile" data-t="restore-photo"><div class="tool-icon-box" style="color:#fb7185"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m21.64 3.64-1.28-1.28a1.21 1.21 0 0 0-1.72 0L2.36 18.64a1.21 1.21 0 0 0 0 1.72l1.28 1.28a1.2 1.2 0 0 0 1.72 0L21.64 5.36a1.2 1.2 0 0 0 0-1.72" /><path d="m14 7 3 3" /><path d="M5 6v4" /><path d="M19 14v4" /><path d="M10 2v2" /><path d="M7 8H3" /><path d="M21 16h-4" /><path d="M11 3H9" /></svg></div><span>Restore Photo</span></button><button type="button" class="tool-tile" data-t="toolMerge"><div class="tool-icon-box" style="color:#38bdf8"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10 18H5a3 3 0 0 1-3-3v-1" /><path d="M14 2a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2" /><path d="M20 2a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2" /><path d="m7 21 3-3-3-3" /><rect x="14" y="14" width="8" height="8" rx="2" /><rect x="2" y="2" width="8" height="8" rx="2" /></svg></div><span>Merge Files</span></button><button type="button" class="tool-tile" data-t="extractPages"><div class="tool-icon-box" style="color:#60a5fa"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" /><path d="M14 2v4a2 2 0 0 0 2 2h4" /></svg></div><span>Extract PDF Pages</span></button><button type="button" class="tool-tile" data-t="toolReorder"><div class="tool-icon-box" style="color:#60a5fa"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m21 16-4 4-4-4" /><path d="M17 20V4" /><path d="m3 8 4-4 4 4" /><path d="M7 4v16" /></svg></div><span>Reorder Pages</span></button><button type="button" class="tool-tile" data-t="toolProtect"><div class="tool-icon-box" style="color:#2dd4bf"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg></div><span>Lock</span></button><button type="button" class="tool-tile" data-t="toolCompress"><div class="tool-icon-box" style="color:#60a5fa"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10 12v-1" /><path d="M10 18v-2" /><path d="M10 7V6" /><path d="M14 2v4a2 2 0 0 0 2 2h4" /><path d="M15.5 22H18a2 2 0 0 0 2-2V7l-5-5H6a2 2 0 0 0-2 2v16a2 2 0 0 0 .274 1.01" /><circle cx="10" cy="20" r="2" /></svg></div><span>Compress</span></button><button type="button" class="tool-tile" data-t="toolPageNumber"><div class="tool-icon-box" style="color:#38bdf8"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="9" y2="9" /><line x1="4" x2="20" y1="15" y2="15" /><line x1="10" x2="8" y1="3" y2="21" /><line x1="16" x2="14" y1="3" y2="21" /></svg></div><span>Page Number</span></button></div>
+<div class="tool-cat-title" id="tt-Utilities">Utilities</div><div class="tools-grid"><button type="button" class="tool-tile" data-t="ai-chat"><div class="tool-icon-box" style="color:#2dd4bf"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z" /><path d="M20 3v4" /><path d="M22 5h-4" /><path d="M4 17v2" /><path d="M5 18H3" /></svg></div><span>AI Chat</span></button><button type="button" class="tool-tile" data-t="countcam"><div class="tool-icon-box" style="color:#38bdf8"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="9" y2="9" /><line x1="4" x2="20" y1="15" y2="15" /><line x1="10" x2="8" y1="3" y2="21" /><line x1="16" x2="14" y1="3" y2="21" /></svg></div><span>CountCam</span></button><button type="button" class="tool-tile" data-t="print"><div class="tool-icon-box" style="color:#2dd4bf"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" /><path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6" /><rect x="6" y="14" width="12" height="8" rx="1" /></svg></div><span>Print</span></button><button type="button" class="tool-tile" data-t="scan-code"><div class="tool-icon-box" style="color:#2dd4bf"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect width="5" height="5" x="3" y="3" rx="1" /><rect width="5" height="5" x="16" y="3" rx="1" /><rect width="5" height="5" x="3" y="16" rx="1" /><path d="M21 16h-3a2 2 0 0 0-2 2v3" /><path d="M21 21v.01" /><path d="M12 7v3a2 2 0 0 1-2 2H7" /><path d="M3 12h.01" /><path d="M12 3h.01" /><path d="M12 16v.01" /><path d="M16 12h1" /><path d="M21 12v.01" /><path d="M12 21v-1" /></svg></div><span>Scan Code</span></button></div>
+</section>
 
     <!-- ==================== TAB 4: ME ==================== -->
     <section id="tab-me" class="tab-panel">
@@ -5632,9 +5599,10 @@ html{font-size:118%}
 
     // ---------- document picker ----------
     function openDocPicker(title, multi, cb) {
-      if (!state.docs.length) { showToast('Scan or import a document first'); return; }
       docModalTitle.textContent = title;
       docModalBody.innerHTML = `
+        <p class="id-intro">Create or import</p><button type="button" class="btn-dark" id="ptDevice"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="20" x="5" y="2" rx="2" ry="2" /><path d="M12 18h.01" /></svg> Device</button>
+        <p class="id-intro">Select from this app</p>
         <p class="id-intro">${multi ? 'Tick the documents in the order you want, then continue.' : 'Choose a document.'}</p>
         <div class="pt-list">${state.docs.map((d) => `
           <label class="pt-row" data-id="${d.id}">
@@ -5644,6 +5612,7 @@ html{font-size:118%}
           </label>`).join('')}</div>
         ${multi ? '<button type="button" class="btn-emerald" id="ptGo" disabled>Continue</button>' : ''}`;
       docModal.classList.add('open');
+      docModalBody.querySelector('#ptDevice').onclick = () => ssFromDevice(title, multi, cb);
       if (!multi) {
         docModalBody.querySelectorAll('.pt-row').forEach((row) => row.addEventListener('click', (e) => {
           e.preventDefault();
@@ -8217,6 +8186,66 @@ function ssSetBusy(on) { if (studioSession.busy === on) return; studioSession.bu
     $('slow').classList.toggle('on', !!since && Date.now() - since > 6000);
   }, 500);
 })();
+</script>
+<style>
+.tt-tabs{position:sticky;top:0;z-index:5;display:flex;overflow-x:auto;background:var(--bg,#141619);margin-bottom:8px}
+.tt-tabs button{flex:1;background:none;border:0;color:#9ca3af;font:700 .88rem inherit;padding:12px 8px}.tt-tabs button.on{color:#10b981}
+#tab-tools .tool-cat-title{scroll-margin-top:56px}
+</style>
+<script>
+function ssFromDevice(title, multi, cb) {
+  const inp = document.createElement('input');
+  inp.type = 'file'; inp.accept = 'application/pdf,.pdf,image/*'; inp.multiple = true;
+  inp.onchange = async (e) => {
+    e.stopPropagation();
+    const files = [...inp.files], before = new Set(state.docs.map((d) => d.id));
+    const images = files.filter((f) => f.type.startsWith('image/'));
+    for (const f of files) if (!images.includes(f)) await importPdfFile(f);
+    if (images.length) {
+      const pages = [];
+      for (const f of images) {
+        const img = await ssReadImageBase(f), c = document.createElement('canvas');
+        c.width = img.width; c.height = img.height; c.getContext('2d').drawImage(img, 0, 0);
+        pages.push(c.toDataURL('image/jpeg', 0.85));
+      }
+      addDoc(`Device_${formatScanTimestamp(Date.now())}`, pages);
+    }
+    const added = state.docs.filter((d) => !before.has(d.id));
+    if (!added.length) return;
+    if (!multi) cb(added[0]);
+    else if (added.length > 1) cb(added.reverse());
+    else openDocPicker(title, multi, cb);
+  };
+  inp.click();
+}
+function extractPages() {
+  openDocPicker('Extract PDF Pages', false, (doc) => {
+    docModalTitle.textContent = 'Extract PDF Pages';
+    docModalBody.innerHTML = `<div class="pt-list">${doc.pages.map((p, i) => `<label class="pt-row"><input type="checkbox" value="${i}"><img src="${p}" alt=""><div class="pt-t">Page ${i + 1}</div></label>`).join('')}</div><button type="button" class="btn-emerald" id="exGo">Extract selected</button>`;
+    docModalBody.querySelector('#exGo').onclick = () => {
+      const pages = [...docModalBody.querySelectorAll('input:checked')].map((x) => doc.pages[x.value]);
+      if (!pages.length) { showToast('Select at least one page'); return; }
+      addDoc(`${doc.title} (extract)`, pages); docModal.classList.remove('open'); showToast('Saved as a new document');
+    };
+  });
+}
+document.getElementById('tab-tools').addEventListener('click', (e) => {
+  const jump = e.target.closest('[data-tj]');
+  if (jump) {
+    document.querySelectorAll('[data-tj]').forEach((b) => b.classList.toggle('on', b === jump));
+    document.getElementById('tt-' + jump.dataset.tj).scrollIntoView({ behavior: 'smooth' });
+    return;
+  }
+  const tile = e.target.closest('[data-t]');
+  if (!tile) return;
+  const t = tile.dataset.t;
+  if (t === 'images') document.getElementById('galleryImportInput').click();
+  else if (t === 'files') document.getElementById('importFilesInput').click();
+  else if (t === 'print') openDocPicker('Print', false, (d) => { docModal.classList.remove('open'); printDocument(d.id); });
+  else if (typeof window[t] === 'function') window[t]();
+  else if (t.startsWith('tool')) eval(t)();
+  else document.querySelector(`.af-tile[data-af="${t}"]`).click();
+});
 </script>
 </body>
 </html>
