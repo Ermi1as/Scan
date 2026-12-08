@@ -753,6 +753,133 @@
       font-size: 0.92rem; font-weight: 800; padding: 14px 0 4px; cursor: pointer;
     }
 
+  
+    /* ---------- Fullscreen CamScanner-Style Record Editor (Images | Markup | Page) ---------- */
+    .rec-editor-overlay {
+      position: fixed; inset: 0; max-width: var(--phone-max); margin: 0 auto;
+      background: #141619; z-index: 102;
+      display: none; flex-direction: column;
+    }
+    .rec-editor-overlay.open { display: flex; }
+
+    .re-topbar {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 14px; background: #191c21; border-bottom: 1px solid var(--border);
+    }
+    .re-close-btn {
+      width: 36px; height: 36px; border-radius: 10px; border: none;
+      background: transparent; color: #f3f4f6; font-size: 1.25rem;
+      display: grid; place-items: center; cursor: pointer;
+    }
+    .re-top-actions { display: flex; align-items: center; gap: 8px; }
+    .re-share-btn {
+      border: 1px solid var(--border); background: var(--surface-2); color: #f3f4f6;
+      border-radius: 9px; padding: 7px 14px; font-size: 0.82rem; font-weight: 700; cursor: pointer;
+    }
+    .re-done-btn {
+      border: none; background: #14b8a6; color: #042f2e;
+      border-radius: 9px; padding: 7px 16px; font-size: 0.84rem; font-weight: 800; cursor: pointer;
+    }
+
+    .re-stage {
+      flex: 1; position: relative; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; padding: 12px 14px 8px;
+      overflow: hidden; background: #101215;
+    }
+    .re-canvas-box {
+      position: relative; max-width: 100%; max-height: calc(100% - 42px);
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 10px 32px rgba(0,0,0,0.65); border-radius: 6px; overflow: hidden;
+      background: #fff;
+    }
+    #reMainCanvas {
+      max-width: 100%; max-height: 58dvh; display: block; touch-action: none;
+    }
+    .re-trash-fab {
+      position: absolute; top: 10px; left: 10px; z-index: 4;
+      width: 34px; height: 34px; border-radius: 50%; border: none;
+      background: rgba(20, 22, 25, 0.72); color: #f3f4f6;
+      font-size: 0.95rem; display: grid; place-items: center; cursor: pointer;
+    }
+    .re-trash-fab:active { background: #dc2626; color: #fff; }
+    .re-page-title-tag {
+      position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%);
+      background: rgba(15, 17, 21, 0.78); color: #e5e7eb;
+      font-size: 0.72rem; font-weight: 700; padding: 3px 10px; border-radius: 999px;
+      pointer-events: none; white-space: nowrap; max-width: 85%; overflow: hidden; text-overflow: ellipsis;
+    }
+
+    .re-pager-pill {
+      margin-top: 10px; display: inline-flex; align-items: center; gap: 14px;
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 10px; padding: 5px 12px; font-size: 0.8rem; font-weight: 800; color: #e5e7eb;
+    }
+    .re-pager-pill button {
+      border: none; background: transparent; color: #9ca3af; font-size: 0.9rem;
+      font-weight: 900; cursor: pointer; padding: 2px 6px;
+    }
+    .re-pager-pill button:not(:disabled):active { color: #10b981; }
+    .re-pager-pill button:disabled { opacity: 0.35; cursor: not-allowed; }
+
+    /* Sub-tool interactive drawer (Filter strip, Brush/Mosaic controls, Text box, etc.) */
+    .re-subpanel {
+      background: #1c2026; border-top: 1px solid var(--border);
+      padding: 10px 12px; display: none; flex-direction: column; gap: 8px;
+    }
+    .re-subpanel.open { display: flex; }
+    .re-subpanel-row {
+      display: flex; align-items: center; gap: 8px; overflow-x: auto; scrollbar-width: none;
+    }
+    .re-subpanel-row::-webkit-scrollbar { display: none; }
+    .re-color-dot {
+      width: 26px; height: 26px; border-radius: 50%; border: 2px solid transparent;
+      cursor: pointer; flex-shrink: 0;
+    }
+    .re-color-dot.active { border-color: #fff; transform: scale(1.12); }
+    .re-mini-chip {
+      border: 1px solid var(--border); background: var(--surface-2); color: #e5e7eb;
+      border-radius: 8px; padding: 5px 10px; font-size: 0.74rem; font-weight: 700;
+      cursor: pointer; white-space: nowrap; flex-shrink: 0;
+    }
+    .re-mini-chip.active { border-color: #14b8a6; color: #5eead4; background: rgba(20,184,166,0.14); }
+
+    /* Bottom Category Tabs (Images | Markup | Page) + Horizontal Tool Strip */
+    .re-bottom-dock {
+      background: #191c21; border-top: 1px solid var(--border);
+      padding: 8px 0 calc(10px + env(safe-area-inset-bottom));
+    }
+    .re-cat-tabs {
+      display: flex; align-items: center; gap: 22px; padding: 0 16px 8px;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .re-cat-tab {
+      border: none; background: transparent; color: #9ca3af;
+      font-size: 0.9rem; font-weight: 700; padding: 4px 2px 6px;
+      position: relative; cursor: pointer;
+    }
+    .re-cat-tab.active { color: #14b8a6; }
+    .re-cat-tab.active::after {
+      content: ''; position: absolute; left: 15%; right: 15%; bottom: 0;
+      height: 3px; border-radius: 99px; background: #14b8a6;
+    }
+
+    .re-tools-strip {
+      display: flex; align-items: flex-start; gap: 6px;
+      overflow-x: auto; padding: 10px 10px 2px; scrollbar-width: none;
+    }
+    .re-tools-strip::-webkit-scrollbar { display: none; }
+    .re-tool-item {
+      min-width: 66px; flex-shrink: 0; border: none; background: transparent;
+      color: #e5e7eb; display: flex; flex-direction: column; align-items: center; gap: 5px;
+      font-size: 0.7rem; font-weight: 700; cursor: pointer; padding: 4px 2px; position: relative;
+    }
+    .re-tool-item.active { color: #14b8a6; }
+    .re-tool-ico {
+      width: 34px; height: 34px; border-radius: 10px;
+      display: grid; place-items: center; font-size: 1.15rem;
+    }
+    .re-tool-item.active .re-tool-ico { background: rgba(20, 184, 166, 0.16); }
+
   </style>
   <meta name="app-build" content="v10" />
   <script>try{if(localStorage.getItem('smartscan_pin'))document.documentElement.classList.add('locked');}catch(e){}</script>
@@ -1394,6 +1521,48 @@
       <button type="button" class="rv-act-btn" id="rvBottomSignBtn">
         <span class="rv-act-ico">✍️</span><span>Sign</span>
       </button>
+    </div>
+  </div>
+
+
+  <!-- Hidden Retake Single Page Input -->
+  <input type="file" id="reRetakePageInput" accept="image/*" style="display:none;" />
+
+  <!-- ==================== FULLSCREEN RECORD EDIT SUITE (Images | Markup | Page) ==================== -->
+  <div class="rec-editor-overlay" id="recEditorOverlay">
+    <div class="re-topbar">
+      <button type="button" class="re-close-btn" id="reCloseBtn" title="Close Editor">✕</button>
+      <div class="re-top-actions">
+        <button type="button" class="re-share-btn" id="reShareBtn">Share</button>
+        <button type="button" class="re-done-btn" id="reDoneBtn">Done</button>
+      </div>
+    </div>
+
+    <div class="re-stage">
+      <div class="re-canvas-box">
+        <button type="button" class="re-trash-fab" id="reDeletePageBtn" title="Delete Current Page">🗑️</button>
+        <canvas id="reMainCanvas"></canvas>
+        <div class="re-page-title-tag" id="rePageTitleBadge" style="display:none;"></div>
+      </div>
+
+      <div class="re-pager-pill">
+        <button type="button" id="rePrevPageBtn">◀</button>
+        <span id="rePageCounter">1/1</span>
+        <button type="button" id="reNextPageBtn">▶</button>
+      </div>
+    </div>
+
+    <!-- Contextual Sub-Toolbar (Filters / Brush / Mosaic / Add Text / Watermark / Page Title) -->
+    <div class="re-subpanel" id="reSubpanel"></div>
+
+    <!-- Bottom Dock: Category Tabs (Images | Markup | Page) + Tool Strip -->
+    <div class="re-bottom-dock">
+      <div class="re-cat-tabs">
+        <button type="button" class="re-cat-tab active" data-re-cat="images">Images</button>
+        <button type="button" class="re-cat-tab" data-re-cat="markup">Markup</button>
+        <button type="button" class="re-cat-tab" data-re-cat="page">Page</button>
+      </div>
+      <div class="re-tools-strip" id="reToolsStrip"></div>
     </div>
   </div>
 
@@ -2522,37 +2691,647 @@
       showToast(`Added ${files.length} page(s)`);
     });
 
+    // =========================================================================
+    // FULLSCREEN RECORD EDIT SUITE (Images | Markup | Page — Matches Screenshots)
+    // =========================================================================
+    const recEditorOverlay = document.getElementById('recEditorOverlay');
+    const reMainCanvas = document.getElementById('reMainCanvas');
+    const reCtx = reMainCanvas.getContext('2d');
+    const reSubpanel = document.getElementById('reSubpanel');
+    const reToolsStrip = document.getElementById('reToolsStrip');
+
+    let reState = {
+      docId: null,
+      pages: [],
+      rawPages: [],
+      pageTitles: [],
+      pageIdx: 0,
+      category: 'images',
+      activeTool: null,
+      baseImg: null,
+      strokes: [],      // { type: 'brush'|'mosaic'|'erase', color, size, points: [{x,y}] }
+      texts: [],        // { text, x, y, color, size }
+      dragTextIdx: -1,
+      drawing: false,
+      brushColor: '#ef4444',
+      brushSize: 8,
+      mosaicSize: 22
+    };
+
+    const RE_TOOLS_BY_CAT = {
+      images: [
+        { id: 'cspdf', icon: '📄', label: 'CS PDF' },
+        { id: 'crop', icon: '⬚', label: 'Crop' },
+        { id: 'filter', icon: '🎨', label: 'Filter' },
+        { id: 'edittext', icon: '🔤', label: 'Edit Text' },
+        { id: 'smarterase', icon: '🧹', label: 'Smart Erase' },
+        { id: 'retake', icon: '📷', label: 'Retake' },
+        { id: 'sign', icon: '✍️', label: 'Sign' },
+        { id: 'rotate', icon: '↻', label: 'Rotate' }
+      ],
+      markup: [
+        { id: 'sign', icon: '✍️', label: 'Sign' },
+        { id: 'addtext', icon: '🅰️', label: 'Add Text' },
+        { id: 'brush', icon: '🖌️', label: 'Brush' },
+        { id: 'mosaic', icon: '🏁', label: 'Mosaic' },
+        { id: 'watermark', icon: '💧', label: 'Add Watermark' },
+        { id: 'reorder', icon: '↕️', label: 'Reorder Pages' },
+        { id: 'collage', icon: '⊞', label: 'Collage' }
+      ],
+      page: [
+        { id: 'reorder', icon: '↕️', label: 'Reorder Pages' },
+        { id: 'collage', icon: '⊞', label: 'Collage' },
+        { id: 'pagetitle', icon: '🏷️', label: 'Page Title' },
+        { id: 'addpage', icon: '➕', label: 'Add Page' },
+        { id: 'pagenum', icon: '🔢', label: 'Page Number' }
+      ]
+    };
+
     async function editActiveRecordPage() {
       const doc = state.docs.find(d => d.id === activeRecordId);
       if (!doc || !doc.pages || !doc.pages.length) return;
-      const pageIdx = activeRecordPageIdx;
-      const sourceUrl = (doc.rawPages && doc.rawPages[pageIdx]) || doc.pages[pageIdx];
-      const img = await loadImageFromUrl(sourceUrl);
+      reState.docId = doc.id;
+      reState.pages = doc.pages.slice();
+      reState.rawPages = (doc.rawPages && doc.rawPages.length === doc.pages.length) ? doc.rawPages.slice() : doc.pages.slice();
+      reState.pageTitles = (doc.pageTitles && doc.pageTitles.length === doc.pages.length)
+        ? doc.pageTitles.slice()
+        : doc.pages.map(() => '');
+      reState.pageIdx = Math.min(activeRecordPageIdx, doc.pages.length - 1);
+      reState.category = 'images';
+      reState.activeTool = null;
+      reSubpanel.classList.remove('open');
+      reSubpanel.innerHTML = '';
 
-      studioSession = {
-        filesQueue: [],
-        currentIndex: 0,
-        processedPages: [],
-        rawPages: [],
-        currentImg: img,
-        corners: detectDocumentCorners(img),
-        activeFilter: doc.filter || state.defaultFilter || 'magic',
-        showEdgeOverlay: true,
-        draggingCornerIdx: -1,
-        addTimestamp: false,
-        editExistingDoc: { docId: doc.id, pageIdx }
-      };
-
-      document.getElementById('studioTitleInput').value = `${doc.title} (Page ${pageIdx + 1})`;
-      document.getElementById('stCropModeLbl').textContent = 'Apply Crop';
-      document.getElementById('studioSaveBtn').textContent = 'Update Page';
-      refreshFilterThumbs();
-      document.querySelectorAll('#studioFilterStrip .filter-chip').forEach(ch => {
-        ch.classList.toggle('active', ch.dataset.filter === studioSession.activeFilter);
+      document.querySelectorAll('[data-re-cat]').forEach(t => {
+        t.classList.toggle('active', t.dataset.reCat === 'images');
       });
-      studioOverlay.classList.add('open');
-      drawStudioCanvas();
+      renderReToolStrip();
+      await loadRePage(reState.pageIdx);
+      recEditorOverlay.classList.add('open');
     }
+
+    async function loadRePage(idx) {
+      reState.pageIdx = Math.max(0, Math.min(idx, reState.pages.length - 1));
+      reState.strokes = [];
+      reState.texts = [];
+      reState.dragTextIdx = -1;
+
+      const img = await loadImageFromUrl(reState.pages[reState.pageIdx]);
+      reState.baseImg = img;
+      reMainCanvas.width = img.naturalWidth || img.width;
+      reMainCanvas.height = img.naturalHeight || img.height;
+      renderReCanvas();
+
+      document.getElementById('rePageCounter').textContent = `${reState.pageIdx + 1}/${reState.pages.length}`;
+      document.getElementById('rePrevPageBtn').disabled = reState.pageIdx === 0;
+      document.getElementById('reNextPageBtn').disabled = reState.pageIdx >= reState.pages.length - 1;
+
+      const pTitle = (reState.pageTitles[reState.pageIdx] || '').trim();
+      const badge = document.getElementById('rePageTitleBadge');
+      if (pTitle) {
+        badge.textContent = pTitle;
+        badge.style.display = 'block';
+      } else {
+        badge.style.display = 'none';
+      }
+    }
+
+    function renderReCanvas() {
+      const img = reState.baseImg;
+      if (!img) return;
+      const w = reMainCanvas.width;
+      const h = reMainCanvas.height;
+      reCtx.clearRect(0, 0, w, h);
+      reCtx.drawImage(img, 0, 0, w, h);
+
+      // Render Brush, Smart Erase, and Mosaic strokes
+      for (const s of reState.strokes) {
+        if (!s.points || !s.points.length) continue;
+        if (s.type === 'mosaic') {
+          const blk = Math.max(12, Math.round(s.size * (w / 420)));
+          for (const pt of s.points) {
+            const gx = Math.floor(pt.x / blk) * blk;
+            const gy = Math.floor(pt.y / blk) * blk;
+            for (let dy = -blk; dy <= blk; dy += blk) {
+              for (let dx = -blk; dx <= blk; dx += blk) {
+                const px = Math.max(0, Math.min(w - 1, gx + dx));
+                const py = Math.max(0, Math.min(h - 1, gy + dy));
+                const pixel = reCtx.getImageData(px, py, 1, 1).data;
+                reCtx.fillStyle = `rgb(${pixel[0]},${pixel[1]},${pixel[2]})`;
+                reCtx.fillRect(px, py, blk, blk);
+              }
+            }
+          }
+        } else {
+          reCtx.save();
+          reCtx.lineCap = 'round';
+          reCtx.lineJoin = 'round';
+          reCtx.lineWidth = Math.max(4, Math.round(s.size * (w / 420)));
+          reCtx.strokeStyle = s.type === 'erase' ? '#ffffff' : s.color;
+          reCtx.beginPath();
+          reCtx.moveTo(s.points[0].x, s.points[0].y);
+          for (let i = 1; i < s.points.length; i++) {
+            reCtx.lineTo(s.points[i].x, s.points[i].y);
+          }
+          reCtx.stroke();
+          reCtx.restore();
+        }
+      }
+
+      // Render Placed Text Annotations
+      for (const t of reState.texts) {
+        const fontSize = Math.max(20, Math.round(t.size * (w / 420)));
+        reCtx.save();
+        reCtx.font = `700 ${fontSize}px Inter, Arial, sans-serif`;
+        reCtx.fillStyle = t.color;
+        reCtx.textBaseline = 'middle';
+        reCtx.fillText(t.text, t.x, t.y);
+        reCtx.restore();
+      }
+    }
+
+    async function bakeCurrentRePageEdits() {
+      if (!reState.baseImg) return;
+      if (!reState.strokes.length && !reState.texts.length) return;
+      const updatedUrl = reMainCanvas.toDataURL('image/jpeg', 0.9);
+      reState.pages[reState.pageIdx] = updatedUrl;
+      reState.strokes = [];
+      reState.texts = [];
+      reState.baseImg = await loadImageFromUrl(updatedUrl);
+    }
+
+    function renderReToolStrip() {
+      const tools = RE_TOOLS_BY_CAT[reState.category] || [];
+      reToolsStrip.innerHTML = tools.map(t => `
+        <button type="button" class="re-tool-item ${reState.activeTool === t.id ? 'active' : ''}" data-re-tool="${t.id}">
+          <span class="re-tool-ico">${t.icon}</span>
+          <span>${t.label}</span>
+        </button>
+      `).join('');
+
+      reToolsStrip.querySelectorAll('[data-re-tool]').forEach(btn => {
+        btn.addEventListener('click', () => handleReToolSelect(btn.dataset.reTool));
+      });
+    }
+
+    async function handleReToolSelect(toolId) {
+      await bakeCurrentRePageEdits();
+      reState.activeTool = toolId;
+      renderReToolStrip();
+      reSubpanel.classList.remove('open');
+      reSubpanel.innerHTML = '';
+
+      if (toolId === 'cspdf') {
+        await commitEditorToDoc(false);
+        exportDocAsPdf(reState.docId, false);
+        return;
+      }
+
+      if (toolId === 'crop') {
+        await commitEditorToDoc(true);
+        const doc = state.docs.find(d => d.id === reState.docId);
+        if (!doc) return;
+        const pageIdx = reState.pageIdx;
+        const srcUrl = (doc.rawPages && doc.rawPages[pageIdx]) || doc.pages[pageIdx];
+        const img = await loadImageFromUrl(srcUrl);
+        studioSession = {
+          filesQueue: [],
+          currentIndex: 0,
+          processedPages: [],
+          rawPages: [],
+          currentImg: img,
+          corners: detectDocumentCorners(img),
+          activeFilter: doc.filter || state.defaultFilter || 'magic',
+          showEdgeOverlay: true,
+          draggingCornerIdx: -1,
+          addTimestamp: false,
+          editExistingDoc: { docId: doc.id, pageIdx }
+        };
+        document.getElementById('studioTitleInput').value = `${doc.title} (Page ${pageIdx + 1})`;
+        document.getElementById('stCropModeLbl').textContent = 'Apply Crop';
+        document.getElementById('studioSaveBtn').textContent = 'Update Page';
+        refreshFilterThumbs();
+        studioOverlay.classList.add('open');
+        drawStudioCanvas();
+        return;
+      }
+
+      if (toolId === 'filter') {
+        const filters = [
+          ['original', 'Original'],
+          ['lighten', 'Lighten'],
+          ['enhance', 'Enhance'],
+          ['magic', 'Magic Pro'],
+          ['noshadow', 'No Shadow'],
+          ['bw', 'B&W Crisp']
+        ];
+        reSubpanel.innerHTML = `
+          <div class="re-subpanel-row">
+            ${filters.map(([k, lbl]) => `<button type="button" class="re-mini-chip" data-re-flt="${k}">${lbl}</button>`).join('')}
+          </div>
+        `;
+        reSubpanel.classList.add('open');
+        reSubpanel.querySelectorAll('[data-re-flt]').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            reSubpanel.querySelectorAll('[data-re-flt]').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            showToast(`Applying ${btn.textContent}...`);
+            const rawSrc = reState.rawPages[reState.pageIdx] || reState.pages[reState.pageIdx];
+            const rawImg = await loadImageFromUrl(rawSrc);
+            const fullCorners = [{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 1, y: 1 }, { x: 0, y: 1 }];
+            const filteredUrl = warpAndFilterDocument(rawImg, fullCorners, btn.dataset.reFlt, 1350);
+            reState.pages[reState.pageIdx] = filteredUrl;
+            await loadRePage(reState.pageIdx);
+          });
+        });
+        return;
+      }
+
+      if (toolId === 'rotate') {
+        const c = document.createElement('canvas');
+        c.width = reMainCanvas.height;
+        c.height = reMainCanvas.width;
+        const cx = c.getContext('2d');
+        cx.translate(c.width / 2, c.height / 2);
+        cx.rotate(Math.PI / 2);
+        cx.drawImage(reState.baseImg, -reMainCanvas.width / 2, -reMainCanvas.height / 2);
+        const rotUrl = c.toDataURL('image/jpeg', 0.9);
+        reState.pages[reState.pageIdx] = rotUrl;
+        reState.rawPages[reState.pageIdx] = rotUrl;
+        await loadRePage(reState.pageIdx);
+        showToast('Rotated 90°');
+        return;
+      }
+
+      if (toolId === 'retake') {
+        document.getElementById('reRetakePageInput').click();
+        return;
+      }
+
+      if (toolId === 'edittext') {
+        showToast('Extracting editable text from page...');
+        try {
+          if (!window.Tesseract) throw new Error('OCR engine loading — check internet');
+          const res = await window.Tesseract.recognize(reState.pages[reState.pageIdx], 'eng');
+          const txt = (res && res.data && res.data.text ? res.data.text : '').trim();
+          docModalTitle.textContent = `Edit Page ${reState.pageIdx + 1} Text`;
+          docModalBody.innerHTML = `
+            <div class="field">
+              <label>Recognized Text (Edit & Copy or Save to Record)</label>
+              <textarea id="reOcrEditArea" rows="8">${escapeHtml(txt || 'No readable text detected.')}</textarea>
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+              <button type="button" class="btn-emerald" id="reSaveOcrTxtBtn">Save Text</button>
+              <button type="button" class="btn-dark" id="reCopyOcrTxtBtn">Copy Text</button>
+            </div>
+          `;
+          docModalBody.querySelector('#reSaveOcrTxtBtn').addEventListener('click', () => {
+            const doc = state.docs.find(d => d.id === reState.docId);
+            if (doc) {
+              doc.ocrText = docModalBody.querySelector('#reOcrEditArea').value;
+              saveState();
+            }
+            docModal.classList.remove('open');
+            showToast('Text saved to record');
+          });
+          docModalBody.querySelector('#reCopyOcrTxtBtn').addEventListener('click', () => {
+            navigator.clipboard.writeText(docModalBody.querySelector('#reOcrEditArea').value).then(() => showToast('Copied!')).catch(() => {});
+          });
+          docModal.classList.add('open');
+        } catch (err) {
+          showToast(err.message || 'OCR failed');
+        }
+        return;
+      }
+
+      if (toolId === 'smarterase') {
+        reSubpanel.innerHTML = `
+          <div class="re-subpanel-row" style="justify-content:space-between;">
+            <span style="font-size:0.76rem;color:#cbd5e1;font-weight:700;">Drag on page to erase marks/blemishes</span>
+            <div style="display:flex;gap:6px;">
+              <button type="button" class="re-mini-chip" id="reUndoStrokeBtn">Undo</button>
+              <button type="button" class="re-mini-chip active" id="reApplyStrokeBtn">Apply</button>
+            </div>
+          </div>
+        `;
+        reSubpanel.classList.add('open');
+        reSubpanel.querySelector('#reUndoStrokeBtn').addEventListener('click', () => { reState.strokes.pop(); renderReCanvas(); });
+        reSubpanel.querySelector('#reApplyStrokeBtn').addEventListener('click', async () => {
+          await bakeCurrentRePageEdits();
+          reSubpanel.classList.remove('open');
+          showToast('Erased area applied');
+        });
+        return;
+      }
+
+      if (toolId === 'brush') {
+        const colors = ['#ef4444', '#10b981', '#2563eb', '#f59e0b', '#111827'];
+        reSubpanel.innerHTML = `
+          <div class="re-subpanel-row" style="justify-content:space-between;">
+            <div style="display:flex;gap:8px;align-items:center;">
+              ${colors.map(c => `<button type="button" class="re-color-dot ${reState.brushColor === c ? 'active' : ''}" data-bcol="${c}" style="background:${c};"></button>`).join('')}
+            </div>
+            <div style="display:flex;gap:6px;">
+              <button type="button" class="re-mini-chip" id="reUndoBrushBtn">Undo</button>
+              <button type="button" class="re-mini-chip active" id="reApplyBrushBtn">Apply</button>
+            </div>
+          </div>
+        `;
+        reSubpanel.classList.add('open');
+        reSubpanel.querySelectorAll('[data-bcol]').forEach(dot => {
+          dot.addEventListener('click', () => {
+            reState.brushColor = dot.dataset.bcol;
+            reSubpanel.querySelectorAll('[data-bcol]').forEach(d => d.classList.remove('active'));
+            dot.classList.add('active');
+          });
+        });
+        reSubpanel.querySelector('#reUndoBrushBtn').addEventListener('click', () => { reState.strokes.pop(); renderReCanvas(); });
+        reSubpanel.querySelector('#reApplyBrushBtn').addEventListener('click', async () => {
+          await bakeCurrentRePageEdits();
+          reSubpanel.classList.remove('open');
+          showToast('Brush markup applied');
+        });
+        return;
+      }
+
+      if (toolId === 'mosaic') {
+        reSubpanel.innerHTML = `
+          <div class="re-subpanel-row" style="justify-content:space-between;">
+            <span style="font-size:0.76rem;color:#cbd5e1;font-weight:700;">Drag over sensitive details to pixelate</span>
+            <div style="display:flex;gap:6px;">
+              <button type="button" class="re-mini-chip" id="reUndoMosaicBtn">Undo</button>
+              <button type="button" class="re-mini-chip active" id="reApplyMosaicBtn">Apply</button>
+            </div>
+          </div>
+        `;
+        reSubpanel.classList.add('open');
+        reSubpanel.querySelector('#reUndoMosaicBtn').addEventListener('click', () => { reState.strokes.pop(); renderReCanvas(); });
+        reSubpanel.querySelector('#reApplyMosaicBtn').addEventListener('click', async () => {
+          await bakeCurrentRePageEdits();
+          reSubpanel.classList.remove('open');
+          showToast('Mosaic blur applied');
+        });
+        return;
+      }
+
+      if (toolId === 'addtext') {
+        const txt = prompt('Enter text to place on this page:');
+        if (!txt || !txt.trim()) return;
+        reState.texts.push({
+          text: txt.trim(),
+          x: Math.round(reMainCanvas.width * 0.25),
+          y: Math.round(reMainCanvas.height * 0.45),
+          color: '#111827',
+          size: 24
+        });
+        renderReCanvas();
+        reSubpanel.innerHTML = `
+          <div class="re-subpanel-row" style="justify-content:space-between;">
+            <span style="font-size:0.75rem;color:#cbd5e1;font-weight:700;">Drag text on page to position</span>
+            <div style="display:flex;gap:6px;">
+              <button type="button" class="re-mini-chip" data-tcol="#111827">Black</button>
+              <button type="button" class="re-mini-chip" data-tcol="#dc2626">Red</button>
+              <button type="button" class="re-mini-chip" data-tcol="#1d4ed8">Blue</button>
+              <button type="button" class="re-mini-chip active" id="reApplyTextBtn">Apply</button>
+            </div>
+          </div>
+        `;
+        reSubpanel.classList.add('open');
+        reSubpanel.querySelectorAll('[data-tcol]').forEach(b => {
+          b.addEventListener('click', () => {
+            if (reState.texts.length) reState.texts[reState.texts.length - 1].color = b.dataset.tcol;
+            renderReCanvas();
+          });
+        });
+        reSubpanel.querySelector('#reApplyTextBtn').addEventListener('click', async () => {
+          await bakeCurrentRePageEdits();
+          reSubpanel.classList.remove('open');
+          showToast('Text added to page');
+        });
+        return;
+      }
+
+      if (toolId === 'sign') {
+        await commitEditorToDoc(true);
+        toolSign();
+        return;
+      }
+
+      if (toolId === 'watermark') {
+        await commitEditorToDoc(true);
+        toolWatermark();
+        return;
+      }
+
+      if (toolId === 'reorder') {
+        await commitEditorToDoc(true);
+        toolReorder();
+        return;
+      }
+
+      if (toolId === 'collage') {
+        if (reState.pages.length < 2) {
+          showToast('Add at least 2 pages to create a collage');
+          return;
+        }
+        showToast('Creating 2-page collage...');
+        const img1 = await loadImageFromUrl(reState.pages[0]);
+        const img2 = await loadImageFromUrl(reState.pages[1]);
+        const W = 1240, H = 1754;
+        const c = document.createElement('canvas');
+        c.width = W; c.height = H;
+        const cx = c.getContext('2d');
+        cx.fillStyle = '#ffffff';
+        cx.fillRect(0, 0, W, H);
+        const boxH = Math.floor((H - 90) / 2);
+        const drawFit = (im, yOff) => {
+          const s = Math.min((W - 80) / im.width, boxH / im.height);
+          const dw = im.width * s, dh = im.height * s;
+          cx.drawImage(im, (W - dw) / 2, yOff + (boxH - dh) / 2, dw, dh);
+        };
+        drawFit(img1, 30);
+        drawFit(img2, boxH + 60);
+        const colUrl = c.toDataURL('image/jpeg', 0.9);
+        reState.pages.push(colUrl);
+        reState.rawPages.push(colUrl);
+        reState.pageTitles.push('Collage');
+        await loadRePage(reState.pages.length - 1);
+        showToast('Collage page added');
+        return;
+      }
+
+      if (toolId === 'pagetitle') {
+        const cur = reState.pageTitles[reState.pageIdx] || '';
+        const val = prompt(`Page ${reState.pageIdx + 1} Title:`, cur);
+        if (val === null) return;
+        reState.pageTitles[reState.pageIdx] = val.trim();
+        await loadRePage(reState.pageIdx);
+        showToast('Page title updated');
+        return;
+      }
+
+      if (toolId === 'addpage') {
+        await commitEditorToDoc(true);
+        triggerAddPageToRecord();
+        return;
+      }
+
+      if (toolId === 'pagenum') {
+        for (let i = 0; i < reState.pages.length; i++) {
+          const im = await loadImageFromUrl(reState.pages[i]);
+          const c = document.createElement('canvas');
+          c.width = im.naturalWidth || im.width;
+          c.height = im.naturalHeight || im.height;
+          const cx = c.getContext('2d');
+          cx.drawImage(im, 0, 0);
+          const sz = Math.max(22, Math.round(c.height * 0.022));
+          cx.font = `700 ${sz}px Inter, Arial, sans-serif`;
+          cx.fillStyle = '#111827';
+          cx.textAlign = 'center';
+          cx.fillText(`${i + 1} / ${reState.pages.length}`, c.width / 2, c.height - sz);
+          reState.pages[i] = c.toDataURL('image/jpeg', 0.9);
+        }
+        await loadRePage(reState.pageIdx);
+        showToast('Page numbers stamped on all pages');
+      }
+    }
+
+    // Canvas Pointer Handlers for Brush, Smart Erase, Mosaic, and Text Dragging
+    function getReCanvasCoords(e) {
+      const rect = reMainCanvas.getBoundingClientRect();
+      return {
+        x: (e.clientX - rect.left) * (reMainCanvas.width / rect.width),
+        y: (e.clientY - rect.top) * (reMainCanvas.height / rect.height)
+      };
+    }
+
+    reMainCanvas.addEventListener('pointerdown', (e) => {
+      const pt = getReCanvasCoords(e);
+      if (reState.activeTool === 'addtext' && reState.texts.length) {
+        reState.dragTextIdx = reState.texts.length - 1;
+        reState.texts[reState.dragTextIdx].x = pt.x;
+        reState.texts[reState.dragTextIdx].y = pt.y;
+        reMainCanvas.setPointerCapture(e.pointerId);
+        renderReCanvas();
+        return;
+      }
+      if (reState.activeTool === 'brush' || reState.activeTool === 'mosaic' || reState.activeTool === 'smarterase') {
+        reState.drawing = true;
+        reMainCanvas.setPointerCapture(e.pointerId);
+        reState.strokes.push({
+          type: reState.activeTool === 'smarterase' ? 'erase' : reState.activeTool,
+          color: reState.brushColor,
+          size: reState.activeTool === 'mosaic' ? reState.mosaicSize : reState.brushSize,
+          points: [pt]
+        });
+        renderReCanvas();
+      }
+    });
+
+    reMainCanvas.addEventListener('pointermove', (e) => {
+      const pt = getReCanvasCoords(e);
+      if (reState.dragTextIdx >= 0) {
+        reState.texts[reState.dragTextIdx].x = pt.x;
+        reState.texts[reState.dragTextIdx].y = pt.y;
+        renderReCanvas();
+        return;
+      }
+      if (!reState.drawing || !reState.strokes.length) return;
+      reState.strokes[reState.strokes.length - 1].points.push(pt);
+      renderReCanvas();
+    });
+
+    ['pointerup', 'pointercancel'].forEach(ev => {
+      reMainCanvas.addEventListener(ev, () => {
+        reState.drawing = false;
+        reState.dragTextIdx = -1;
+      });
+    });
+
+    // Category Tabs Switching (Images | Markup | Page)
+    document.querySelectorAll('[data-re-cat]').forEach(tab => {
+      tab.addEventListener('click', async () => {
+        await bakeCurrentRePageEdits();
+        reState.category = tab.dataset.reCat;
+        reState.activeTool = null;
+        reSubpanel.classList.remove('open');
+        document.querySelectorAll('[data-re-cat]').forEach(t => t.classList.toggle('active', t === tab));
+        renderReToolStrip();
+      });
+    });
+
+    // Prev / Next Page Buttons
+    document.getElementById('rePrevPageBtn').addEventListener('click', async () => {
+      if (reState.pageIdx <= 0) return;
+      await bakeCurrentRePageEdits();
+      await loadRePage(reState.pageIdx - 1);
+    });
+    document.getElementById('reNextPageBtn').addEventListener('click', async () => {
+      if (reState.pageIdx >= reState.pages.length - 1) return;
+      await bakeCurrentRePageEdits();
+      await loadRePage(reState.pageIdx + 1);
+    });
+
+    // Delete Current Page (Trash Icon on Top-Left of Page)
+    document.getElementById('reDeletePageBtn').addEventListener('click', async () => {
+      if (reState.pages.length <= 1) {
+        showToast('A record must have at least 1 page');
+        return;
+      }
+      if (!confirm(`Delete page ${reState.pageIdx + 1}?`)) return;
+      reState.pages.splice(reState.pageIdx, 1);
+      reState.rawPages.splice(reState.pageIdx, 1);
+      reState.pageTitles.splice(reState.pageIdx, 1);
+      await loadRePage(Math.min(reState.pageIdx, reState.pages.length - 1));
+      showToast('Page removed');
+    });
+
+    // Retake Single Page Input Handler
+    document.getElementById('reRetakePageInput').addEventListener('change', async (e) => {
+      const file = e.target.files && e.target.files[0];
+      e.target.value = '';
+      if (!file) return;
+      showToast('Detecting edges for replaced page...');
+      const img = await readImageFile(file);
+      const corners = detectDocumentCorners(img);
+      const processed = warpAndFilterDocument(img, corners, state.defaultFilter || 'magic', 1350);
+      const raw = warpAndFilterDocument(img, corners, 'original', 1350);
+      reState.pages[reState.pageIdx] = processed;
+      reState.rawPages[reState.pageIdx] = raw;
+      await loadRePage(reState.pageIdx);
+      showToast('Page replaced');
+    });
+
+    async function commitEditorToDoc(closeEditorAfter = true) {
+      await bakeCurrentRePageEdits();
+      const doc = state.docs.find(d => d.id === reState.docId);
+      if (doc) {
+        doc.pages = reState.pages.slice();
+        doc.rawPages = reState.rawPages.slice();
+        doc.pageTitles = reState.pageTitles.slice();
+        saveState();
+        renderAll();
+        activeRecordPageIdx = reState.pageIdx;
+        renderRecordPages();
+      }
+      if (closeEditorAfter) {
+        recEditorOverlay.classList.remove('open');
+      }
+    }
+
+    document.getElementById('reCloseBtn').addEventListener('click', () => {
+      recEditorOverlay.classList.remove('open');
+    });
+
+    document.getElementById('reShareBtn').addEventListener('click', async () => {
+      await commitEditorToDoc(false);
+      exportDocAsPdf(reState.docId, true);
+    });
+
+    document.getElementById('reDoneBtn').addEventListener('click', async () => {
+      await commitEditorToDoc(true);
+      showToast('Changes saved');
+    });
 
     function openRecordMoreSheet() {
       const doc = state.docs.find(d => d.id === activeRecordId);
