@@ -1852,7 +1852,12 @@
 
     // Reads a captured/imported photo and downsizes very large camera images so
     // edge detection, filters and previews stay fast and never run out of memory.
-    async function readImageFile(file) {
+    async function readImageFile(file, opts) {
+      const base = await ssReadImageBase(file);
+      if (opts && opts.raw) return base;
+      return ssAutoUpright(base, file);
+    }
+    async function ssReadImageBase(file) {
       const img = await loadImageFromFile(file);
       const longest = Math.max(img.width, img.height);
       if (longest <= MAX_SOURCE_DIM) return img;
@@ -4251,7 +4256,7 @@
 
       if (mode === 'book') {
         // Split captured two-page book spread into Left & Right half pages
-        const img = await readImageFile(files[0]);
+        const img = await readImageFile(files[0], { raw: true });
         const halfW = Math.floor(img.width / 2);
         const splitFiles = [];
         for (let side = 0; side < 2; side++) {
@@ -4294,7 +4299,7 @@
     }
 
     async function runQrOrBarcodeScanOnFile(file) {
-      const img = await readImageFile(file);
+      const img = await readImageFile(file, { raw: true });
       let decoded = '';
       if ('BarcodeDetector' in window) {
         try {
@@ -4318,7 +4323,7 @@
     }
 
     async function runCountCamOnFile(file) {
-      const img = await readImageFile(file);
+      const img = await readImageFile(file, { raw: true });
       const w = 240, h = Math.max(120, Math.round(w * (img.height / img.width)));
       const c = document.createElement('canvas'); c.width = w; c.height = h;
       const ctx = c.getContext('2d'); ctx.drawImage(img, 0, 0, w, h);
@@ -5334,7 +5339,7 @@
           const ctx = c.getContext('2d');
           ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
           await page.render({ canvasContext: ctx, viewport: vp }).promise;
-          pages.push(c.toDataURL('image/jpeg', 0.82));
+          pages.push((await ssUprightCanvas(c)).toDataURL('image/jpeg', 0.82));
         }
         const d = addDoc(file.name.replace(/\.pdf$/i, ''), pages);
         openDocumentViewer(d.id);
@@ -6084,9 +6089,278 @@
       return q.map((p) => ({ x: cl(p[0] / W), y: cl(p[1] / H) }));
     }
 
-    function detectDocumentCorners(img) {
-      const base = detectDocumentCornersBase(img);
-      try { return ssRefineCorners(img, base); } catch (_) { return base; }
+    // ---- Multi-hypothesis detector: Hough quads + centre-seeded region + legacy blob,
+    // ---- all scored by how strongly the 4 sides sit on real image edges.
+    function ssAnalyze(img) {
+      const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
+      const k = Math.min(1, 560 / Math.max(iw, ih));
+      const W = Math.max(48, Math.round(iw * k)), H = Math.max(48, Math.round(ih * k)), N = W * H;
+      const c = document.createElement('canvas'); c.width = W; c.height = H;
+      const ctx = c.getContext('2d'); ctx.drawImage(img, 0, 0, W, H);
+      const d = ctx.getImageData(0, 0, W, H).data;
+      // per-channel smoothing + Sobel; keep the strongest channel per pixel so colour-only edges count
+      const ch = [0, 1, 2].map((c) => {
+        const o = new Float32Array(N);
+        for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) {
+          const i = (y * W + x) * 4 + c, r = 4 * W;
+          o[y * W + x] = (d[i - r - 4] + 2 * d[i - r] + d[i - r + 4] + 2 * d[i - 4] + 4 * d[i] + 2 * d[i + 4] + d[i + r - 4] + 2 * d[i + r] + d[i + r + 4]) / 16;
+        }
+        return o;
+      });
+      const g = new Float32Array(N);
+      for (let i = 0; i < N; i++) g[i] = 0.299 * ch[0][i] + 0.587 * ch[1][i] + 0.114 * ch[2][i];
+      const gx = new Float32Array(N), gy = new Float32Array(N), gm = new Float32Array(N);
+      for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) {
+        const i = y * W + x;
+        let bm = 0, bx = 0, by = 0;
+        for (let c = 0; c < 3; c++) {
+          const q = ch[c];
+          const ax = (q[i - W + 1] + 2 * q[i + 1] + q[i + W + 1]) - (q[i - W - 1] + 2 * q[i - 1] + q[i + W - 1]);
+          const ay = (q[i + W - 1] + 2 * q[i + W] + q[i + W + 1]) - (q[i - W - 1] + 2 * q[i - W] + q[i - W + 1]);
+          const m = Math.hypot(ax, ay);
+          if (m > bm) { bm = m; bx = ax; by = ay; }
+        }
+        gx[i] = bx; gy[i] = by; gm[i] = bm;
+      }
+      const sorted = Float32Array.from(gm).sort();
+      const pct = (p) => sorted[Math.min(N - 1, Math.floor(N * p))];
+      return { W, H, N, d, g, gx, gy, gm, thr: Math.max(24, pct(0.9)), thrHi: Math.max(32, pct(0.95)) };
+    }
+
+    function ssOrderQuad(q) {
+      const cx = q.reduce((s, p) => s + p[0], 0) / 4, cy = q.reduce((s, p) => s + p[1], 0) / 4;
+      const s = q.slice().sort((a, b) => Math.atan2(a[1] - cy, a[0] - cx) - Math.atan2(b[1] - cy, b[0] - cx));
+      let t = 0, m = Infinity;
+      s.forEach((p, i) => { if (p[0] + p[1] < m) { m = p[0] + p[1]; t = i; } });
+      return [s[t], s[(t + 1) % 4], s[(t + 2) % 4], s[(t + 3) % 4]];
+    }
+    function ssQuadArea(q) { let a = 0; for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; a += q[i][0] * q[j][1] - q[j][0] * q[i][1]; } return Math.abs(a) / 2; }
+    function ssQuadConvex(q) {
+      let pos = 0, neg = 0;
+      for (let i = 0; i < 4; i++) {
+        const a = q[i], b = q[(i + 1) % 4], c = q[(i + 2) % 4];
+        const cr = (b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0]);
+        if (cr > 0) pos++; else neg++;
+      }
+      return pos === 4 || neg === 4;
+    }
+    function ssAngleQuality(q) {
+      let worst = 0;
+      for (let i = 0; i < 4; i++) {
+        const a = q[(i + 3) % 4], b = q[i], c = q[(i + 1) % 4];
+        const v1 = [a[0] - b[0], a[1] - b[1]], v2 = [c[0] - b[0], c[1] - b[1]];
+        const cos = (v1[0] * v2[0] + v1[1] * v2[1]) / ((Math.hypot(...v1) * Math.hypot(...v2)) || 1);
+        worst = Math.max(worst, Math.abs(Math.acos(Math.max(-1, Math.min(1, cos))) * 180 / Math.PI - 90));
+      }
+      return Math.max(0, 1 - worst / 45);
+    }
+
+    // fraction of each side that lies on a real edge (all 4 sides must be supported)
+    function ssSupport(A, q) {
+      const { W, H, gx, gy, gm } = A;
+      const sides = [];
+      for (let i = 0; i < 4; i++) {
+        const a = q[i], b = q[(i + 1) % 4];
+        const dx = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dx, dy);
+        if (len < 8) return 0;
+        const nx = -dy / len, ny = dx / len;
+        const n = Math.max(14, Math.round(len / 4));
+        let hit = 0, tot = 0;
+        for (let s = 0; s < n; s++) {
+          const t = (s + 0.5) / n, px = a[0] + dx * t, py = a[1] + dy * t;
+          tot++;
+          if (px < 3 || py < 3 || px > W - 4 || py > H - 4) continue;
+          let best = 0;
+          for (let o = -2; o <= 2; o++) {
+            const x = Math.round(px + nx * o), y = Math.round(py + ny * o);
+            if (x < 1 || y < 1 || x >= W - 1 || y >= H - 1) continue;
+            const i2 = y * W + x;
+            const pr = Math.abs(gx[i2] * nx + gy[i2] * ny);
+            if (pr > best) best = pr;
+          }
+          if (best > A.thr * 0.8) hit++;
+        }
+        sides.push(hit / tot);
+      }
+      const mn = Math.min(...sides), mean = sides.reduce((x, y) => x + y, 0) / 4;
+      return mn * 0.55 + mean * 0.45;
+    }
+
+    function ssHoughQuads(A) {
+      const { W, H, gx, gy, gm, thr } = A;
+      const T = 180, R = Math.ceil(Math.hypot(W, H));
+      const acc = new Int32Array(T * (2 * R + 1));
+      const cs = new Float32Array(T), sn = new Float32Array(T);
+      for (let t = 0; t < T; t++) { cs[t] = Math.cos(t * Math.PI / T); sn[t] = Math.sin(t * Math.PI / T); }
+      for (let y = 2; y < H - 2; y++) for (let x = 2; x < W - 2; x++) {
+        const i = y * W + x;
+        if (gm[i] < thr) continue;
+        let th = Math.atan2(gy[i], gx[i]); if (th < 0) th += Math.PI; if (th >= Math.PI) th -= Math.PI;
+        const t0 = Math.round(th * T / Math.PI);
+        for (let dt = -4; dt <= 4; dt++) {
+          const t = (t0 + dt + T) % T;
+          const rho = Math.round(x * cs[t] + y * sn[t]) + R;
+          acc[t * (2 * R + 1) + rho]++;
+        }
+      }
+      // peaks
+      const peaks = [];
+      const minVotes = Math.max(14, Math.min(W, H) * 0.14);
+      for (let t = 0; t < T; t++) for (let r = 2; r < 2 * R - 1; r++) {
+        const v = acc[t * (2 * R + 1) + r];
+        if (v < minVotes) continue;
+        let isMax = true;
+        for (let dt = -3; dt <= 3 && isMax; dt++) for (let dr = -4; dr <= 4; dr++) {
+          if (!dt && !dr) continue;
+          const tt = (t + dt + T) % T;
+          const rr = r + dr * ((t + dt >= T || t + dt < 0) ? -1 : 1);
+          const idx = tt * (2 * R + 1) + rr;
+          if (idx >= 0 && idx < acc.length && acc[idx] > v) { isMax = false; break; }
+        }
+        if (isMax) peaks.push({ t, rho: r - R, v });
+      }
+      peaks.sort((a, b) => b.v - a.v);
+      // drop near-duplicates
+      const lines = [];
+      for (const p of peaks) {
+        if (lines.some((l) => Math.abs(l.rho - p.rho) < 6 && Math.min(Math.abs(l.t - p.t), T - Math.abs(l.t - p.t)) < 6)) continue;
+        lines.push(p); if (lines.length >= 14) break;
+      }
+      const inter = (a, b) => {
+        const det = cs[a.t] * sn[b.t] - sn[a.t] * cs[b.t];
+        if (Math.abs(det) < 0.15) return null;
+        return [(a.rho * sn[b.t] - sn[a.t] * b.rho) / det, (cs[a.t] * b.rho - a.rho * cs[b.t]) / det];
+      };
+      const angDiff = (a, b) => { const d = Math.abs(a.t - b.t); return Math.min(d, T - d); };
+      const results = [];
+      const L = lines.length;
+      for (let i = 0; i < L; i++) for (let j = i + 1; j < L; j++) for (let k = j + 1; k < L; k++) for (let l = k + 1; l < L; l++) {
+        const q4 = [lines[i], lines[j], lines[k], lines[l]];
+        const pairings = [[0, 1, 2, 3], [0, 2, 1, 3], [0, 3, 1, 2]];
+        for (const pr of pairings) {
+          const a1 = q4[pr[0]], a2 = q4[pr[1]], b1 = q4[pr[2]], b2 = q4[pr[3]];
+          if (angDiff(a1, a2) > 24 || angDiff(b1, b2) > 24) continue;
+          const cross = angDiff(a1, b1);
+          if (cross < 50 || cross > 130) continue;
+          const pts = [inter(a1, b1), inter(a1, b2), inter(a2, b2), inter(a2, b1)];
+          if (pts.some((p) => !p)) continue;
+          if (pts.some((p) => p[0] < -W * 0.04 || p[1] < -H * 0.04 || p[0] > W * 1.04 || p[1] > H * 1.04)) continue;
+          if (!ssQuadConvex(pts)) continue;
+          const ar = ssQuadArea(pts) / (W * H);
+          if (ar < 0.07 || ar > 0.96) continue;
+          const q = ssOrderQuad(pts.map((p) => [Math.min(W - 1, Math.max(0, p[0])), Math.min(H - 1, Math.max(0, p[1]))]));
+          const minSide = Math.min(...q.map((p, n) => Math.hypot(p[0] - q[(n + 1) % 4][0], p[1] - q[(n + 1) % 4][1])));
+          if (minSide < Math.min(W, H) * 0.12) continue;
+          results.push(q);
+        }
+      }
+      return results;
+    }
+
+    function ssRegionQuads(A) {
+      const { W, H, N, d } = A;
+      // smoothed RGB so printed text / photos don't break the region
+      const bl = (ch) => {
+        const t = new Float32Array(N), o = new Float32Array(N), r = 3;
+        for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+          let s = 0, c = 0;
+          for (let dx = -r; dx <= r; dx++) { const xx = x + dx; if (xx >= 0 && xx < W) { s += d[(y * W + xx) * 4 + ch]; c++; } }
+          t[y * W + x] = s / c;
+        }
+        for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+          let s = 0, c = 0;
+          for (let dy = -r; dy <= r; dy++) { const yy = y + dy; if (yy >= 0 && yy < H) { s += t[yy * W + x]; c++; } }
+          o[y * W + x] = s / c;
+        }
+        return o;
+      };
+      const R = bl(0), G = bl(1), B = bl(2);
+      const out = [];
+      const seeds = [[0.5, 0.5], [0.3, 0.5], [0.7, 0.5], [0.5, 0.3], [0.5, 0.7], [0.3, 0.3], [0.7, 0.7], [0.3, 0.7], [0.7, 0.3]];
+      const med = (a) => { a.sort((p, q) => p - q); return a[a.length >> 1]; };
+      const dist = new Float32Array(N);
+      for (const [fx, fy] of seeds) {
+      const cx0 = Math.round(W * fx), cy0 = Math.round(H * fy), hw = Math.round(W * 0.05), hh = Math.round(H * 0.05);
+      const rs = [], gs = [], bs = [];
+      for (let y = cy0 - hh; y <= cy0 + hh; y++) for (let x = cx0 - hw; x <= cx0 + hw; x++) { const i = y * W + x; rs.push(R[i]); gs.push(G[i]); bs.push(B[i]); }
+      const sr = med(rs), sg = med(gs), sb = med(bs);
+      for (let i = 0; i < N; i++) dist[i] = Math.hypot(R[i] - sr, G[i] - sg, B[i] - sb);
+      for (const thr of [20, 32, 46]) {
+        const mask = new Uint8Array(N);
+        const stack = [cy0 * W + cx0];
+        if (dist[stack[0]] >= thr) continue;
+        mask[stack[0]] = 1; let size = 0;
+        const pts = [];
+        while (stack.length) {
+          const i = stack.pop(); size++;
+          const x = i % W, y = (i / W) | 0;
+          if (x === 0 || y === 0 || x === W - 1 || y === H - 1) { size = N; break; }
+          const nb = [i - 1, i + 1, i - W, i + W];
+          let edge = false;
+          for (const j of nb) {
+            if (mask[j]) continue;
+            if (dist[j] < thr) { mask[j] = 1; stack.push(j); } else edge = true;
+          }
+          if (edge) pts.push([x, y]);
+        }
+        if (size < N * 0.07 || size > N * 0.9 || pts.length < 20) continue;
+        // convex hull → 4 corners
+        const sp = pts.slice().sort((a, b) => a[0] === b[0] ? a[1] - b[1] : a[0] - b[0]);
+        const cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+        const lo = [], up = [];
+        for (const p of sp) { while (lo.length >= 2 && cr(lo[lo.length - 2], lo[lo.length - 1], p) <= 0) lo.pop(); lo.push(p); }
+        for (let i = sp.length - 1; i >= 0; i--) { const p = sp[i]; while (up.length >= 2 && cr(up[up.length - 2], up[up.length - 1], p) <= 0) up.pop(); up.push(p); }
+        up.pop(); lo.pop();
+        const poly = lo.concat(up);
+        if (poly.length < 4) continue;
+        while (poly.length > 4) {
+          let mi = 0, ma = Infinity;
+          for (let i = 0; i < poly.length; i++) {
+            const a = poly[(i - 1 + poly.length) % poly.length], b = poly[i], c = poly[(i + 1) % poly.length];
+            const ar = Math.abs((a[0] - b[0]) * (c[1] - b[1]) - (a[1] - b[1]) * (c[0] - b[0])) / 2;
+            if (ar < ma) { ma = ar; mi = i; }
+          }
+          poly.splice(mi, 1);
+        }
+        const q = ssOrderQuad(poly);
+        if (ssQuadArea(q) > 0 && size / ssQuadArea(q) > 0.8) out.push(q);
+      }
+      }
+      return out;
+    }
+
+    function detectDocumentCorners(img, extra) {
+      let base = null;
+      try { base = detectDocumentCornersBase(img); } catch (_) {}
+      const isDefault = (c) => !c || (Math.abs(c[0].x - 0.08) < 1e-3 && Math.abs(c[0].y - 0.08) < 1e-3 && Math.abs(c[2].x - 0.92) < 1e-3);
+      try {
+        const A = ssAnalyze(img);
+        const toPx = (c) => c.map((p) => [p.x * A.W, p.y * A.H]);
+        const cands = [];
+        const push = (q, bonus) => {
+          if (!q) return;
+          const ar = ssQuadArea(q) / A.N;
+          if (ar < 0.06 || ar > 0.96 || !ssQuadConvex(q)) return;
+          const sup = ssSupport(A, q);
+          const score = sup * 0.8 + ssAngleQuality(q) * 0.2 + (bonus || 0);
+          cands.push({ q, sup, score });
+        };
+        if (!isDefault(base)) push(toPx(base), 0.02);
+        (extra || []).forEach((e) => { if (e && e.length === 4) push(toPx(e), 0.03); });
+        ssRegionQuads(A).forEach((q) => push(q, 0));
+        ssHoughQuads(A).forEach((q) => push(q, 0));
+        cands.sort((a, b) => b.score - a.score);
+        // among near-equal candidates prefer the tighter one (item, not the whole scene)
+        let best = cands[0];
+        if (best) for (const c of cands) if (c.score >= best.score - 0.04 && ssQuadArea(c.q) < ssQuadArea(best.q) * 0.97 && c.sup >= 0.6) best = c;
+        if (best && best.sup >= 0.45) {
+          const cl = (v) => Math.min(0.997, Math.max(0.003, v));
+          const norm = best.q.map((p) => ({ x: cl(p[0] / A.W), y: cl(p[1] / A.H) }));
+          try { return ssRefineCorners(img, norm); } catch (_) { return norm; }
+        }
+      } catch (e) { console.error(e); }
+      if (base) { try { return ssRefineCorners(img, base); } catch (_) { return base; } }
+      return [{ x: 0.08, y: 0.08 }, { x: 0.92, y: 0.08 }, { x: 0.92, y: 0.92 }, { x: 0.08, y: 0.92 }];
     }
 
     // =========================================================================
@@ -6368,13 +6642,10 @@
         await ssProg.step('Reading photo', 8);
         const img = await readImageFile(file);
         await ssProg.step('Detecting paper edges', 30);
-        const det = detectCardCorners(img);
-        let corners, found = det.found;
-        if (det.found) { try { corners = ssRefineCorners(img, det.corners); } catch (_) { corners = det.corners; } }
-        else {
-          corners = detectDocumentCorners(img);
-          found = !(Math.abs(corners[0].x - 0.08) < 1e-3 && Math.abs(corners[2].x - 0.92) < 1e-3);
-        }
+        let det = { found: false };
+        try { det = detectCardCorners(img); } catch (_) {}
+        const corners = detectDocumentCorners(img, det.found ? [det.corners] : null);
+        const found = !(Math.abs(corners[0].x - 0.08) < 1e-3 && Math.abs(corners[2].x - 0.92) < 1e-3);
         await ssProg.step('Straightening & cropping', 60);
         const url = warpAndFilterDocument(img, corners, 'original', 1500);
         const warped = await loadImageFromUrl(url);
@@ -6472,6 +6743,210 @@
         recordViewerOverlay.classList.remove('open');
         openIdMaker(prefill);
       } catch (e) { ssProg.end(); showToast('Could not open originals'); }
+    }
+
+    // =========================================================================
+    // AUTO UPRIGHT + AUTO POSITION (silent)
+    // Every photo / ID / imported page is detected, cropped, straightened and
+    // turned so the text reads upright (fixes upside-down & sideways input).
+    // =========================================================================
+    const ssUpCache = new WeakMap();
+    let ssUpWorker = null, ssUpFailUntil = 0, ssUpQueue = Promise.resolve();
+
+    function ssUpGetWorker() {
+      if (!window.Tesseract || Date.now() < ssUpFailUntil) return Promise.resolve(null);
+      if (!ssUpWorker) {
+        ssUpWorker = (async () => {
+          try { return await window.Tesseract.createWorker('eng'); }
+          catch (_) { ssUpFailUntil = Date.now() + 60000; ssUpWorker = null; return null; }
+        })();
+      }
+      return Promise.race([ssUpWorker, new Promise((r) => setTimeout(() => r(null), 20000))]);
+    }
+
+    async function ssUpOcrScore(canvas) {
+      const w = await ssUpGetWorker();
+      if (!w) return null;
+      const job = ssUpQueue.then(() => w.recognize(canvas));
+      ssUpQueue = job.catch(() => {});
+      let res;
+      try { res = await Promise.race([job, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 30000))]); }
+      catch (_) { return null; }
+      const d = (res && res.data) || {};
+      let s = 0;
+      if (Array.isArray(d.words) && d.words.length) {
+        for (const wd of d.words) {
+          const t = (wd.text || '').replace(/[^A-Za-z0-9]/g, '');
+          if (t.length >= 2 && wd.confidence >= 55) s += (wd.confidence / 100) * Math.min(t.length, 8);
+        }
+      } else {
+        const t = (d.text || '').replace(/[^A-Za-z0-9]/g, '');
+        s = ((d.confidence || 0) / 100) * Math.min(t.length, 400) * 0.5;
+      }
+      return s;
+    }
+
+    function ssUpRot(src, deg, maxDim) {
+      const sw = src.naturalWidth || src.width, sh = src.naturalHeight || src.height;
+      const k = maxDim ? Math.min(1, maxDim / Math.max(sw, sh)) : 1;
+      const w = Math.max(1, Math.round(sw * k)), h = Math.max(1, Math.round(sh * k));
+      const odd = deg % 180 !== 0;
+      const c = document.createElement('canvas');
+      c.width = odd ? h : w; c.height = odd ? w : h;
+      const x = c.getContext('2d');
+      x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+      x.translate(c.width / 2, c.height / 2);
+      x.rotate((deg * Math.PI) / 180);
+      x.drawImage(src, -w / 2, -h / 2, w, h);
+      return c;
+    }
+
+    function ssUpUrlToCanvas(url) {
+      return loadImageFromUrl(url).then((im) => {
+        const c = document.createElement('canvas');
+        c.width = im.width; c.height = im.height;
+        c.getContext('2d').drawImage(im, 0, 0);
+        return c;
+      });
+    }
+
+    // Binary "ink" map: pixels clearly darker than their local surroundings
+    function ssUpInk(c) {
+      const w = c.width, h = c.height;
+      const d = c.getContext('2d').getImageData(0, 0, w, h).data;
+      const g = new Float32Array(w * h);
+      for (let i = 0, p = 0; i < g.length; i++, p += 4) g[i] = 0.299 * d[p] + 0.587 * d[p + 1] + 0.114 * d[p + 2];
+      const W = w + 1, I = new Float64Array(W * (h + 1));
+      for (let y = 0; y < h; y++) {
+        let row = 0;
+        for (let x = 0; x < w; x++) { row += g[y * w + x]; I[(y + 1) * W + x + 1] = I[y * W + x + 1] + row; }
+      }
+      const r = Math.max(4, Math.round(Math.min(w, h) / 40));
+      const m = new Uint8Array(w * h);
+      for (let y = 0; y < h; y++) {
+        const y0 = Math.max(0, y - r), y1 = Math.min(h, y + r + 1);
+        for (let x = 0; x < w; x++) {
+          const x0 = Math.max(0, x - r), x1 = Math.min(w, x + r + 1);
+          const mean = (I[y1 * W + x1] - I[y0 * W + x1] - I[y1 * W + x0] + I[y0 * W + x0]) / ((x1 - x0) * (y1 - y0));
+          if (g[y * w + x] < mean - 14) m[y * w + x] = 1;
+        }
+      }
+      return { m, w, h };
+    }
+
+    function ssUpCv(a) {
+      const n = a.length; if (n < 5) return 0;
+      const s = new Float32Array(n);
+      for (let i = 0; i < n; i++) { let t = 0, k = 0; for (let j = Math.max(0, i - 1); j <= Math.min(n - 1, i + 1); j++) { t += a[j]; k++; } s[i] = t / k; }
+      let mean = 0; for (let i = 0; i < n; i++) mean += s[i]; mean /= n;
+      if (mean < 1e-6) return 0;
+      let v = 0; for (let i = 0; i < n; i++) v += (s[i] - mean) * (s[i] - mean);
+      return (v / n) / (mean * mean);
+    }
+
+    // 'h' = text runs horizontally, 'v' = text runs vertically, '?' = unclear
+    function ssUpAxis(ink) {
+      const rows = new Float32Array(ink.h), cols = new Float32Array(ink.w);
+      for (let y = 0; y < ink.h; y++) for (let x = 0; x < ink.w; x++) if (ink.m[y * ink.w + x]) { rows[y]++; cols[x]++; }
+      const hr = ssUpCv(rows), vr = ssUpCv(cols);
+      if (hr < 1e-4 && vr < 1e-4) return '?';
+      const ratio = hr / Math.max(1e-6, vr);
+      return ratio > 1.25 ? 'h' : ratio < 0.8 ? 'v' : '?';
+    }
+
+    async function ssUpPickDeg(canvas) {
+      const a = ssUpRot(canvas, 0, 700);
+      const axis = ssUpAxis(ssUpInk(a));
+      const groups = axis === 'v' ? [[90, 270], [0, 180]] : [[0, 180], [90, 270]];
+      let best = { deg: 0, s: -1 }, s0 = null;
+      for (const g of groups) {
+        for (const deg of g) {
+          const s = await ssUpOcrScore(ssUpRot(a, deg, 760));
+          if (s === null) return axis === 'v' ? 90 : 0; // OCR unavailable: fix at least sideways pages
+          if (deg === 0) s0 = s;
+          if (s > best.s) best = { deg, s };
+          if (deg === 0 && s >= 120) return 0;
+        }
+        if (best.s >= 24) break;
+      }
+      if (best.s < 8) return 0;
+      if (best.deg !== 0 && s0 !== null && best.s < s0 * 1.3 + 2) return 0;
+      return best.deg;
+    }
+
+    // Small-angle skew (degrees, clockwise correction) for photos with no clear paper edge
+    function ssUpSkew(canvas) {
+      const ink = ssUpInk(canvas);
+      if (ssUpAxis(ink) !== 'h') return 0;
+      const pts = [];
+      const step = Math.max(1, Math.floor(Math.sqrt((ink.w * ink.h) / 9000)));
+      for (let y = 0; y < ink.h; y += step) for (let x = 0; x < ink.w; x += step) if (ink.m[y * ink.w + x]) pts.push(x, y);
+      if (pts.length < 400) return 0;
+      const size = ink.w + ink.h + 8;
+      const score = (deg) => {
+        const t = (deg * Math.PI) / 180, sn = Math.sin(t), cs = Math.cos(t);
+        const bins = new Float32Array(Math.ceil(size / 2) + 4);
+        for (let i = 0; i < pts.length; i += 2) {
+          const yy = pts[i] * sn + pts[i + 1] * cs + ink.w * 0.5;
+          const b = Math.floor(yy / 2); if (b >= 0 && b < bins.length) bins[b]++;
+        }
+        let q = 0; for (let i = 0; i < bins.length; i++) q += bins[i] * bins[i];
+        return q;
+      };
+      const base = score(0);
+      let best = 0, bs = base;
+      for (let a = -10; a <= 10; a++) { const s = score(a); if (s > bs) { bs = s; best = a; } }
+      for (let a = best - 0.75; a <= best + 0.75; a += 0.25) { const s = score(a); if (s > bs) { bs = s; best = a; } }
+      if (Math.abs(best) < 0.75 || bs < base * 1.06) return 0;
+      return best;
+    }
+
+    function ssUpSkewRotate(c, deg) {
+      const o = document.createElement('canvas');
+      o.width = c.width; o.height = c.height;
+      const x = o.getContext('2d');
+      x.fillStyle = '#fff'; x.fillRect(0, 0, o.width, o.height);
+      x.translate(o.width / 2, o.height / 2);
+      x.rotate((deg * Math.PI) / 180);
+      x.drawImage(c, -c.width / 2, -c.height / 2);
+      return o;
+    }
+
+    async function ssUpRun(img) {
+      const sw = img.naturalWidth || img.width, sh = img.naturalHeight || img.height;
+      const k = Math.min(1, 800 / Math.max(sw, sh));
+      const sc = document.createElement('canvas');
+      sc.width = Math.max(1, Math.round(sw * k)); sc.height = Math.max(1, Math.round(sh * k));
+      sc.getContext('2d').drawImage(img, 0, 0, sc.width, sc.height);
+      let corners = null, found = false, analysis = sc;
+      try {
+        const small = await loadImageFromUrl(sc.toDataURL('image/jpeg', 0.85));
+        corners = detectDocumentCorners(small);
+        found = !(Math.abs(corners[0].x - 0.08) < 1e-3 && Math.abs(corners[2].x - 0.92) < 1e-3);
+        analysis = await ssUpUrlToCanvas(warpAndFilterDocument(small, corners, 'original', 800));
+      } catch (_) { analysis = sc; }
+      const deg = await ssUpPickDeg(analysis);
+      let skew = 0;
+      if (!found) { try { skew = ssUpSkew(ssUpRot(analysis, deg, 500)); } catch (_) {} }
+      if (!deg && !skew) return img;
+      let c = ssUpRot(img, deg, 0);
+      if (skew) c = ssUpSkewRotate(c, skew);
+      return loadImageFromUrl(c.toDataURL('image/jpeg', 0.92));
+    }
+
+    function ssAutoUpright(img, key) {
+      if (key && ssUpCache.has(key)) return ssUpCache.get(key);
+      const p = ssUpRun(img).catch((e) => { console.error(e); return img; });
+      if (key) ssUpCache.set(key, p);
+      return p;
+    }
+
+    // Pages without a paper edge to crop (imported PDFs): turn upright only
+    async function ssUprightCanvas(c) {
+      try {
+        const deg = await ssUpPickDeg(c);
+        return deg ? ssUpRot(c, deg, 0) : c;
+      } catch (_) { return c; }
     }
 
     requireUnlock();
