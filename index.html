@@ -627,6 +627,132 @@
       transition: opacity .2s; max-width: calc(var(--phone-max) - 32px); text-align: center;
     }
     .toast.show { opacity: 1; }
+  
+    /* ---------- Fullscreen CamScanner-Style Record Viewer ---------- */
+    .record-viewer-overlay {
+      position: fixed; inset: 0; max-width: var(--phone-max); margin: 0 auto;
+      background: #141619; z-index: 95;
+      display: none; flex-direction: column;
+    }
+    .record-viewer-overlay.open { display: flex; }
+
+    .rv-topbar {
+      display: flex; align-items: center; gap: 8px;
+      padding: 10px 12px; background: #191c21; border-bottom: 1px solid var(--border);
+    }
+    .rv-icon-btn {
+      width: 36px; height: 36px; border-radius: 10px; border: none;
+      background: transparent; color: #f3f4f6; font-size: 1.15rem;
+      display: grid; place-items: center; cursor: pointer; flex-shrink: 0;
+    }
+    .rv-icon-btn:active { background: var(--surface-2); }
+    .rv-title-box {
+      flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px;
+      border-bottom: 1px dashed #4b5563; padding-bottom: 2px;
+    }
+    .rv-title-input {
+      width: 100%; background: transparent; border: none; outline: none;
+      color: #fff; font-size: 0.94rem; font-weight: 700;
+    }
+    .rv-tag-pill {
+      border: 1px solid #3c424d; background: var(--surface-2); color: #cbd5e1;
+      border-radius: 7px; padding: 4px 8px; font-size: 0.72rem; font-weight: 700;
+      cursor: pointer; flex-shrink: 0; white-space: nowrap;
+    }
+    .rv-tag-pill.has-tags { border-color: #10b981; color: #6ee7b7; }
+
+    .rv-body {
+      flex: 1; overflow-y: auto; padding: 14px 14px 18px;
+      display: flex; flex-direction: column; gap: 14px;
+    }
+    .rv-page-card {
+      position: relative; background: #0e1013; border: 1px solid var(--border);
+      border-radius: 12px; overflow: hidden; cursor: pointer;
+    }
+    .rv-page-card.selected { border: 2px solid #10b981; }
+    .rv-page-card img { width: 100%; display: block; }
+    .rv-page-badge {
+      position: absolute; top: 10px; left: 10px;
+      background: rgba(15, 17, 21, 0.82); color: #fff;
+      font-size: 0.74rem; font-weight: 800; padding: 3px 9px; border-radius: 7px;
+    }
+    .rv-add-card {
+      width: 100%; border: 1px dashed #3c424d; border-radius: 12px;
+      background: var(--surface-1); color: #e5e7eb; padding: 18px 12px;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      font-size: 0.92rem; font-weight: 700; cursor: pointer;
+    }
+    .rv-add-card:active { background: var(--surface-2); }
+
+    .rv-extract-bar {
+      padding: 8px 14px; background: #141619;
+    }
+    .rv-extract-pill {
+      width: 100%; border: 1.5px solid #14b8a6; border-radius: 14px;
+      background: rgba(20, 184, 166, 0.08); color: #38bdf8;
+      padding: 11px 14px; display: flex; align-items: center; justify-content: space-between;
+      font-size: 0.88rem; font-weight: 700; cursor: pointer;
+    }
+
+    .rv-bottom-bar {
+      display: grid; grid-template-columns: repeat(5, 1fr);
+      background: #191c21; border-top: 1px solid var(--border);
+      padding: 8px 4px calc(8px + env(safe-area-inset-bottom));
+    }
+    .rv-act-btn {
+      border: none; background: transparent; color: #e5e7eb;
+      display: flex; flex-direction: column; align-items: center; gap: 4px;
+      font-size: 0.72rem; font-weight: 700; cursor: pointer; padding: 4px 2px;
+    }
+    .rv-act-btn:active { color: #10b981; }
+    .rv-act-ico { font-size: 1.15rem; line-height: 1.1; }
+
+    /* ---------- Record Card Top-Right Dot Menu & Expandable Quick Bar ---------- */
+    .doc-dot-btn {
+      width: 32px; height: 32px; border-radius: 8px; border: none;
+      background: transparent; color: #9ca3af; font-size: 1.15rem; font-weight: 900;
+      display: grid; place-items: center; cursor: pointer; flex-shrink: 0;
+    }
+    .doc-dot-btn:active { background: var(--surface-2); color: #fff; }
+
+    /* ---------- CamScanner "More" Bottom Sheet ---------- */
+    .more-doc-header {
+      display: flex; align-items: center; gap: 12px;
+      padding-bottom: 14px; margin-bottom: 14px; border-bottom: 1px solid var(--border);
+    }
+    .more-doc-header img {
+      width: 48px; height: 60px; border-radius: 8px; object-fit: cover; border: 1px solid var(--border);
+    }
+    .more-quick-row {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+      padding-bottom: 14px; margin-bottom: 12px; border-bottom: 1px solid var(--border);
+    }
+    .more-circle-btn {
+      border: none; background: transparent; color: #e5e7eb;
+      display: flex; flex-direction: column; align-items: center; gap: 6px;
+      font-size: 0.72rem; font-weight: 700; cursor: pointer;
+    }
+    .more-circle-ico {
+      width: 46px; height: 46px; border-radius: 50%;
+      display: grid; place-items: center; font-size: 1.2rem; color: #fff;
+    }
+    .more-sec-lbl {
+      font-size: 0.82rem; font-weight: 800; color: #fff; margin: 12px 0 8px;
+    }
+    .more-grid-4 {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px 6px; margin-bottom: 8px;
+    }
+    .more-tile {
+      border: none; background: var(--surface-2); border-radius: 12px;
+      padding: 10px 4px; color: #e5e7eb;
+      display: flex; flex-direction: column; align-items: center; gap: 5px;
+      font-size: 0.7rem; font-weight: 700; cursor: pointer; text-align: center;
+    }
+    .more-delete-btn {
+      width: 100%; border: none; background: transparent; color: #f97316;
+      font-size: 0.92rem; font-weight: 800; padding: 14px 0 4px; cursor: pointer;
+    }
+
   </style>
   <meta name="app-build" content="v10" />
   <script>try{if(localStorage.getItem('smartscan_pin'))document.documentElement.classList.add('locked');}catch(e){}</script>
@@ -1220,6 +1346,54 @@
         <span style="font-size:1.1rem;">[T]</span><span>Extract Text</span>
       </button>
       <button type="button" class="st-confirm-btn" id="stConfirmTickBtn" title="Apply Crop & Save">✓</button>
+    </div>
+  </div>
+
+  <!-- Hidden Input for Appending Pages to an Open Record -->
+  <input type="file" id="appendPageInput" accept="image/*" multiple style="display:none;" />
+
+  <!-- ==================== FULLSCREEN RECORD VIEWER ==================== -->
+  <div class="record-viewer-overlay" id="recordViewerOverlay">
+    <!-- Top Header: Back | Editable Title + Pencil | Tags + | Grid Pages | 3-Dot More -->
+    <div class="rv-topbar">
+      <button type="button" class="rv-icon-btn" id="rvBackBtn" title="Back">←</button>
+      <div class="rv-title-box">
+        <input type="text" class="rv-title-input" id="rvTitleInput" value="SmartScan" />
+        <span style="color:#9ca3af;font-size:0.85rem;">✎</span>
+      </div>
+      <button type="button" class="rv-tag-pill" id="rvTagsBtn">Tags +</button>
+      <button type="button" class="rv-icon-btn" id="rvGridPagesBtn" title="Manage Pages">⊞</button>
+      <button type="button" class="rv-icon-btn" id="rvMoreDotsBtn" title="More Options">⋮</button>
+    </div>
+
+    <!-- Scrollable Document Pages + Inline "+ Add" Card -->
+    <div class="rv-body" id="rvPagesContainer"></div>
+
+    <!-- Extract Text Pill Bar -->
+    <div class="rv-extract-bar">
+      <button type="button" class="rv-extract-pill" id="rvExtractTextBtn">
+        <span>✦ &nbsp;Extract Text</span>
+        <span>➤</span>
+      </button>
+    </div>
+
+    <!-- Bottom 5-Item Toolbar: Add | Edit | Share | To Word | Sign -->
+    <div class="rv-bottom-bar">
+      <button type="button" class="rv-act-btn" id="rvBottomAddBtn">
+        <span class="rv-act-ico">📷</span><span>Add</span>
+      </button>
+      <button type="button" class="rv-act-btn" id="rvBottomEditBtn">
+        <span class="rv-act-ico">📝</span><span>Edit</span>
+      </button>
+      <button type="button" class="rv-act-btn" id="rvBottomShareBtn">
+        <span class="rv-act-ico">🔗</span><span>Share</span>
+      </button>
+      <button type="button" class="rv-act-btn" id="rvBottomWordBtn">
+        <span class="rv-act-ico">📄</span><span>To Word</span>
+      </button>
+      <button type="button" class="rv-act-btn" id="rvBottomSignBtn">
+        <span class="rv-act-ico">✍️</span><span>Sign</span>
+      </button>
     </div>
   </div>
 
@@ -2053,6 +2227,23 @@
         finalUrl = c.toDataURL('image/jpeg', 0.86);
       }
 
+      if (studioSession.editExistingDoc) {
+        const { docId, pageIdx } = studioSession.editExistingDoc;
+        const targetDoc = state.docs.find(d => d.id === docId);
+        if (targetDoc) {
+          targetDoc.pages[pageIdx] = finalUrl;
+          if (!targetDoc.rawPages) targetDoc.rawPages = targetDoc.pages.slice();
+          targetDoc.rawPages[pageIdx] = rawUrl;
+          targetDoc.filter = studioSession.activeFilter;
+          saveState();
+          renderAll();
+          studioOverlay.classList.remove('open');
+          openDocumentViewer(targetDoc.id);
+          showToast(`Page ${pageIdx + 1} updated`);
+        }
+        return;
+      }
+
       studioSession.processedPages.push(finalUrl);
       studioSession.rawPages.push(rawUrl);
 
@@ -2160,16 +2351,23 @@
       renderDocList(document.getElementById('allFilesContainer'), filtered, false);
     }
 
-    function renderDocList(container, docs, showQuickBarOnFirst) {
+    let expandedActionDocId = null;
+
+    function renderDocList(container, docs, isRecentsSection) {
       if (!docs.length) {
         container.innerHTML = `<div class="doc-card" style="text-align:center;color:var(--muted);padding:28px 16px;">No scanned documents yet. Tap the green camera button below to scan with auto edge detection.</div>`;
         return;
       }
 
-      container.innerHTML = docs.map((doc, idx) => {
+      if (isRecentsSection && !expandedActionDocId && docs[0]) {
+        expandedActionDocId = docs[0].id;
+      }
+
+      container.innerHTML = docs.map((doc) => {
         const thumb = (doc.pages && doc.pages[0]) || '';
         const pageCount = doc.pages ? doc.pages.length : 1;
         const checked = state.selectedIds.includes(doc.id) ? 'checked' : '';
+        const showBar = expandedActionDocId === doc.id;
         return `
           <div class="doc-card">
             <div class="doc-main-row">
@@ -2179,11 +2377,13 @@
                 <div class="doc-meta">
                   <span>${formatMetaDate(doc.createdAt)}</span>
                   <span class="page-badge">📄 ${pageCount}</span>
+                  ${doc.tags && doc.tags.length ? `<span class="page-badge" style="color:#6ee7b7;">#${escapeHtml(doc.tags[0])}</span>` : ''}
                 </div>
               </div>
               <input type="checkbox" class="doc-chk" data-chk-doc="${doc.id}" ${checked} />
+              <button type="button" class="doc-dot-btn" data-toggle-actions="${doc.id}" title="Record Actions">⋮</button>
             </div>
-            ${showQuickBarOnFirst && idx === 0 ? `
+            ${showBar ? `
               <div class="doc-quick-bar">
                 <button type="button" class="doc-pill-btn" data-share-doc="${doc.id}">Share</button>
                 <button type="button" class="doc-pill-btn" data-word-doc="${doc.id}"><span style="color:#38bdf8;">✦</span> To Word</button>
@@ -2196,6 +2396,14 @@
 
       container.querySelectorAll('[data-open-doc]').forEach(el => {
         el.addEventListener('click', () => openDocumentViewer(el.dataset.openDoc));
+      });
+      container.querySelectorAll('[data-toggle-actions]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const id = btn.dataset.toggleActions;
+          expandedActionDocId = expandedActionDocId === id ? null : id;
+          renderAll();
+        });
       });
       container.querySelectorAll('[data-chk-doc]').forEach(chk => {
         chk.addEventListener('change', () => {
@@ -2217,94 +2425,298 @@
     const docModalBody = document.getElementById('docModalBody');
     document.getElementById('closeDocModalBtn').addEventListener('click', () => docModal.classList.remove('open'));
 
+    const recordViewerOverlay = document.getElementById('recordViewerOverlay');
+    let activeRecordId = null;
+    let activeRecordPageIdx = 0;
+
+    function renderRecordPages() {
+      const doc = state.docs.find(d => d.id === activeRecordId);
+      if (!doc) return;
+      const total = (doc.pages || []).length;
+      if (activeRecordPageIdx >= total) activeRecordPageIdx = Math.max(0, total - 1);
+
+      const tagBtn = document.getElementById('rvTagsBtn');
+      if (doc.tags && doc.tags.length) {
+        tagBtn.textContent = `#${doc.tags[0]}${doc.tags.length > 1 ? ` +${doc.tags.length - 1}` : ''}`;
+        tagBtn.classList.add('has-tags');
+      } else {
+        tagBtn.textContent = 'Tags +';
+        tagBtn.classList.remove('has-tags');
+      }
+
+      const container = document.getElementById('rvPagesContainer');
+      container.innerHTML = `
+        ${(doc.pages || []).map((src, i) => `
+          <div class="rv-page-card ${i === activeRecordPageIdx ? 'selected' : ''}" data-rv-page="${i}">
+            <span class="rv-page-badge">${i + 1}/${total}</span>
+            <img src="${src}" alt="Page ${i + 1}" />
+          </div>
+        `).join('')}
+        <button type="button" class="rv-add-card" id="rvInlineAddBtn">
+          <span style="font-size:1.2rem;">📷</span><span>Add</span>
+        </button>
+      `;
+
+      container.querySelectorAll('[data-rv-page]').forEach(card => {
+        card.addEventListener('click', () => {
+          activeRecordPageIdx = Number(card.dataset.rvPage);
+          renderRecordPages();
+        });
+      });
+      container.querySelector('#rvInlineAddBtn').addEventListener('click', triggerAddPageToRecord);
+    }
+
     function openDocumentViewer(docId) {
       const doc = state.docs.find(d => d.id === docId);
       if (!doc) return;
-      docModalTitle.textContent = doc.title;
+      activeRecordId = doc.id;
+      activeRecordPageIdx = 0;
+      document.getElementById('rvTitleInput').value = doc.title;
+      renderRecordPages();
+      recordViewerOverlay.classList.add('open');
+    }
 
+    function triggerAddPageToRecord() {
+      if (!activeRecordId) return;
+      docModalTitle.textContent = 'Add Page to Record';
       docModalBody.innerHTML = `
-        <div class="field">
-          <label for="editDocTitleInput">Document Name</label>
-          <input type="text" id="editDocTitleInput" value="${escapeHtml(doc.title)}" />
-        </div>
-
-        <div style="display:grid; gap:10px; max-height:42dvh; overflow-y:auto; background:#0f1115; padding:10px; border-radius:14px; margin-bottom:10px;">
-          ${(doc.pages || []).map((p, i) => `
-            <div style="position:relative;">
-              <img src="${p}" style="width:100%; border-radius:10px; display:block;" />
-              <span style="position:absolute;bottom:8px;right:8px;background:rgba(0,0,0,0.7);color:#fff;padding:2px 8px;border-radius:999px;font-size:0.72rem;font-weight:700;">Page ${i + 1}</span>
-            </div>
-          `).join('')}
-        </div>
-
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
-          <button type="button" class="btn-emerald" id="exportPdfModalBtn">📄 Export PDF</button>
-          <button type="button" class="btn-dark" id="exportWordModalBtn">📝 To Word (.doc)</button>
-        </div>
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
-          <button type="button" class="btn-dark" id="ocrModalBtn">🔍 Extract OCR Text</button>
-          <button type="button" class="btn-dark" id="printDocModalBtn">🖨️ Print</button>
-        </div>
-        <button type="button" class="btn-dark" id="deleteDocModalBtn" style="color:#fda4af;border-color:#7f1d1d;">🗑️ Delete</button>
-        <div id="ocrResultWrap" style="display:${doc.ocrText ? 'block' : 'none'}; margin-top:12px;">
-          <div class="field">
-            <label>Extracted Text (Editable)</label>
-            <textarea id="ocrTextArea" rows="5">${escapeHtml(doc.ocrText || '')}</textarea>
-          </div>
-          <button type="button" class="btn-dark" id="copyOcrBtn">Copy Extracted Text</button>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+          <button type="button" class="btn-emerald" id="addPageCamBtn">📷 Scan with Camera</button>
+          <button type="button" class="btn-dark" id="addPageGalBtn">🖼️ Import Image</button>
         </div>
       `;
-
-      docModalBody.querySelector('#editDocTitleInput').addEventListener('change', (e) => {
-        doc.title = e.target.value.trim() || doc.title;
-        docModalTitle.textContent = doc.title;
-        saveState();
-        renderAll();
+      docModalBody.querySelector('#addPageCamBtn').addEventListener('click', () => {
+        docModal.classList.remove('open');
+        const inp = document.getElementById('appendPageInput');
+        inp.setAttribute('capture', 'environment');
+        inp.click();
       });
-
-      docModalBody.querySelector('#exportPdfModalBtn').addEventListener('click', () => exportDocAsPdf(doc.id, false));
-      docModalBody.querySelector('#exportWordModalBtn').addEventListener('click', () => exportDocToWord(doc.id));
-      docModalBody.querySelector('#printDocModalBtn').addEventListener('click', () => printDocument(doc.id));
-
-      docModalBody.querySelector('#ocrModalBtn').addEventListener('click', async () => {
-        const btn = docModalBody.querySelector('#ocrModalBtn');
-        btn.disabled = true;
-        btn.textContent = 'Reading text...';
-        try {
-          if (!window.Tesseract) throw new Error('OCR library still loading');
-          const res = await window.Tesseract.recognize(doc.pages[0], 'eng');
-          const txt = (res && res.data && res.data.text ? res.data.text : '').trim();
-          doc.ocrText = txt || 'No readable text detected.';
-          saveState();
-          docModalBody.querySelector('#ocrResultWrap').style.display = 'block';
-          docModalBody.querySelector('#ocrTextArea').value = doc.ocrText;
-          showToast('Text extracted');
-        } catch (err) {
-          showToast(err.message || 'OCR failed');
-        } finally {
-          btn.disabled = false;
-          btn.textContent = '🔍 Extract OCR Text';
-        }
+      docModalBody.querySelector('#addPageGalBtn').addEventListener('click', () => {
+        docModal.classList.remove('open');
+        const inp = document.getElementById('appendPageInput');
+        inp.removeAttribute('capture');
+        inp.click();
       });
+      docModal.classList.add('open');
+    }
 
-      const copyBtn = docModalBody.querySelector('#copyOcrBtn');
-      if (copyBtn) {
-        copyBtn.addEventListener('click', () => {
-          navigator.clipboard.writeText(docModalBody.querySelector('#ocrTextArea').value).then(() => showToast('Copied')).catch(() => {});
-        });
+    document.getElementById('appendPageInput').addEventListener('change', async (e) => {
+      const files = Array.from(e.target.files || []).filter(f => f.type && f.type.startsWith('image/'));
+      e.target.value = '';
+      const doc = state.docs.find(d => d.id === activeRecordId);
+      if (!files.length || !doc) return;
+      showToast('Auto-detecting edges & adding page...');
+      for (const file of files) {
+        const img = await readImageFile(file);
+        const corners = detectDocumentCorners(img);
+        const processed = warpAndFilterDocument(img, corners, state.defaultFilter || 'magic', 1350);
+        const raw = warpAndFilterDocument(img, corners, 'original', 1350);
+        doc.pages.push(processed);
+        if (!doc.rawPages) doc.rawPages = doc.pages.slice();
+        else doc.rawPages.push(raw);
       }
+      saveState();
+      renderAll();
+      activeRecordPageIdx = doc.pages.length - 1;
+      renderRecordPages();
+      showToast(`Added ${files.length} page(s)`);
+    });
 
-      docModalBody.querySelector('#deleteDocModalBtn').addEventListener('click', () => {
-        if (!confirm('Delete this document?')) return;
+    async function editActiveRecordPage() {
+      const doc = state.docs.find(d => d.id === activeRecordId);
+      if (!doc || !doc.pages || !doc.pages.length) return;
+      const pageIdx = activeRecordPageIdx;
+      const sourceUrl = (doc.rawPages && doc.rawPages[pageIdx]) || doc.pages[pageIdx];
+      const img = await loadImageFromUrl(sourceUrl);
+
+      studioSession = {
+        filesQueue: [],
+        currentIndex: 0,
+        processedPages: [],
+        rawPages: [],
+        currentImg: img,
+        corners: detectDocumentCorners(img),
+        activeFilter: doc.filter || state.defaultFilter || 'magic',
+        showEdgeOverlay: true,
+        draggingCornerIdx: -1,
+        addTimestamp: false,
+        editExistingDoc: { docId: doc.id, pageIdx }
+      };
+
+      document.getElementById('studioTitleInput').value = `${doc.title} (Page ${pageIdx + 1})`;
+      document.getElementById('stCropModeLbl').textContent = 'Apply Crop';
+      document.getElementById('studioSaveBtn').textContent = 'Update Page';
+      refreshFilterThumbs();
+      document.querySelectorAll('#studioFilterStrip .filter-chip').forEach(ch => {
+        ch.classList.toggle('active', ch.dataset.filter === studioSession.activeFilter);
+      });
+      studioOverlay.classList.add('open');
+      drawStudioCanvas();
+    }
+
+    function openRecordMoreSheet() {
+      const doc = state.docs.find(d => d.id === activeRecordId);
+      if (!doc) return;
+      const thumb = (doc.pages && doc.pages[0]) || '';
+      docModalTitle.textContent = 'More';
+      docModalBody.innerHTML = `
+        <div class="more-doc-header">
+          <img src="${thumb}" alt="" />
+          <div style="flex:1;min-width:0;">
+            <div style="font-size:0.94rem;font-weight:800;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(doc.title)} ✎</div>
+            <button type="button" class="rv-tag-pill" id="moreTagsBtn" style="margin-top:6px;">Tags +</button>
+          </div>
+        </div>
+
+        <div class="more-quick-row">
+          <button type="button" class="more-circle-btn" id="moreEditPdfBtn">
+            <span class="more-circle-ico" style="background:#ea580c;">📝</span><span>Edit Page</span>
+          </button>
+          <button type="button" class="more-circle-btn" id="moreSendPdfBtn">
+            <span class="more-circle-ico" style="background:#2563eb;">📤</span><span>Share PDF</span>
+          </button>
+          <button type="button" class="more-circle-btn" id="moreSaveGalleryBtn">
+            <span class="more-circle-ico" style="background:#10b981;">⬇️</span><span>Save Image</span>
+          </button>
+          <button type="button" class="more-circle-btn" id="morePrintBtn">
+            <span class="more-circle-ico" style="background:#0d9488;">🖨️</span><span>Print</span>
+          </button>
+        </div>
+
+        <div class="more-sec-lbl">Convert</div>
+        <div class="more-grid-4">
+          <button type="button" class="more-tile" id="moreToWordBtn"><span>📝</span><span>To Word</span></button>
+          <button type="button" class="more-tile" id="moreToExcelBtn"><span>📊</span><span>To Excel</span></button>
+          <button type="button" class="more-tile" id="moreToPptBtn"><span>📽️</span><span>To PPT</span></button>
+          <button type="button" class="more-tile" id="moreToPdfBtn"><span>📄</span><span>Export PDF</span></button>
+        </div>
+
+        <div class="more-sec-lbl">Smart Tools</div>
+        <div class="more-grid-4">
+          <button type="button" class="more-tile" id="moreOcrBtn"><span>🔍</span><span>Extract Text</span></button>
+          <button type="button" class="more-tile" id="moreWatermarkBtn"><span>💧</span><span>Watermark</span></button>
+          <button type="button" class="more-tile" id="moreCompressBtn"><span>🗜️</span><span>Compress</span></button>
+          <button type="button" class="more-tile" id="moreProtectBtn"><span>🔒</span><span>Protect PDF</span></button>
+        </div>
+
+        <div class="more-sec-lbl">Manage</div>
+        <div class="more-grid-4">
+          <button type="button" class="more-tile" id="moreManagePagesBtn"><span>⊞</span><span>Manage Pages</span></button>
+          <button type="button" class="more-tile" id="moreSignBtn"><span>✍️</span><span>Sign</span></button>
+          <button type="button" class="more-tile" id="moreMergeBtn"><span>📑</span><span>Merge Files</span></button>
+          <button type="button" class="more-tile" id="moreDuplicateBtn"><span>📋</span><span>Duplicate</span></button>
+        </div>
+
+        <button type="button" class="more-delete-btn" id="moreDeleteBtn">Delete</button>
+      `;
+
+      docModalBody.querySelector('#moreTagsBtn').addEventListener('click', () => {
+        docModal.classList.remove('open');
+        document.getElementById('rvTagsBtn').click();
+      });
+      docModalBody.querySelector('#moreEditPdfBtn').addEventListener('click', () => { docModal.classList.remove('open'); editActiveRecordPage(); });
+      docModalBody.querySelector('#moreSendPdfBtn').addEventListener('click', () => { docModal.classList.remove('open'); exportDocAsPdf(doc.id, true); });
+      docModalBody.querySelector('#moreSaveGalleryBtn').addEventListener('click', async () => {
+        const blob = await (await fetch(doc.pages[activeRecordPageIdx])).blob();
+        downloadBlob(blob, `${safeName(doc.title)}_page${activeRecordPageIdx + 1}.jpg`);
+        docModal.classList.remove('open');
+        showToast('Saved page image');
+      });
+      docModalBody.querySelector('#morePrintBtn').addEventListener('click', () => { docModal.classList.remove('open'); printDocument(doc.id); });
+      docModalBody.querySelector('#moreToWordBtn').addEventListener('click', () => { docModal.classList.remove('open'); exportDocToWord(doc.id); });
+      docModalBody.querySelector('#moreToExcelBtn').addEventListener('click', () => { docModal.classList.remove('open'); toolToExcel(); });
+      docModalBody.querySelector('#moreToPptBtn').addEventListener('click', () => { docModal.classList.remove('open'); toolToPpt(); });
+      docModalBody.querySelector('#moreToPdfBtn').addEventListener('click', () => { docModal.classList.remove('open'); exportDocAsPdf(doc.id, false); });
+      docModalBody.querySelector('#moreOcrBtn').addEventListener('click', () => { docModal.classList.remove('open'); document.getElementById('rvExtractTextBtn').click(); });
+      docModalBody.querySelector('#moreWatermarkBtn').addEventListener('click', () => { docModal.classList.remove('open'); toolWatermark(); });
+      docModalBody.querySelector('#moreCompressBtn').addEventListener('click', () => { docModal.classList.remove('open'); toolCompress(); });
+      docModalBody.querySelector('#moreProtectBtn').addEventListener('click', () => { docModal.classList.remove('open'); toolProtect(); });
+      docModalBody.querySelector('#moreManagePagesBtn').addEventListener('click', () => { docModal.classList.remove('open'); toolReorder(); });
+      docModalBody.querySelector('#moreSignBtn').addEventListener('click', () => { docModal.classList.remove('open'); toolSign(); });
+      docModalBody.querySelector('#moreMergeBtn').addEventListener('click', () => { docModal.classList.remove('open'); toolMerge(); });
+      docModalBody.querySelector('#moreDuplicateBtn').addEventListener('click', () => {
+        const copy = addDoc(`${doc.title} (Copy)`, doc.pages.slice(), { rawPages: (doc.rawPages || doc.pages).slice(), tags: (doc.tags || []).slice() });
+        docModal.classList.remove('open');
+        openDocumentViewer(copy.id);
+        showToast('Record duplicated');
+      });
+      docModalBody.querySelector('#moreDeleteBtn').addEventListener('click', () => {
+        if (!confirm('Delete this record?')) return;
         state.docs = state.docs.filter(d => d.id !== doc.id);
         saveState();
         renderAll();
         docModal.classList.remove('open');
-        showToast('Document deleted');
+        recordViewerOverlay.classList.remove('open');
+        showToast('Record deleted');
       });
 
       docModal.classList.add('open');
     }
+
+    // Wire Fullscreen Record Viewer Controls
+    document.getElementById('rvBackBtn').addEventListener('click', () => {
+      recordViewerOverlay.classList.remove('open');
+      renderAll();
+    });
+
+    document.getElementById('rvTitleInput').addEventListener('change', (e) => {
+      const doc = state.docs.find(d => d.id === activeRecordId);
+      if (!doc) return;
+      doc.title = e.target.value.trim() || doc.title;
+      e.target.value = doc.title;
+      saveState();
+      renderAll();
+      showToast('Title updated');
+    });
+
+    document.getElementById('rvTagsBtn').addEventListener('click', () => {
+      const doc = state.docs.find(d => d.id === activeRecordId);
+      if (!doc) return;
+      const current = (doc.tags || []).join(', ');
+      const input = prompt('Enter tags separated by commas (e.g. ID, Receipt, Contract):', current);
+      if (input === null) return;
+      doc.tags = input.split(',').map(t => t.trim()).filter(Boolean);
+      saveState();
+      renderRecordPages();
+      renderAll();
+      showToast('Tags saved');
+    });
+
+    document.getElementById('rvGridPagesBtn').addEventListener('click', () => toolReorder());
+    document.getElementById('rvMoreDotsBtn').addEventListener('click', openRecordMoreSheet);
+
+    document.getElementById('rvExtractTextBtn').addEventListener('click', async () => {
+      const doc = state.docs.find(d => d.id === activeRecordId);
+      if (!doc || !doc.pages || !doc.pages.length) return;
+      showToast('Extracting text from page...');
+      try {
+        if (!window.Tesseract) throw new Error('OCR engine loading — check internet');
+        const res = await window.Tesseract.recognize(doc.pages[activeRecordPageIdx], 'eng');
+        const txt = (res && res.data && res.data.text ? res.data.text : '').trim();
+        doc.ocrText = txt || 'No readable text detected.';
+        saveState();
+        docModalTitle.textContent = `Extracted Text (Page ${activeRecordPageIdx + 1})`;
+        docModalBody.innerHTML = `
+          <div class="field">
+            <label>Recognized Text (Editable)</label>
+            <textarea id="ocrTextArea" rows="8">${escapeHtml(doc.ocrText)}</textarea>
+          </div>
+          <button type="button" class="btn-emerald" id="copyOcrBtn">Copy Text</button>
+        `;
+        docModalBody.querySelector('#copyOcrBtn').addEventListener('click', () => {
+          navigator.clipboard.writeText(docModalBody.querySelector('#ocrTextArea').value).then(() => showToast('Copied!')).catch(() => {});
+        });
+        docModal.classList.add('open');
+      } catch (err) {
+        showToast(err.message || 'OCR failed');
+      }
+    });
+
+    document.getElementById('rvBottomAddBtn').addEventListener('click', triggerAddPageToRecord);
+    document.getElementById('rvBottomEditBtn').addEventListener('click', editActiveRecordPage);
+    document.getElementById('rvBottomShareBtn').addEventListener('click', () => exportDocAsPdf(activeRecordId, true));
+    document.getElementById('rvBottomWordBtn').addEventListener('click', () => exportDocToWord(activeRecordId));
+    document.getElementById('rvBottomSignBtn').addEventListener('click', () => toolSign());
 
     function printDocument(docId) {
       const doc = state.docs.find(d => d.id === docId);
