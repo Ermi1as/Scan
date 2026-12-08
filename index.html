@@ -880,6 +880,76 @@
     }
     .re-tool-item.active .re-tool-ico { background: rgba(20, 184, 166, 0.16); }
 
+  
+    /* ---------- Fullscreen CamScanner-Style Crop Overlay (Left | Right | Auto Crop | All) ---------- */
+    .crop-editor-overlay {
+      position: fixed; inset: 0; max-width: var(--phone-max); margin: 0 auto;
+      background: #141619; z-index: 108;
+      display: none; flex-direction: column;
+    }
+    .crop-editor-overlay.open { display: flex; }
+
+    .ce-topbar {
+      display: flex; align-items: center; justify-content: flex-end;
+      padding: 12px 16px; background: #191c21;
+    }
+    .ce-batch-rotate-btn {
+      border: none; background: transparent; color: #14b8a6;
+      font-size: 0.92rem; font-weight: 800; cursor: pointer; padding: 4px 6px;
+    }
+    .ce-batch-rotate-btn:active { opacity: 0.75; }
+
+    .ce-stage {
+      flex: 1; display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      padding: 12px 16px; overflow: hidden; background: #121417; touch-action: none;
+    }
+    #ceCropCanvas {
+      max-width: 100%; max-height: calc(100% - 46px);
+      border-radius: 6px; box-shadow: 0 10px 32px rgba(0,0,0,0.65);
+      touch-action: none;
+    }
+    .ce-pager-pill {
+      margin-top: 12px; display: inline-flex; align-items: center; gap: 16px;
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 10px; padding: 5px 14px; font-size: 0.82rem; font-weight: 800; color: #e5e7eb;
+    }
+    .ce-pager-pill button {
+      border: none; background: transparent; color: #9ca3af;
+      font-size: 0.9rem; font-weight: 900; cursor: pointer; padding: 2px 6px;
+    }
+    .ce-pager-pill button:disabled { opacity: 0.35; cursor: not-allowed; }
+
+    .ce-bottom-dock {
+      background: #1c2026; border-top: 1px solid var(--border);
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    .ce-tools-row {
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      padding: 12px 8px 10px; border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .ce-tool-btn {
+      border: none; background: transparent; color: #e5e7eb;
+      display: flex; flex-direction: column; align-items: center; gap: 6px;
+      font-size: 0.74rem; font-weight: 700; cursor: pointer; padding: 4px 2px;
+    }
+    .ce-tool-btn:active, .ce-tool-btn.active { color: #14b8a6; }
+    .ce-tool-ico { font-size: 1.2rem; line-height: 1.1; }
+
+    .ce-confirm-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 18px;
+    }
+    .ce-bar-icon {
+      width: 38px; height: 38px; border-radius: 10px; border: none;
+      background: transparent; color: #f3f4f6; font-size: 1.3rem; font-weight: 700;
+      display: grid; place-items: center; cursor: pointer;
+    }
+    .ce-bar-icon:active { background: var(--surface-2); }
+    .ce-bar-title {
+      font-size: 0.98rem; font-weight: 800; color: #fff; letter-spacing: 0.01em;
+    }
+
   </style>
   <meta name="app-build" content="v10" />
   <script>try{if(localStorage.getItem('smartscan_pin'))document.documentElement.classList.add('locked');}catch(e){}</script>
@@ -1563,6 +1633,45 @@
         <button type="button" class="re-cat-tab" data-re-cat="page">Page</button>
       </div>
       <div class="re-tools-strip" id="reToolsStrip"></div>
+    </div>
+  </div>
+
+
+  <!-- ==================== FULLSCREEN CROP OVERLAY (Left | Right | Auto Crop | All) ==================== -->
+  <div class="crop-editor-overlay" id="cropEditorOverlay">
+    <div class="ce-topbar">
+      <button type="button" class="ce-batch-rotate-btn" id="ceBatchRotateBtn">Batch Rotate</button>
+    </div>
+
+    <div class="ce-stage">
+      <canvas id="ceCropCanvas"></canvas>
+      <div class="ce-pager-pill">
+        <button type="button" id="cePrevPageBtn">◀</button>
+        <span id="cePageCounter">1/1</span>
+        <button type="button" id="ceNextPageBtn">▶</button>
+      </div>
+    </div>
+
+    <div class="ce-bottom-dock">
+      <div class="ce-tools-row">
+        <button type="button" class="ce-tool-btn" id="ceLeftBtn">
+          <span class="ce-tool-ico">↺</span><span>Left</span>
+        </button>
+        <button type="button" class="ce-tool-btn" id="ceRightBtn">
+          <span class="ce-tool-ico">↻</span><span>Right</span>
+        </button>
+        <button type="button" class="ce-tool-btn active" id="ceAutoCropBtn">
+          <span class="ce-tool-ico">⬚</span><span>Auto Crop</span>
+        </button>
+        <button type="button" class="ce-tool-btn" id="ceAllBtn">
+          <span class="ce-tool-ico">⛶</span><span>All</span>
+        </button>
+      </div>
+      <div class="ce-confirm-bar">
+        <button type="button" class="ce-bar-icon" id="ceCancelBtn" title="Cancel">✕</button>
+        <span class="ce-bar-title">Crop</span>
+        <button type="button" class="ce-bar-icon" id="ceApplyBtn" title="Apply Crop">✓</button>
+      </div>
     </div>
   </div>
 
@@ -2888,31 +2997,7 @@
       }
 
       if (toolId === 'crop') {
-        await commitEditorToDoc(true);
-        const doc = state.docs.find(d => d.id === reState.docId);
-        if (!doc) return;
-        const pageIdx = reState.pageIdx;
-        const srcUrl = (doc.rawPages && doc.rawPages[pageIdx]) || doc.pages[pageIdx];
-        const img = await loadImageFromUrl(srcUrl);
-        studioSession = {
-          filesQueue: [],
-          currentIndex: 0,
-          processedPages: [],
-          rawPages: [],
-          currentImg: img,
-          corners: detectDocumentCorners(img),
-          activeFilter: doc.filter || state.defaultFilter || 'magic',
-          showEdgeOverlay: true,
-          draggingCornerIdx: -1,
-          addTimestamp: false,
-          editExistingDoc: { docId: doc.id, pageIdx }
-        };
-        document.getElementById('studioTitleInput').value = `${doc.title} (Page ${pageIdx + 1})`;
-        document.getElementById('stCropModeLbl').textContent = 'Apply Crop';
-        document.getElementById('studioSaveBtn').textContent = 'Update Page';
-        refreshFilterThumbs();
-        studioOverlay.classList.add('open');
-        drawStudioCanvas();
+        openRecordCropEditor();
         return;
       }
 
@@ -3331,6 +3416,271 @@
     document.getElementById('reDoneBtn').addEventListener('click', async () => {
       await commitEditorToDoc(true);
       showToast('Changes saved');
+    });
+
+    // =========================================================================
+    // FULLSCREEN RECORD CROP EDITOR (Left | Right | Auto Crop | All + Batch Rotate)
+    // =========================================================================
+    const cropEditorOverlay = document.getElementById('cropEditorOverlay');
+    const ceCropCanvas = document.getElementById('ceCropCanvas');
+    const ceCtx = ceCropCanvas.getContext('2d');
+
+    let ceState = {
+      pageIdx: 0,
+      imgs: [],          // loaded HTMLImageElement per page
+      cornersList: [],   // per-page 4 normalized corners [{x,y}, ...]
+      cropModes: [],     // 'auto' | 'all'
+      draggingCorner: -1
+    };
+
+    async function openRecordCropEditor() {
+      if (!reState.pages || !reState.pages.length) return;
+      showToast('Loading crop frame...');
+      ceState.pageIdx = reState.pageIdx;
+      ceState.imgs = [];
+      ceState.cornersList = [];
+      ceState.cropModes = [];
+      ceState.draggingCorner = -1;
+
+      for (let i = 0; i < reState.pages.length; i++) {
+        const srcUrl = (reState.rawPages && reState.rawPages[i]) || reState.pages[i];
+        const im = await loadImageFromUrl(srcUrl);
+        ceState.imgs.push(im);
+        ceState.cornersList.push(detectDocumentCorners(im));
+        ceState.cropModes.push('auto');
+      }
+
+      updateCePageUI();
+      cropEditorOverlay.classList.add('open');
+    }
+
+    function updateCePageUI() {
+      const idx = ceState.pageIdx;
+      const total = ceState.imgs.length;
+      document.getElementById('cePageCounter').textContent = `${idx + 1}/${total}`;
+      document.getElementById('cePrevPageBtn').disabled = idx === 0;
+      document.getElementById('ceNextPageBtn').disabled = idx >= total - 1;
+
+      const mode = ceState.cropModes[idx] || 'auto';
+      document.getElementById('ceAutoCropBtn').classList.toggle('active', mode === 'auto');
+      document.getElementById('ceAllBtn').classList.toggle('active', mode === 'all');
+      drawCeCropCanvas();
+    }
+
+    function drawCeCropCanvas() {
+      const idx = ceState.pageIdx;
+      const img = ceState.imgs[idx];
+      const corners = ceState.cornersList[idx];
+      if (!img || !corners) return;
+
+      const stage = ceCropCanvas.parentElement;
+      const maxW = Math.max(260, stage.clientWidth - 28);
+      const maxH = Math.max(260, stage.clientHeight - 62);
+      const scale = Math.min(maxW / img.width, maxH / img.height);
+      const cw = Math.round(img.width * scale);
+      const ch = Math.round(img.height * scale);
+
+      ceCropCanvas.width = cw;
+      ceCropCanvas.height = ch;
+
+      ceCtx.drawImage(img, 0, 0, cw, ch);
+
+      const pts = corners.map(c => ({ x: c.x * cw, y: c.y * ch }));
+
+      // Darken outer region outside the 4-point crop polygon
+      ceCtx.save();
+      ceCtx.fillStyle = 'rgba(0, 0, 0, 0.48)';
+      ceCtx.beginPath();
+      ceCtx.rect(0, 0, cw, ch);
+      ceCtx.moveTo(pts[0].x, pts[0].y);
+      ceCtx.lineTo(pts[3].x, pts[3].y);
+      ceCtx.lineTo(pts[2].x, pts[2].y);
+      ceCtx.lineTo(pts[1].x, pts[1].y);
+      ceCtx.closePath();
+      ceCtx.fill('evenodd');
+      ceCtx.restore();
+
+      // Draw bright emerald crop border
+      ceCtx.strokeStyle = '#10b981';
+      ceCtx.lineWidth = 3;
+      ceCtx.beginPath();
+      ceCtx.moveTo(pts[0].x, pts[0].y);
+      pts.slice(1).forEach(p => ceCtx.lineTo(p.x, p.y));
+      ceCtx.closePath();
+      ceCtx.stroke();
+
+      // Draw pill handles along the midpoints of all 4 edges (matching CamScanner crop UI)
+      for (let i = 0; i < 4; i++) {
+        const a = pts[i];
+        const b = pts[(i + 1) % 4];
+        const mx = (a.x + b.x) / 2;
+        const my = (a.y + b.y) / 2;
+        const ang = Math.atan2(b.y - a.y, b.x - a.x);
+        ceCtx.save();
+        ceCtx.translate(mx, my);
+        ceCtx.rotate(ang);
+        ceCtx.fillStyle = '#ffffff';
+        ceCtx.strokeStyle = '#10b981';
+        ceCtx.lineWidth = 2.5;
+        ceCtx.beginPath();
+        ceCtx.roundRect(-14, -4.5, 28, 9, 4.5);
+        ceCtx.fill();
+        ceCtx.stroke();
+        ceCtx.restore();
+      }
+
+      // Draw 4 draggable white/emerald corner circles
+      pts.forEach(p => {
+        ceCtx.fillStyle = '#ffffff';
+        ceCtx.strokeStyle = '#10b981';
+        ceCtx.lineWidth = 3;
+        ceCtx.beginPath();
+        ceCtx.arc(p.x, p.y, 10, 0, Math.PI * 2);
+        ceCtx.fill();
+        ceCtx.stroke();
+      });
+    }
+
+    function rotateCorners90(corners, dir) {
+      // dir: -1 = Left (CCW 90°), +1 = Right (CW 90°)
+      if (dir === 1) {
+        const rot = corners.map(c => ({ x: 1 - c.y, y: c.x }));
+        return [rot[3], rot[0], rot[1], rot[2]];
+      } else {
+        const rot = corners.map(c => ({ x: c.y, y: 1 - c.x }));
+        return [rot[1], rot[2], rot[3], rot[0]];
+      }
+    }
+
+    async function rotateCeImageAt(idx, dir) {
+      const img = ceState.imgs[idx];
+      if (!img) return;
+      const c = document.createElement('canvas');
+      c.width = img.height;
+      c.height = img.width;
+      const cx = c.getContext('2d');
+      cx.translate(c.width / 2, c.height / 2);
+      cx.rotate(dir === 1 ? Math.PI / 2 : -Math.PI / 2);
+      cx.drawImage(img, -img.width / 2, -img.height / 2);
+      const url = c.toDataURL('image/jpeg', 0.92);
+      ceState.imgs[idx] = await loadImageFromUrl(url);
+      ceState.cornersList[idx] = rotateCorners90(ceState.cornersList[idx], dir);
+      reState.rawPages[idx] = url;
+    }
+
+    // Left (-90°)
+    document.getElementById('ceLeftBtn').addEventListener('click', async () => {
+      await rotateCeImageAt(ceState.pageIdx, -1);
+      drawCeCropCanvas();
+    });
+
+    // Right (+90°)
+    document.getElementById('ceRightBtn').addEventListener('click', async () => {
+      await rotateCeImageAt(ceState.pageIdx, 1);
+      drawCeCropCanvas();
+    });
+
+    // Batch Rotate (+90° across all pages in the record)
+    document.getElementById('ceBatchRotateBtn').addEventListener('click', async () => {
+      showToast(`Rotating all ${ceState.imgs.length} page(s)...`);
+      for (let i = 0; i < ceState.imgs.length; i++) {
+        await rotateCeImageAt(i, 1);
+      }
+      drawCeCropCanvas();
+      showToast('All pages rotated 90°');
+    });
+
+    // Auto Crop (re-runs 4-edge document detection)
+    document.getElementById('ceAutoCropBtn').addEventListener('click', () => {
+      const idx = ceState.pageIdx;
+      const img = ceState.imgs[idx];
+      if (!img) return;
+      ceState.cornersList[idx] = detectDocumentCorners(img);
+      ceState.cropModes[idx] = 'auto';
+      updateCePageUI();
+      showToast('Auto-detected document edges');
+    });
+
+    // All (expands crop polygon to 100% full image boundaries)
+    document.getElementById('ceAllBtn').addEventListener('click', () => {
+      const idx = ceState.pageIdx;
+      ceState.cornersList[idx] = [
+        { x: 0, y: 0 },
+        { x: 1, y: 0 },
+        { x: 1, y: 1 },
+        { x: 0, y: 1 }
+      ];
+      ceState.cropModes[idx] = 'all';
+      updateCePageUI();
+      showToast('Selected full page');
+    });
+
+    // Prev / Next Page inside Crop Overlay
+    document.getElementById('cePrevPageBtn').addEventListener('click', () => {
+      if (ceState.pageIdx <= 0) return;
+      ceState.pageIdx--;
+      updateCePageUI();
+    });
+    document.getElementById('ceNextPageBtn').addEventListener('click', () => {
+      if (ceState.pageIdx >= ceState.imgs.length - 1) return;
+      ceState.pageIdx++;
+      updateCePageUI();
+    });
+
+    // Drag 4 corners on ceCropCanvas
+    function getCeNormPos(e) {
+      const rect = ceCropCanvas.getBoundingClientRect();
+      return {
+        x: Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width)),
+        y: Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height))
+      };
+    }
+
+    ceCropCanvas.addEventListener('pointerdown', (e) => {
+      const p = getCeNormPos(e);
+      const corners = ceState.cornersList[ceState.pageIdx];
+      if (!corners) return;
+      let bestIdx = -1, bestDist = 0.09;
+      corners.forEach((c, i) => {
+        const d = Math.hypot(c.x - p.x, c.y - p.y);
+        if (d < bestDist) { bestDist = d; bestIdx = i; }
+      });
+      if (bestIdx >= 0) {
+        ceState.draggingCorner = bestIdx;
+        ceCropCanvas.setPointerCapture(e.pointerId);
+      }
+    });
+
+    ceCropCanvas.addEventListener('pointermove', (e) => {
+      if (ceState.draggingCorner < 0) return;
+      const p = getCeNormPos(e);
+      ceState.cornersList[ceState.pageIdx][ceState.draggingCorner] = p;
+      drawCeCropCanvas();
+    });
+
+    ['pointerup', 'pointercancel'].forEach(ev => {
+      ceCropCanvas.addEventListener(ev, () => { ceState.draggingCorner = -1; });
+    });
+
+    // Cancel (✕)
+    document.getElementById('ceCancelBtn').addEventListener('click', () => {
+      cropEditorOverlay.classList.remove('open');
+    });
+
+    // Apply Crop (✓)
+    document.getElementById('ceApplyBtn').addEventListener('click', async () => {
+      showToast('Applying crop & perspective straighten...');
+      const doc = state.docs.find(d => d.id === reState.docId);
+      const fMode = (doc && doc.filter) || state.defaultFilter || 'magic';
+      for (let i = 0; i < ceState.imgs.length; i++) {
+        const im = ceState.imgs[i];
+        const corners = ceState.cornersList[i];
+        reState.pages[i] = warpAndFilterDocument(im, corners, fMode, 1350);
+        reState.rawPages[i] = warpAndFilterDocument(im, corners, 'original', 1350);
+      }
+      cropEditorOverlay.classList.remove('open');
+      await loadRePage(ceState.pageIdx);
+      showToast('Crop applied');
     });
 
     function openRecordMoreSheet() {
