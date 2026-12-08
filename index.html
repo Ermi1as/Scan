@@ -1099,7 +1099,7 @@
     .ss-sheet-row:active { background: rgba(255,255,255,.05); }
     .ss-sheet-row.dis { opacity: .45; }
   </style>
-  <meta name="app-build" content="v14" />
+  <meta name="app-build" content="v15" />
   <script>try{if(localStorage.getItem('smartscan_pin'))document.documentElement.classList.add('locked');}catch(e){}</script>
 <style>.ic{width:1.25em;height:1.25em;flex:none;display:inline-block;vertical-align:-0.25em}.tool-icon-box>.ic,.af-icon-box>.ic,.pt-ico>.ic,.more-tile .ic,.re-tool-ico>.ic{width:24px;height:24px}</style>
 <style>
@@ -8246,6 +8246,104 @@ document.getElementById('tab-tools').addEventListener('click', (e) => {
   else if (t.startsWith('tool')) eval(t)();
   else document.querySelector(`.af-tile[data-af="${t}"]`).click();
 });
+</script>
+<div class="ai" id="ai">
+  <div class="ai-top"><button type="button" id="aiBack" aria-label="Back">&#8249;</button><b>AI Chat</b><button type="button" id="aiHist">History</button><button type="button" id="aiNew">New</button></div>
+  <div class="ai-log" id="aiLog"></div>
+  <div class="ai-doc" id="aiDoc"></div>
+  <div class="ai-in"><button type="button" id="aiAdd" aria-label="Add document">+</button><textarea id="aiText" rows="1" placeholder="Ask me anything…"></textarea><button type="button" id="aiSend">Send</button></div>
+</div>
+<style>
+.ai{position:fixed;inset:0;z-index:105;background:#1c1d20;color:#f3f4f6;display:none;flex-direction:column;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}.ai.on{display:flex}
+.ai button{background:#2a2c30;color:#f3f4f6;border:0;border-radius:12px;padding:10px 14px;font:inherit;font-size:.9rem}
+.ai-top,.ai-in{display:flex;gap:8px;align-items:center;padding:12px}.ai-top b{flex:1}
+.ai-log{flex:1;overflow:auto;padding:12px 16px;display:flex;flex-direction:column;gap:12px}
+.ai-msg{background:#2a2c30;border-radius:12px;padding:12px 14px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.45}.ai-msg.user{align-self:flex-end;background:#1f4a3c}
+.ai-msg button{display:block;margin:8px 0 0 auto;background:#3a3d42;padding:5px 10px}
+.ai-src{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.ai .ai-q{align-self:flex-start;border-radius:99px;text-align:left}
+.ai-doc{padding:0 16px;color:#34d399;font-size:.85rem}
+.ai-in textarea{flex:1;min-width:0;background:#2a2c30;color:inherit;border:0;border-radius:12px;padding:11px;font:inherit;resize:none}.ai #aiSend{background:#10b981;color:#052e16;font-weight:700}
+</style>
+<script src="ai-config.js"></script>
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id), KEY = 'ss_ai_history';
+  let chat = [], doc = null, busy = false, chatId = Date.now();
+  const history = () => { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch (_) { return []; } };
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify([{ id: chatId, chat }, ...history().filter((h) => h.id !== chatId)].slice(0, 10))); } catch (_) {} };
+  const el = (tag, cls, text, parent) => { const n = document.createElement(tag); n.className = cls; n.textContent = text || ''; if (tag === 'button') n.type = 'button'; (parent || $('aiLog')).append(n); return n; };
+  const attach = (d) => { doc = d; $('aiDoc').textContent = d ? `Attached: ${d.title} (first ${Math.min(3, d.pages.length)} page(s) will be sent to the AI)` : ''; };
+  const picked = (d) => { docModal.classList.remove('open'); attach(d); paint(); };
+  const choose = () => openDocPicker('Choose a document', false, picked);
+  function paint() {
+    $('aiLog').innerHTML = '';
+    el('b', '', 'Hi, I’m your AI assistant');
+    el('div', '', 'I can summarize, explain and pull details from your documents, or answer questions. Choose a document from:');
+    const src = el('div', 'ai-src');
+    el('button', '', 'Scan', src).onclick = () => { $('ai').classList.remove('on'); $('fabCameraBtn').click(); };
+    el('button', '', 'Device', src).onclick = () => ssFromDevice('Choose a document', false, picked);
+    el('button', '', 'SmartScan', src).onclick = choose;
+    chat.forEach((m) => {
+      const box = el('div', 'ai-msg ' + m.role, m.content);
+      if (m.role === 'assistant') el('button', '', 'Copy', box).onclick = () => navigator.clipboard.writeText(m.content).then(() => showToast('Copied'));
+    });
+    if (busy) el('div', 'ai-msg', 'Thinking…');
+    else (doc || chat.length ? ['Summarize this document', 'List names, dates and amounts', 'Translate it to Amharic'] : ['What can you do?', 'Help me write a formal letter'])
+      .forEach((q) => { el('button', 'ai-q', q).onclick = () => send(q); });
+    $('aiLog').scrollTop = chat.length ? $('aiLog').scrollHeight : 0;
+  }
+  async function shrink(url) {
+    const img = await loadImageFromUrl(url), k = Math.min(1, 1400 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+    c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    return c.toDataURL('image/jpeg', 0.8).split(',')[1];
+  }
+  async function send(text) {
+    text = (text || $('aiText').value).trim();
+    if (!text || busy) return;
+    if (!window.AI_URL) { showToast('AI is not connected yet — fill in ai-config.js'); return; }
+    const mine = chat, id = chatId;
+    mine.push({ role: 'user', content: text }); $('aiText').value = ''; busy = true; paint();
+    let answer;
+    try {
+      const messages = mine.slice(-11).map((m) => ({ role: m.role, content: m.content }));
+      while (messages[0].role !== 'user') messages.shift();
+      if (doc) {
+        const images = await Promise.all(doc.pages.slice(0, 3).map(shrink));
+        messages[messages.length - 1].content = [...images.map((data) => ({ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data } })), { type: 'text', text }];
+      }
+      const r = await fetch(window.AI_URL, { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${window.AI_KEY}`, apikey: window.AI_KEY }, body: JSON.stringify({ messages }), signal: AbortSignal.timeout(60000) });
+      const data = await r.json();
+      if (!r.ok || !data.text) throw new Error(data.error || 'No answer');
+      answer = data.text;
+    } catch (e) { answer = 'I couldn’t get an answer. Check your connection and try again.'; }
+    busy = false;
+    mine.push({ role: 'assistant', content: answer });
+    if (id === chatId) save();
+    paint();
+  }
+  const fresh = () => { chat = []; chatId = Date.now(); attach(null); paint(); };
+  const open = () => { $('ai').classList.add('on'); paint(); };
+  $('aiBack').onclick = () => $('ai').classList.remove('on');
+  $('aiNew').onclick = () => { if (!busy) fresh(); };
+  $('aiAdd').onclick = choose;
+  $('aiSend').onclick = () => send();
+  $('aiHist').onclick = () => {
+    if (busy) return;
+    $('aiLog').innerHTML = '';
+    const list = history();
+    if (!list.length) el('div', '', 'No past chats yet.');
+    list.forEach((h) => { el('button', 'ai-q', h.chat[0].content.slice(0, 60)).onclick = () => { chat = h.chat; chatId = h.id; attach(null); paint(); }; });
+  };
+  window.addEventListener('click', (e) => {
+    const tile = e.target.closest('.af-tile[data-af="ai-chat"]');
+    const rewrite = e.isTrusted && e.target.closest('#rvExtractTextBtn');
+    if (!tile && !rewrite) return;
+    e.stopImmediatePropagation();
+    document.querySelector('#afCloseBtn').click();
+    open();
+    if (rewrite) { fresh(); attach(state.docs.find((d) => d.id === activeRecordId)); $('aiText').value = 'Help me rewrite this document'; paint(); }
+  }, true);
+})();
 </script>
 </body>
 </html>
