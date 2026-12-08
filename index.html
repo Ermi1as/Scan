@@ -1099,9 +1099,16 @@
     .ss-sheet-row:active { background: rgba(255,255,255,.05); }
     .ss-sheet-row.dis { opacity: .45; }
   </style>
-  <meta name="app-build" content="v12" />
+  <meta name="app-build" content="v13" />
   <script>try{if(localStorage.getItem('smartscan_pin'))document.documentElement.classList.add('locked');}catch(e){}</script>
 <style>.ic{width:1.25em;height:1.25em;flex:none;display:inline-block;vertical-align:-0.25em}.tool-icon-box>.ic,.af-icon-box>.ic,.pt-ico>.ic,.more-tile .ic,.re-tool-ico>.ic{width:24px;height:24px}</style>
+<style>
+html{font-size:118%}
+.tool-icon-box,.af-icon-box{width:62px;height:62px}
+.tool-icon-box>svg,.af-icon-box>svg{width:31px!important;height:31px!important}
+.nav-btn svg,.st-tool-btn svg,.rv-act-btn svg,.cam-ctrl-tile svg{width:28px!important;height:28px!important}
+.filter-chip{width:80px}
+</style>
 </head>
 <body>
 
@@ -7624,6 +7631,7 @@
     }
 
     function ssAutoUpright(img, key) {
+      return Promise.resolve(img);   // rotate with the Left 90° button
       if (key && ssUpCache.has(key)) return ssUpCache.get(key);
       const p = ssUpRun(img).catch((e) => { console.error(e); return img; });
       if (key) ssUpCache.set(key, p);
@@ -7632,6 +7640,7 @@
 
     // Pages without a paper edge to crop (imported PDFs): turn upright only
     async function ssUprightCanvas(c) {
+      return c;
       try {
         const deg = await ssUpPickDeg(c);
         return deg ? ssUpRot(c, deg, 0) : c;
