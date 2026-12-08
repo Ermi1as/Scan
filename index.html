@@ -991,6 +991,57 @@
     .ss-res-list li { padding: 2px 0; word-break: break-all; }
     .ss-make-now { margin: 4px 0 8px; padding: 11px; font-size: 0.9rem; }
     .id-slot-actions { flex-wrap: wrap; }
+  
+    /* ===== non-black processing indicator (sits on top of the visible file) ===== */
+    .ss-prog { background: rgba(0,0,0,0) !important; backdrop-filter: none !important; align-items: center; }
+    .ss-prog-card { max-width: 300px !important; padding: 14px 16px !important; border-radius: 16px !important; background: rgba(20,23,28,0.9) !important; box-shadow: 0 10px 34px rgba(0,0,0,.45); }
+    .ss-prog-word { font-size: 1rem !important; min-height: 1.4em !important; margin: 4px 0 !important; }
+    .ss-prog-steps { max-height: 64px !important; }
+    #studioCanvasStage { position: relative; }
+    .ss-onfile { position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); z-index: 6; display: none; align-items: center; gap: 10px; background: rgba(20,23,28,0.9); color: #fff; font-weight: 800; font-size: 0.92rem; padding: 12px 18px; border-radius: 14px; box-shadow: 0 10px 30px rgba(0,0,0,.45); pointer-events: none; }
+    .ss-onfile.on { display: flex; }
+    .ss-onfile i { width: 18px; height: 18px; border-radius: 50%; border: 3px solid rgba(16,185,129,.28); border-top-color: #10b981; animation: ssspin .8s linear infinite; }
+    @keyframes ssspin { to { transform: rotate(360deg); } }
+
+    /* ===== record viewer: grid layout ===== */
+    .rv-body.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 12px; align-content: start; }
+    .rv-grid-item { cursor: pointer; text-align: center; }
+    .rv-grid-item .rv-thumb { aspect-ratio: 3 / 4; border-radius: 6px; overflow: hidden; background: #0e1013; border: 1px solid var(--border); }
+    .rv-grid-item.selected .rv-thumb { border: 2px solid #10b981; }
+    .rv-grid-item img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .rv-grid-item .rv-num { margin-top: 6px; font-size: 0.95rem; font-weight: 800; color: #fff; }
+    .rv-body.grid .rv-add-card { aspect-ratio: 3 / 4; flex-direction: column; }
+
+    /* ===== single page full-screen viewer ===== */
+    .pgv { position: fixed; inset: 0; max-width: var(--phone-max); margin: 0 auto; background: #000; z-index: 120; display: none; flex-direction: column; }
+    .pgv.open { display: flex; }
+    .pgv-top { display: flex; align-items: center; gap: 8px; padding: 10px 12px; background: rgba(0,0,0,.92); }
+    .pgv-top .pgv-back { width: 38px; height: 38px; border: none; background: transparent; color: #fff; font-size: 1.4rem; cursor: pointer; }
+    .pgv-title { flex: 1; color: #fff; font-weight: 800; font-size: 0.95rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .pgv-seg { display: inline-flex; background: #1e2126; border-radius: 10px; padding: 3px; }
+    .pgv-seg button { border: none; background: transparent; color: #9ca3af; font-weight: 800; font-size: 0.74rem; padding: 6px 10px; border-radius: 8px; cursor: pointer; }
+    .pgv-seg button.on { background: #10b981; color: #052e22; }
+    .pgv-stage { flex: 1; position: relative; overflow: auto; display: flex; align-items: center; justify-content: center; touch-action: pan-x pan-y; }
+    .pgv-stage img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
+    .pgv-stage.zoom { align-items: flex-start; justify-content: flex-start; }
+    .pgv-stage.zoom img { max-width: none; max-height: none; width: 220%; }
+    .pgv-nav { position: absolute; top: 50%; transform: translateY(-50%); width: 38px; height: 54px; border: none; border-radius: 10px; background: rgba(30,33,38,.7); color: #fff; font-size: 1.4rem; cursor: pointer; z-index: 3; }
+    .pgv-nav.l { left: 6px; } .pgv-nav.r { right: 6px; }
+    .pgv-badge { position: absolute; top: 8px; left: 50%; transform: translateX(-50%); background: rgba(16,185,129,.92); color: #04281d; font-weight: 800; font-size: 0.74rem; padding: 5px 12px; border-radius: 999px; z-index: 3; display: none; white-space: nowrap; }
+    .pgv-badge.on { display: block; }
+    .pgv-reedit { position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%); border: none; border-radius: 999px; background: #10b981; color: #04281d; font-weight: 800; font-size: 0.85rem; padding: 10px 18px; z-index: 3; display: none; cursor: pointer; }
+    .pgv-reedit.on { display: block; }
+    .pgv-count { text-align: center; padding: 6px 0 2px; }
+    .pgv-count span { display: inline-block; background: #2a2d33; color: #fff; font-weight: 800; font-size: 0.8rem; padding: 4px 14px; border-radius: 8px; }
+    .pgv-bottom { display: grid; grid-template-columns: repeat(4, 1fr); padding: 8px 6px calc(10px + env(safe-area-inset-bottom)); background: #000; }
+    .pgv-act { border: none; background: transparent; color: #fff; display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 0.74rem; font-weight: 700; cursor: pointer; }
+    .pgv-act i { font-style: normal; width: 44px; height: 44px; border-radius: 50%; background: #2a2d33; display: grid; place-items: center; font-size: 1.15rem; }
+    .pgv-act:active i { background: #10b981; }
+
+    /* ===== ID card action row ===== */
+    .id-actions-row { display: grid; grid-template-columns: 1.25fr 1fr; gap: 8px; }
+    .id-actions-row .btn-emerald, .id-actions-row .btn-dark { margin: 0; width: 100%; padding: 13px 8px; }
+    .id-actions-row .btn-dark:disabled { opacity: .45; cursor: not-allowed; }
   </style>
   <meta name="app-build" content="v10" />
   <script>try{if(localStorage.getItem('smartscan_pin'))document.documentElement.classList.add('locked');}catch(e){}</script>
@@ -1541,6 +1592,7 @@
 
     <div class="studio-canvas-stage" id="studioCanvasStage">
       <canvas id="edgeCanvas"></canvas>
+      <div class="ss-onfile" id="ssOnFile"><i></i><span>Processing…</span></div>
     </div>
 
     <!-- Filter Thumbnail Strip (Original | Lighten | Enhance | Magic Pro | No Shadow | B&W) -->
@@ -1638,6 +1690,31 @@
   </div>
 
 
+
+  <!-- ==================== SINGLE PAGE FULL-SCREEN VIEWER ==================== -->
+  <div class="pgv" id="pgViewer">
+    <div class="pgv-top">
+      <button type="button" class="pgv-back" id="pgvBack" title="Back">←</button>
+      <div class="pgv-title" id="pgvTitle"></div>
+      <div class="pgv-seg"><button type="button" id="pgvModeEdited" class="on">Edited</button><button type="button" id="pgvModeOrig">Original</button></div>
+    </div>
+    <div class="pgv-stage" id="pgvStage">
+      <div class="pgv-badge" id="pgvBadge"></div>
+      <button type="button" class="pgv-nav l" id="pgvPrev">‹</button>
+      <img id="pgvImg" alt="" />
+      <button type="button" class="pgv-nav r" id="pgvNext">›</button>
+      <button type="button" class="pgv-reedit" id="pgvReedit">✎ Re-edit original</button>
+      <div class="ss-onfile" id="pgvBusy"><i></i><span>Processing…</span></div>
+    </div>
+    <div class="pgv-count"><span id="pgvCount">1/1</span></div>
+    <div class="pgv-bottom">
+      <button type="button" class="pgv-act" id="pgvEdit"><i>✎</i><span>Edit</span></button>
+      <button type="button" class="pgv-act" id="pgvWord"><i>W</i><span>To Word</span></button>
+      <button type="button" class="pgv-act" id="pgvSave"><i>⬇</i><span>Save to Gallery</span></button>
+      <button type="button" class="pgv-act" id="pgvShare"><i>⇪</i><span>Share</span></button>
+    </div>
+  </div>
+
   <!-- Hidden Retake Single Page Input -->
   <input type="file" id="reRetakePageInput" accept="image/*" style="display:none;" />
 
@@ -1646,6 +1723,7 @@
     <div class="re-topbar">
       <button type="button" class="re-close-btn" id="reCloseBtn" title="Close Editor">✕</button>
       <div class="re-top-actions">
+        <button type="button" class="re-share-btn" id="reOrigViewBtn">Original</button>
         <button type="button" class="re-share-btn" id="reShareBtn">Share</button>
         <button type="button" class="re-done-btn" id="reDoneBtn">Done</button>
       </div>
@@ -2388,8 +2466,15 @@
       let img;
       try {
         showToast('Loading image…');
-        img = await readImageFile(file);
+        const rawImg = await readImageFile(file, { raw: true });
+        studioSession.currentImg = rawImg; studioSession.baseImg = rawImg; studioSession.params = null;
+        studioSession.corners = [{ x: 0.01, y: 0.01 }, { x: 0.99, y: 0.01 }, { x: 0.99, y: 0.99 }, { x: 0.01, y: 0.99 }];
+        studioSession.showEdgeOverlay = true;
+        drawStudioCanvas();
+        ssOnFile(true);
+        try { img = await ssAutoUpright(rawImg, file); } finally { ssOnFile(false); }
       } catch (err) {
+        ssOnFile(false);
         studioOverlay.classList.remove('open');
         showToast('Could not open this image. Please try again.');
         return;
@@ -2798,6 +2883,7 @@
     const recordViewerOverlay = document.getElementById('recordViewerOverlay');
     let activeRecordId = null;
     let activeRecordPageIdx = 0;
+    let ssRvLayout = (function () { try { return localStorage.getItem('ss_rv_layout') === 'grid' ? 'grid' : 'list'; } catch (_) { return 'list'; } })();
 
     function renderRecordPages() {
       const doc = state.docs.find(d => d.id === activeRecordId);
@@ -2815,8 +2901,16 @@
       }
 
       const container = document.getElementById('rvPagesContainer');
+      const grid = ssRvLayout === 'grid';
+      container.classList.toggle('grid', grid);
+      const layoutBtn = document.getElementById('rvGridPagesBtn');
+      if (layoutBtn) { layoutBtn.textContent = grid ? '☰' : '⊞'; layoutBtn.title = grid ? 'Switch to list view' : 'Switch to grid view'; }
       container.innerHTML = `
-        ${(doc.pages || []).map((src, i) => `
+        ${(doc.pages || []).map((src, i) => grid ? `
+          <div class="rv-grid-item ${i === activeRecordPageIdx ? 'selected' : ''}" data-rv-page="${i}">
+            <div class="rv-thumb"><img src="${src}" alt="Page ${i + 1}" /></div>
+            <div class="rv-num">${String(i + 1).padStart(2, '0')}</div>
+          </div>` : `
           <div class="rv-page-card ${i === activeRecordPageIdx ? 'selected' : ''}" data-rv-page="${i}">
             <span class="rv-page-badge">${i + 1}/${total}</span>
             <img src="${src}" alt="Page ${i + 1}" />
@@ -2830,7 +2924,7 @@
       container.querySelectorAll('[data-rv-page]').forEach(card => {
         card.addEventListener('click', () => {
           activeRecordPageIdx = Number(card.dataset.rvPage);
-          renderRecordPages();
+          ssOpenPageViewer(activeRecordPageIdx, 'edited');
         });
       });
       container.querySelector('#rvInlineAddBtn').addEventListener('click', triggerAddPageToRecord);
@@ -3903,7 +3997,11 @@
       showToast('Tags saved');
     });
 
-    document.getElementById('rvGridPagesBtn').addEventListener('click', () => toolReorder());
+    document.getElementById('rvGridPagesBtn').addEventListener('click', () => {
+      ssRvLayout = ssRvLayout === 'grid' ? 'list' : 'grid';
+      try { localStorage.setItem('ss_rv_layout', ssRvLayout); } catch (_) {}
+      renderRecordPages();
+    });
     document.getElementById('rvMoreDotsBtn').addEventListener('click', () => { openRecordMoreSheet(); ssInjectMoreTiles(); });
 
     document.getElementById('rvExtractTextBtn').addEventListener('click', async () => {
@@ -4828,7 +4926,10 @@
         <div class="id-slots" style="${cfg.sides === 1 ? 'grid-template-columns:1fr;max-width:260px;margin-left:auto;margin-right:auto;' : ''}">${slot('front', cfg.a, f)}${cfg.sides === 2 ? slot('back', cfg.b, b) : ''}</div>
         ${cfg.sides === 2 ? '<button type="button" class="btn-dark" id="idBothBtn">🖼️ Select both photos at once</button>' : ''}
         <div class="id-preview-wrap"><canvas id="idPreviewCanvas"></canvas></div>
-        <button type="button" class="btn-emerald" id="idSaveBtn" ${ready ? '' : 'disabled'}>Make A4 + ZIP</button>
+        <div class="id-actions-row">
+          <button type="button" class="btn-emerald" id="idSaveBtn" ${ready ? '' : 'disabled'}>Make A4 + ZIP</button>
+          <button type="button" class="btn-dark" id="idPhotoBtn" ${ready ? '' : 'disabled'}>🖼️ Save in Photo</button>
+        </div>
       `;
       ['front', 'back'].forEach((side) => {
         const item = idMaker[side];
@@ -4866,6 +4967,12 @@
       const both = docModalBody.querySelector('#idBothBtn');
       if (both) both.addEventListener('click', () => document.getElementById('idCardBothInput').click());
       docModalBody.querySelector('#idSaveBtn').addEventListener('click', idSaveSheet);
+      docModalBody.querySelector('#idPhotoBtn').addEventListener('click', async () => {
+        try {
+          const sheetUrl = idComposeSheet().toDataURL('image/jpeg', 0.94);
+          await ssSaveToGallery([{ url: sheetUrl, name: `${safeName(ID_TYPES[idType].label)}_A4_${formatScanTimestamp(Date.now())}.jpg` }]);
+        } catch (_) { showToast('Could not save the photo'); }
+      });
     }
 
     function openIdMaker(prefill) {
@@ -5798,7 +5905,7 @@
       return {
         start(title) {
           steps = [];
-          $('ssProgTitle').textContent = title || 'Processing';
+          $('ssProgTitle').textContent = 'Processing…' + (title && title !== 'Processing' ? ' · ' + title : '');
           $('ssProgWord').textContent = 'Starting';
           $('ssProgDetail').textContent = '';
           $('ssProgBar').style.width = '3%';
@@ -5897,8 +6004,10 @@
         </div>
         <ul class="ss-res-list">${names.slice(0, 12).map((n) => `<li>${escapeHtml(n)}</li>`).join('')}${names.length > 12 ? `<li>+ ${names.length - 12} more</li>` : ''}</ul>
         <button type="button" class="btn-emerald" id="ssResZip">⬇ Download ZIP</button>
+        <button type="button" class="btn-dark" id="ssResPhoto" style="margin-top:8px;">🖼️ Save in Photo</button>
         <button type="button" class="btn-dark" id="ssResOpen" style="margin-top:8px;">Open document${opts.sign ? ' & sign' : ''}</button>`;
       docModalBody.querySelector('#ssResZip').addEventListener('click', () => { downloadBlob(zip, zipName); showToast('ZIP saved'); });
+      docModalBody.querySelector('#ssResPhoto').addEventListener('click', () => ssSaveToGallery(doc.pages.map((u, k) => ({ url: u, name: `${safeName(doc.title)}${doc.pages.length > 1 ? '_' + (k + 1) : ''}.jpg` }))));
       docModalBody.querySelector('#ssResOpen').addEventListener('click', () => { docModal.classList.remove('open'); openDocumentViewer(doc.id); });
       docModal.classList.add('open');
     }
@@ -6607,10 +6716,12 @@
         <div class="more-grid-4">
           <button type="button" class="more-tile" id="moreEditOrigBtn"><span>✂️</span><span>Edit Original</span></button>
           <button type="button" class="more-tile" id="moreZipBtn"><span>🗜️</span><span>Download ZIP</span></button>
+          <button type="button" class="more-tile" id="moreReorderBtn"><span>↕️</span><span>Reorder Pages</span></button>
         </div>`;
       body.appendChild(wrap);
       wrap.querySelector('#moreEditOrigBtn').addEventListener('click', () => { docModal.classList.remove('open'); ssViewerEditOriginal(); });
       wrap.querySelector('#moreZipBtn').addEventListener('click', () => { docModal.classList.remove('open'); ssDownloadZipForDoc(doc); });
+      wrap.querySelector('#moreReorderBtn').addEventListener('click', () => { docModal.classList.remove('open'); toolReorder(); });
     }
 
     // =========================================================================
@@ -6640,7 +6751,11 @@
       ssProg.start(`${side === 'front' ? 'Front' : 'Back'} side`);
       try {
         await ssProg.step('Reading photo', 8);
-        const img = await readImageFile(file);
+        const rawImg = await readImageFile(file, { raw: true });
+        idMaker[side] = { warped: rawImg, rot: rawImg.height > rawImg.width ? 1 : 0, base: rawImg, params: { rot: 0, flip: 0, bright: 0, contrast: 0 }, corners: null, pending: true };
+        idRenderUI();
+        await ssProg.step('Turning upright', 18);
+        const img = await ssAutoUpright(rawImg, file);
         await ssProg.step('Detecting paper edges', 30);
         let det = { found: false };
         try { det = detectCardCorners(img); } catch (_) {}
@@ -6656,6 +6771,7 @@
         };
         showToast(found ? `${side === 'front' ? 'Front' : 'Back'} cropped ✓ — tap ✎ to edit the original` : 'Edges not clear — tap ✎ Edit original to place the corners');
       } catch (err) {
+        if (idMaker[side] && idMaker[side].pending) idMaker[side] = null;
         showToast('Could not read that photo. Please try again.');
       }
       ssProg.end();
@@ -6948,6 +7064,163 @@
         return deg ? ssUpRot(c, deg, 0) : c;
       } catch (_) { return c; }
     }
+
+
+    // =========================================================================
+    // ON-FILE PROCESSING BADGE, SAVE TO GALLERY, SINGLE PAGE VIEWER, ORIGINAL VIEW
+    // =========================================================================
+    function ssOnFile(on) {
+      const el = document.getElementById('ssOnFile');
+      if (el) el.classList.toggle('on', !!on);
+    }
+
+    async function ssSaveToGallery(items) {
+      try {
+        const files = [];
+        for (const it of items) {
+          const b = await (await fetch(it.url)).blob();
+          files.push(new File([b], it.name, { type: b.type || 'image/jpeg' }));
+        }
+        if (!files.length) return;
+        const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        if (ios && navigator.canShare && navigator.canShare({ files })) {
+          try { await navigator.share({ files }); return; } catch (e) { if (e && e.name === 'AbortError') return; }
+        }
+        files.forEach((f, i) => setTimeout(() => downloadBlob(f, f.name), i * 400));
+        showToast(files.length > 1 ? `Saved ${files.length} photos to your gallery` : 'Saved to your gallery');
+      } catch (_) { showToast('Could not save the photo'); }
+    }
+
+    const pgv = { idx: 0, mode: 'edited', url: '', fromStore: false };
+    const pgvEl = (id) => document.getElementById(id);
+    const pgvDoc = () => state.docs.find((d) => d.id === activeRecordId);
+    const pgvSides = (doc) => ['front', 'back'].filter((k) => doc.idMeta && doc.idMeta[k]);
+    const pgvTotal = (doc) => (pgv.mode === 'original' && doc.kind === 'id') ? Math.max(1, pgvSides(doc).length) : Math.max(1, (doc.pages || []).length);
+
+    async function pgvSourceUrl(doc, idx) {
+      if (pgv.mode === 'edited') return { url: doc.pages[idx], fromStore: false };
+      if (doc.kind === 'id') {
+        const side = pgvSides(doc)[idx];
+        const u = side && await OrigStore.get(`${doc.id}:${side}`);
+        return { url: u || doc.pages[0], fromStore: !!u, label: side ? (side === 'front' ? 'Front' : 'Back') : '' };
+      }
+      const u = await OrigStore.get(`${doc.id}:${idx}`);
+      if (u) return { url: u, fromStore: true };
+      return { url: (doc.rawPages && doc.rawPages[idx]) || doc.pages[idx], fromStore: false };
+    }
+
+    async function pgvRender() {
+      const doc = pgvDoc(); if (!doc) return;
+      const total = pgvTotal(doc);
+      pgv.idx = Math.max(0, Math.min(pgv.idx, total - 1));
+      const token = pgv.token = (pgv.token || 0) + 1;
+      pgvEl('pgvModeEdited').classList.toggle('on', pgv.mode === 'edited');
+      pgvEl('pgvModeOrig').classList.toggle('on', pgv.mode === 'original');
+      pgvEl('pgvCount').textContent = `${pgv.idx + 1}/${total}`;
+      pgvEl('pgvTitle').textContent = doc.title;
+      pgvEl('pgvPrev').style.visibility = pgv.idx > 0 ? 'visible' : 'hidden';
+      pgvEl('pgvNext').style.visibility = pgv.idx < total - 1 ? 'visible' : 'hidden';
+      pgvEl('pgvStage').classList.remove('zoom');
+      pgvEl('pgvBusy').classList.add('on');
+      const src = await pgvSourceUrl(doc, pgv.idx);
+      if (token !== pgv.token) return;
+      pgv.url = src.url; pgv.fromStore = src.fromStore;
+      pgvEl('pgvImg').src = src.url || '';
+      pgvEl('pgvBusy').classList.remove('on');
+      const badge = pgvEl('pgvBadge');
+      if (pgv.mode === 'original') {
+        badge.textContent = (src.label ? src.label + ' · ' : '') + (src.fromStore ? 'Original photo (before crop & filters)' : 'Cropped, no filter (full original not stored)');
+        badge.classList.add('on');
+      } else badge.classList.remove('on');
+      pgvEl('pgvReedit').classList.toggle('on', pgv.mode === 'original');
+      pgvEl('pgvEdit').style.opacity = pgv.mode === 'original' ? '.45' : '1';
+    }
+
+    function ssOpenPageViewer(idx, mode) {
+      pgv.idx = idx || 0; pgv.mode = mode || 'edited';
+      pgvEl('pgViewer').classList.add('open');
+      pgvRender();
+    }
+    function pgvClose() {
+      pgvEl('pgViewer').classList.remove('open');
+      const doc = pgvDoc();
+      if (doc && pgv.mode === 'edited') activeRecordPageIdx = pgv.idx;
+      try { renderRecordPages(); } catch (_) {}
+    }
+    function pgvStep(d) {
+      const doc = pgvDoc(); if (!doc) return;
+      const n = pgv.idx + d;
+      if (n < 0 || n >= pgvTotal(doc)) return;
+      pgv.idx = n; pgvRender();
+    }
+    function pgvFileName(ext) {
+      const doc = pgvDoc();
+      return `${safeName(doc ? doc.title : 'page')}_${pgv.mode === 'original' ? 'original_' : ''}${pgv.idx + 1}.${ext}`;
+    }
+
+    pgvEl('pgvBack').addEventListener('click', pgvClose);
+    pgvEl('pgvPrev').addEventListener('click', () => pgvStep(-1));
+    pgvEl('pgvNext').addEventListener('click', () => pgvStep(1));
+    pgvEl('pgvModeEdited').addEventListener('click', () => { pgv.mode = 'edited'; pgvRender(); });
+    pgvEl('pgvModeOrig').addEventListener('click', () => { pgv.mode = 'original'; pgvRender(); });
+    pgvEl('pgvImg').addEventListener('dblclick', () => pgvEl('pgvStage').classList.toggle('zoom'));
+    (function () {
+      let x0 = null, y0 = 0;
+      const st = pgvEl('pgvStage');
+      st.addEventListener('touchstart', (e) => { if (e.touches.length === 1 && !st.classList.contains('zoom')) { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; } else x0 = null; }, { passive: true });
+      st.addEventListener('touchend', (e) => {
+        if (x0 === null) return;
+        const t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0;
+        x0 = null;
+        if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) pgvStep(dx < 0 ? 1 : -1);
+      }, { passive: true });
+    })();
+
+    pgvEl('pgvEdit').addEventListener('click', () => {
+      if (pgv.mode === 'original') { pgvEl('pgvReedit').click(); return; }
+      activeRecordPageIdx = pgv.idx;
+      pgvEl('pgViewer').classList.remove('open');
+      editActiveRecordPage();
+    });
+    pgvEl('pgvReedit').addEventListener('click', () => {
+      const doc = pgvDoc(); if (!doc) return;
+      if (doc.kind !== 'id') activeRecordPageIdx = pgv.idx;
+      pgvEl('pgViewer').classList.remove('open');
+      ssViewerEditOriginal();
+    });
+    pgvEl('pgvSave').addEventListener('click', () => { if (pgv.url) ssSaveToGallery([{ url: pgv.url, name: pgvFileName('jpg') }]); });
+    pgvEl('pgvShare').addEventListener('click', async () => {
+      if (!pgv.url) return;
+      try {
+        const b = await (await fetch(pgv.url)).blob();
+        const f = new File([b], pgvFileName('jpg'), { type: b.type || 'image/jpeg' });
+        if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f] }); return; }
+      } catch (e) { if (e && e.name === 'AbortError') return; }
+      ssSaveToGallery([{ url: pgv.url, name: pgvFileName('jpg') }]);
+    });
+    pgvEl('pgvWord').addEventListener('click', async () => {
+      const doc = pgvDoc(); if (!doc || !pgv.url) return;
+      ssProg.start('To Word');
+      try {
+        await ssProg.step('Reading text', 30);
+        let text = '';
+        if (window.Tesseract) {
+          try { const r = await window.Tesseract.recognize(pgv.url, 'eng'); text = ((r && r.data && r.data.text) || '').trim(); } catch (_) {}
+        }
+        await ssProg.step('Building Word file', 85);
+        const html = `<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word'><head><meta charset='utf-8'><title>${escapeHtml(doc.title)}</title></head><body style="font-family:Calibri,Arial,sans-serif;padding:24px;"><h2>${escapeHtml(doc.title)} — page ${pgv.idx + 1}</h2><pre style="white-space:pre-wrap;font-family:Calibri,Arial,sans-serif;font-size:14px;">${escapeHtml(text || '[Scanned Document Image]')}</pre><p><img src="${pgv.url}" style="max-width:560px;" /></p></body></html>`;
+        downloadBlob(new Blob(['\ufeff', html], { type: 'application/msword' }), pgvFileName('doc'));
+        showToast('Exported to Word (.doc)');
+      } finally { ssProg.end(); }
+    });
+
+    // Editor → quick look at the untouched original of the page being edited
+    document.getElementById('reOrigViewBtn').addEventListener('click', () => {
+      const doc = state.docs.find((d) => d.id === (reState.docId || activeRecordId));
+      if (!doc) return;
+      activeRecordId = doc.id;
+      ssOpenPageViewer(Math.min(reState.pageIdx || 0, Math.max(0, (doc.pages || []).length - 1)), 'original');
+    });
 
     requireUnlock();
     setTimeout(() => checkForUpdates(true), 4000);
