@@ -623,7 +623,7 @@
     .toast {
       position: fixed; bottom: 86px; left: 50%; transform: translateX(-50%);
       background: #10b981; color: #052e16; padding: 9px 16px; border-radius: 999px;
-      font-size: 0.8rem; font-weight: 800; z-index: 160; opacity: 0; pointer-events: none;
+      font-size: 0.8rem; font-weight: 800; z-index: 260; opacity: 0; pointer-events: none;
       transition: opacity .2s; max-width: calc(var(--phone-max) - 32px); text-align: center;
     }
     .toast.show { opacity: 1; }
@@ -950,6 +950,47 @@
       font-size: 0.98rem; font-weight: 800; color: #fff; letter-spacing: 0.01em;
     }
 
+
+    /* ---------- SmartScan upgrade: original editor, progress words, result sheet ---------- */
+    .ss-ed { position: fixed; inset: 0; max-width: var(--phone-max); margin: 0 auto; background: #0b0c0e; z-index: 200; display: none; flex-direction: column; }
+    .ss-ed.open { display: flex; }
+    .ss-ed-top { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+    .ss-ed-x { border: none; background: none; color: #fff; font-size: 1.3rem; cursor: pointer; padding: 4px 8px; }
+    .ss-ed-title { flex: 1; font-weight: 800; font-size: 0.95rem; color: #fff; }
+    .ss-ed-done { border: none; border-radius: 999px; padding: 8px 16px; background: #10b981; color: #052e16; font-weight: 900; cursor: pointer; }
+    .ss-ed-stage { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 8px; }
+    .ss-ed-stage canvas { touch-action: none; border-radius: 6px; max-width: 100%; max-height: 100%; }
+    .ss-ed-hint { text-align: center; font-size: 0.72rem; color: var(--muted); padding: 2px 12px 6px; }
+    .ss-ed-tools { display: flex; gap: 6px; overflow-x: auto; padding: 4px 10px; scrollbar-width: none; }
+    .ss-ed-tools::-webkit-scrollbar { display: none; }
+    .ss-ed-tools button { flex: 0 0 auto; border: 1px solid var(--border); background: #1b1e24; color: #e5e7eb; border-radius: 10px; padding: 8px 11px; font-size: 0.74rem; font-weight: 700; cursor: pointer; }
+    .ss-ed-tools button.active { background: #10b981; color: #052e16; border-color: #10b981; }
+    .ss-ed-sliders { display: grid; grid-template-columns: auto 1fr; gap: 6px 10px; align-items: center; padding: 8px 14px calc(12px + env(safe-area-inset-bottom)); font-size: 0.72rem; color: #cbd5e1; font-weight: 700; }
+    .ss-ed-sliders input { width: 100%; accent-color: #10b981; }
+    .ss-prog { position: fixed; inset: 0; z-index: 250; background: rgba(5,6,8,0.86); display: none; align-items: center; justify-content: center; padding: 22px; }
+    .ss-prog.open { display: flex; }
+    .ss-prog-card { width: 100%; max-width: 380px; background: #14171c; border: 1px solid var(--border); border-radius: 22px; padding: 22px 20px; color: #fff; }
+    .ss-prog-title { font-size: 0.78rem; font-weight: 800; color: #10b981; text-transform: uppercase; letter-spacing: 0.08em; }
+    .ss-prog-word { font-size: 1.35rem; font-weight: 800; margin: 8px 0 4px; min-height: 2.2em; line-height: 1.2; }
+    .ss-prog-word::after { content: ''; animation: ssdots 1.2s steps(1, end) infinite; }
+    @keyframes ssdots { 0% { content: ''; } 25% { content: '.'; } 50% { content: '..'; } 75% { content: '...'; } }
+    .ss-prog-detail { font-size: 0.76rem; color: var(--muted); min-height: 1.2em; margin-bottom: 10px; word-break: break-word; }
+    .ss-prog-bar { height: 8px; background: #262b33; border-radius: 99px; overflow: hidden; }
+    .ss-prog-bar i { display: block; height: 100%; width: 3%; background: linear-gradient(90deg, #10b981, #14b8a6); border-radius: 99px; transition: width 0.35s ease; }
+    .ss-prog-pct { text-align: right; font-size: 0.72rem; color: var(--muted); margin-top: 4px; font-weight: 700; }
+    .ss-prog-steps { list-style: none; max-height: 120px; overflow-y: auto; margin-top: 8px; font-size: 0.78rem; }
+    .ss-prog-steps li { padding: 2px 0; color: #9ca3af; }
+    .ss-prog-steps li.done::before { content: '✓ '; color: #10b981; font-weight: 900; }
+    .ss-prog-steps li.active { color: #fff; font-weight: 700; }
+    .ss-prog-steps li.active::before { content: '› '; color: #10b981; }
+    .ss-res { display: flex; gap: 12px; align-items: center; margin-bottom: 10px; }
+    .ss-res img { width: 64px; height: 84px; object-fit: cover; border-radius: 8px; background: #fff; }
+    .ss-res-t { font-weight: 800; font-size: 0.92rem; word-break: break-word; }
+    .ss-res-s { color: var(--muted); font-size: 0.76rem; margin-top: 3px; }
+    .ss-res-list { list-style: none; font-size: 0.74rem; color: #cbd5e1; margin: 0 0 12px; padding: 8px 10px; background: #1b1e24; border-radius: 10px; max-height: 150px; overflow-y: auto; }
+    .ss-res-list li { padding: 2px 0; word-break: break-all; }
+    .ss-make-now { margin: 4px 0 8px; padding: 11px; font-size: 0.9rem; }
+    .id-slot-actions { flex-wrap: wrap; }
   </style>
   <meta name="app-build" content="v10" />
   <script>try{if(localStorage.getItem('smartscan_pin'))document.documentElement.classList.add('locked');}catch(e){}</script>
@@ -958,6 +999,7 @@
 
   <!-- Hidden Native Camera & Gallery Inputs -->
   <input type="file" id="cameraCaptureInput" accept="image/*" capture="environment" style="display:none;" />
+  <input type="file" id="ssFeatureInput" accept="image/*,application/pdf,.pdf" multiple style="display:none;" />
   <input type="file" id="galleryImportInput" accept="image/*" multiple style="display:none;" />
   <input type="file" id="importFilesInput" accept="application/pdf,.pdf,image/*" multiple style="display:none;" />
   <input type="file" id="idCardFrontInput" accept="image/*" style="display:none;" />
@@ -1287,6 +1329,7 @@
 
     <div class="cam-bottom-deck">
       <div class="cam-mode-hint" id="camModeHint">Mode: Scan — Auto edge detection &amp; enhancement</div>
+      <button type="button" class="btn-make-it-now ss-make-now" id="camMakeNowBtn">Make it now — choose file</button>
 
       <!-- ID Cards Interactive Panel (Shown when mode === 'id-cards') -->
       <div class="cam-id-panel" id="camIdPanel">
@@ -1686,6 +1729,42 @@
     </div>
   </div>
 
+  <!-- ==================== ORIGINAL EDITOR ==================== -->
+  <div class="ss-ed" id="ssEd">
+    <div class="ss-ed-top">
+      <button type="button" class="ss-ed-x" id="ssEdCancel" title="Cancel">✕</button>
+      <div class="ss-ed-title" id="ssEdTitle">Edit original</div>
+      <button type="button" class="ss-ed-done" id="ssEdDone">Done ✓</button>
+    </div>
+    <div class="ss-ed-stage" id="ssEdStage"><canvas id="ssEdCanvas"></canvas></div>
+    <div class="ss-ed-hint">Drag the green corners (or edge dots) onto the paper edges</div>
+    <div class="ss-ed-tools">
+      <button type="button" id="ssEdAuto">⚡ Auto edges</button>
+      <button type="button" id="ssEdFull">⬚ Full page</button>
+      <button type="button" id="ssEdRotL">↺ Left</button>
+      <button type="button" id="ssEdRotR">↻ Right</button>
+      <button type="button" id="ssEdFlip">⇋ Flip</button>
+      <button type="button" id="ssEdPrev">👁 Preview</button>
+      <button type="button" id="ssEdReset">Reset</button>
+    </div>
+    <div class="ss-ed-sliders">
+      <span>Brightness</span><input type="range" id="ssEdBright" min="-60" max="60" value="0" />
+      <span>Contrast</span><input type="range" id="ssEdContrast" min="-60" max="60" value="0" />
+    </div>
+  </div>
+
+  <!-- ==================== PROGRESS (live step words) ==================== -->
+  <div class="ss-prog" id="ssProg">
+    <div class="ss-prog-card">
+      <div class="ss-prog-title" id="ssProgTitle">Processing</div>
+      <div class="ss-prog-word" id="ssProgWord">Starting</div>
+      <div class="ss-prog-detail" id="ssProgDetail"></div>
+      <div class="ss-prog-bar"><i id="ssProgBar"></i></div>
+      <div class="ss-prog-pct" id="ssProgPct">3%</div>
+      <ul class="ss-prog-steps" id="ssProgSteps"></ul>
+    </div>
+  </div>
+
   <div id="toast" class="toast"></div>
 
   <script>
@@ -1798,7 +1877,7 @@
      * Automatically detects the 4 corners [TL, TR, BR, BL] (normalized 0..1) of a bright/contrasting
      * document sheet on a darker or textured background (like a desk, carpet, or table).
      */
-    function detectDocumentCorners(img) {
+    function detectDocumentCornersBase(img) {
       const W = 320;
       const H = Math.max(96, Math.round(W * ((img.height || 1) / (img.width || 1))));
       const c = document.createElement('canvas');
@@ -2288,8 +2367,10 @@
         activeFilter: state.defaultFilter || 'magic',
         showEdgeOverlay: true,
         draggingCornerIdx: -1,
-        addTimestamp
+        addTimestamp,
+        mode: ssPendingMode || 'scan', origs: [], baseImg: null, params: null
       };
+      ssPendingMode = null;
 
       document.getElementById('studioTitleInput').value = `${titlePrefix} ${formatScanTimestamp(Date.now())}`;
       studioOverlay.classList.add('open');
@@ -2309,6 +2390,7 @@
         return;
       }
       studioSession.currentImg = img;
+      studioSession.baseImg = img; studioSession.params = null;
       // Automatically detect the 4 edges/corners of the document!
       studioSession.corners = detectDocumentCorners(img);
       studioSession.showEdgeOverlay = true;
@@ -2474,6 +2556,7 @@
     document.getElementById('stRotateBtn').addEventListener('click', async () => {
       if (!studioSession.currentImg) return;
       studioSession.currentImg = await rotateImage90CCW(studioSession.currentImg);
+      studioSession.baseImg = studioSession.currentImg; studioSession.params = null;
       studioSession.corners = detectDocumentCorners(studioSession.currentImg);
       drawStudioCanvas();
     });
@@ -2486,8 +2569,9 @@
       studioOverlay.classList.remove('open');
     });
 
-    async function commitCurrentStudioPageAndAdvance(saveAndClose = false) {
+    async function commitCurrentStudioPageAndAdvanceBase(saveAndClose = false) {
       if (!studioSession.currentImg) return;
+      await ssProg.step('Straightening & filtering page', 25);
       let finalUrl = warpAndFilterDocument(studioSession.currentImg, studioSession.corners, studioSession.activeFilter, 1350);
       const rawUrl = warpAndFilterDocument(studioSession.currentImg, studioSession.corners, 'original', 1350);
 
@@ -2524,6 +2608,7 @@
 
       studioSession.processedPages.push(finalUrl);
       studioSession.rawPages.push(rawUrl);
+      studioSession.origs.push({ url: ssImgToDataUrl(studioSession.baseImg || studioSession.currentImg, 2000, 0.88), params: studioSession.params || { rot: 0, flip: 0, bright: 0, contrast: 0 }, corners: studioSession.corners.map((c) => ({ x: c.x, y: c.y })) });
 
       const nextIdx = studioSession.currentIndex + 1;
       if (!saveAndClose && nextIdx < studioSession.filesQueue.length) {
@@ -2539,8 +2624,10 @@
         const remCorners = detectDocumentCorners(remImg);
         studioSession.processedPages.push(warpAndFilterDocument(remImg, remCorners, studioSession.activeFilter, 1350));
         studioSession.rawPages.push(warpAndFilterDocument(remImg, remCorners, 'original', 1350));
+        studioSession.origs.push({ url: ssImgToDataUrl(remImg, 2000, 0.88), params: { rot: 0, flip: 0, bright: 0, contrast: 0 }, corners: remCorners.map((c) => ({ x: c.x, y: c.y })) });
       }
 
+      await ssProg.step('Saving document', 50);
       const now = Date.now();
       const title = document.getElementById('studioTitleInput').value.trim() || `SmartScan ${formatScanTimestamp(now)}`;
       const newDoc = {
@@ -2558,7 +2645,7 @@
       renderAll();
       studioOverlay.classList.remove('open');
       showToast(`Saved "${title}" (${newDoc.pages.length} page${newDoc.pages.length > 1 ? 's' : ''})`);
-      openDocumentViewer(newDoc.id);
+      await ssAfterSave(newDoc, studioSession);
     }
 
     document.getElementById('studioSaveBtn').addEventListener('click', () => commitCurrentStudioPageAndAdvance(true));
@@ -3812,7 +3899,7 @@
     });
 
     document.getElementById('rvGridPagesBtn').addEventListener('click', () => toolReorder());
-    document.getElementById('rvMoreDotsBtn').addEventListener('click', openRecordMoreSheet);
+    document.getElementById('rvMoreDotsBtn').addEventListener('click', () => { openRecordMoreSheet(); ssInjectMoreTiles(); });
 
     document.getElementById('rvExtractTextBtn').addEventListener('click', async () => {
       const doc = state.docs.find(d => d.id === activeRecordId);
@@ -4080,6 +4167,8 @@
       if (shutterEl) shutterEl.style.visibility = isIdMode ? 'hidden' : 'visible';
       if (impImgEl) impImgEl.style.display = isIdMode ? 'none' : 'flex';
       if (impFileEl) impFileEl.style.display = isIdMode ? 'none' : 'flex';
+      const mkNow = document.getElementById('camMakeNowBtn');
+      if (mkNow) mkNow.style.display = (isIdMode || mode === 'scan-code' || mode === 'countcam') ? 'none' : 'block';
     }
 
     async function openCameraInterface(initialMode = 'scan') {
@@ -4172,6 +4261,7 @@
           const blob = await new Promise(res => c.toBlob(res, 'image/jpeg', 0.92));
           splitFiles.push(new File([blob], `Book_Page_${side + 1}.jpg`, { type: 'image/jpeg' }));
         }
+        ssPendingMode = 'book';
         await startStudioWithFiles(splitFiles, 'BookScan', false);
         return;
       }
@@ -4194,6 +4284,7 @@
         state.defaultFilter = 'enhance';
       }
 
+      ssPendingMode = mode;
       await startStudioWithFiles(files, prefix, isTimestamp);
 
       // Post-studio specialized follow-up actions
@@ -4293,12 +4384,10 @@
       document.getElementById('cameraCaptureInput').click();
     });
     document.getElementById('camImportImgBtn').addEventListener('click', () => {
-      closeCameraInterface();
-      document.getElementById('galleryImportInput').click();
+      document.getElementById('ssFeatureInput').click();
     });
     document.getElementById('camImportFileBtn').addEventListener('click', () => {
-      closeCameraInterface();
-      document.getElementById('importFilesInput').click();
+      document.getElementById('ssFeatureInput').click();
     });
 
     document.getElementById('camFlashBtn').addEventListener('click', async () => {
@@ -4381,8 +4470,8 @@
     });
 
     document.getElementById('camMakeIdNowBtn').addEventListener('click', () => {
-      closeCameraInterface();
-      openIdMaker();
+      camState.mode = 'id-cards';
+      document.getElementById('ssFeatureInput').click();
     });
 
     document.getElementById('camIdLearnMoreLink').addEventListener('click', (e) => {
@@ -4417,26 +4506,8 @@
         openCameraInterface('id-cards');
       } else if (feat === 'scan' || feat === 'book' || feat === 'timestamp' || feat === 'slides' || feat === 'whiteboard' || feat === 'id-photo' || feat === 'restore-photo' || feat === 'smart-erase' || feat === 'scan-code' || feat === 'countcam') {
         openCameraInterface(feat);
-      } else if (feat === 'to-word') {
-        if (state.docs.length) { closeCameraInterface(); toolToWord(); }
-        else openCameraInterface('to-word');
-      } else if (feat === 'to-excel') {
-        if (state.docs.length) { closeCameraInterface(); toolToExcel(); }
-        else openCameraInterface('to-excel');
-      } else if (feat === 'sign') {
-        if (state.docs.length) { closeCameraInterface(); toolSign(); }
-        else openCameraInterface('sign');
-      } else if (feat === 'extract-text' || feat === 'translate' || feat === 'incorrect-question' || feat === 'formula') {
-        if (state.docs.length) {
-          closeCameraInterface();
-          openDocumentViewer(state.docs[0].id);
-          setTimeout(() => {
-            const ocrBtn = document.getElementById('rvExtractTextBtn');
-            if (ocrBtn) ocrBtn.click();
-          }, 250);
-        } else {
-          openCameraInterface(feat);
-        }
+      } else if (feat === 'to-word' || feat === 'to-excel' || feat === 'sign' || feat === 'extract-text' || feat === 'translate' || feat === 'incorrect-question' || feat === 'formula') {
+        openCameraInterface(feat);
       } else if (feat === 'ai-chat') {
         closeCameraInterface();
         docModalTitle.textContent = 'AI Document Assistant';
@@ -4739,6 +4810,7 @@
           <div class="id-slot-actions">
             <button type="button" class="id-mini-btn" data-id-rot="${side}" ${item ? '' : 'disabled'}>↻ Rotate</button>
             <button type="button" class="id-mini-btn" data-id-pick="${side}">${item ? 'Retake' : 'Add'}</button>
+            <button type="button" class="id-mini-btn" data-id-edit="${side}" ${item && item.base ? '' : 'disabled'}>✎ Original</button>
           </div>
         </div>`;
       const ready = f && (cfg.sides === 1 || cfg.optional || b);
@@ -4751,7 +4823,7 @@
         <div class="id-slots" style="${cfg.sides === 1 ? 'grid-template-columns:1fr;max-width:260px;margin-left:auto;margin-right:auto;' : ''}">${slot('front', cfg.a, f)}${cfg.sides === 2 ? slot('back', cfg.b, b) : ''}</div>
         ${cfg.sides === 2 ? '<button type="button" class="btn-dark" id="idBothBtn">🖼️ Select both photos at once</button>' : ''}
         <div class="id-preview-wrap"><canvas id="idPreviewCanvas"></canvas></div>
-        <button type="button" class="btn-emerald" id="idSaveBtn" ${ready ? '' : 'disabled'}>Save A4 Page</button>
+        <button type="button" class="btn-emerald" id="idSaveBtn" ${ready ? '' : 'disabled'}>Make A4 + ZIP</button>
       `;
       ['front', 'back'].forEach((side) => {
         const item = idMaker[side];
@@ -4785,37 +4857,18 @@
           idRenderUI();
         });
       });
+      docModalBody.querySelectorAll('[data-id-edit]').forEach((el) => el.addEventListener('click', () => idEditOriginal(el.dataset.idEdit)));
       const both = docModalBody.querySelector('#idBothBtn');
       if (both) both.addEventListener('click', () => document.getElementById('idCardBothInput').click());
       docModalBody.querySelector('#idSaveBtn').addEventListener('click', idSaveSheet);
     }
 
-    function openIdMaker() {
-      idMaker = { front: null, back: null, busy: false };
+    function openIdMaker(prefill) {
+      idMaker = Object.assign({ front: null, back: null, busy: false }, prefill || {});
       idRenderUI();
       docModal.classList.add('open');
     }
 
-    async function idLoadSide(side, file) {
-      if (!file) return;
-      showToast('Detecting card edges…');
-      try {
-        const img = await readImageFile(file);
-        const det = detectCardCorners(img);
-        const corners = det.found ? det.corners : [
-          { x: 0.06, y: 0.06 }, { x: 0.94, y: 0.06 }, { x: 0.94, y: 0.94 }, { x: 0.06, y: 0.94 }
-        ];
-        const url = warpAndFilterDocument(img, corners, 'original', 1500);
-        const warped = await loadImageFromUrl(url);
-        // Back/front shot in portrait → turn it so the card lies flat (landscape)
-        idMaker[side] = { warped, rot: warped.height > warped.width ? 1 : 0 };
-        if (!det.found) showToast('Edges not clear — retake on a plain, contrasting surface');
-        else showToast(`${side === 'front' ? 'Front' : 'Back'} cropped ✓ — tap Rotate if upside down`);
-      } catch (err) {
-        showToast('Could not read that photo. Please try again.');
-      }
-      idRenderUI();
-    }
 
     document.getElementById('idCardFrontInput').addEventListener('change', async (e) => {
       const f = e.target.files && e.target.files[0]; e.target.value = '';
@@ -4835,26 +4888,6 @@
       if (files.length > 2) showToast('Only the first 2 photos were used (front, back)');
     });
 
-    function idSaveSheet() {
-      const cfg = ID_TYPES[idType];
-      if (!idMaker.front || (cfg.sides === 2 && !cfg.optional && !idMaker.back)) return;
-      const sheetUrl = idComposeSheet().toDataURL('image/jpeg', 0.9);
-      const now = Date.now();
-      const idDoc = {
-        id: 'doc_' + now,
-        title: `${ID_TYPES[idType].label.replace(/\s+/g, '_')}_${formatScanTimestamp(now)}`,
-        createdAt: now,
-        filter: 'original',
-        pages: [sheetUrl],
-        rawPages: [sheetUrl],
-        ocrText: ''
-      };
-      state.docs.unshift(idDoc);
-      saveState();
-      renderAll();
-      openDocumentViewer(idDoc.id);
-      showToast('A4 page saved');
-    }
 
     // =========================================================================
     // PDF TOOLS — merge, reorder, sign, page numbers, watermark, compress,
@@ -5707,6 +5740,740 @@
 
     document.querySelectorAll('.nav-btn[data-tab="me"]').forEach((b) => b.addEventListener('click', refreshSettingsLabels));
     refreshSettingsLabels();
+
+    // =========================================================================
+    // SMARTSCAN UPGRADE — file-first flow, original editor, accurate edges,
+    // live progress words, and ZIP export
+    // =========================================================================
+    let ssPendingMode = null;
+    const ssTick = () => new Promise((r) => { let done = false; const f = () => { if (!done) { done = true; r(); } }; requestAnimationFrame(() => setTimeout(f, 0)); setTimeout(f, 80); });
+
+    // ---------- originals storage (IndexedDB, keeps localStorage small) ----------
+    const OrigStore = (() => {
+      let dbp = null;
+      const open = () => dbp || (dbp = new Promise((res, rej) => {
+        try {
+          const r = indexedDB.open('smartscan_orig', 1);
+          r.onupgradeneeded = () => r.result.createObjectStore('o');
+          r.onsuccess = () => res(r.result);
+          r.onerror = () => rej(r.error);
+        } catch (e) { rej(e); }
+      }));
+      const tx = (mode, fn) => open().then((db) => new Promise((res, rej) => {
+        const t = db.transaction('o', mode);
+        const rq = fn(t.objectStore('o'));
+        t.oncomplete = () => res(rq ? rq.result : null);
+        t.onerror = () => rej(t.error);
+      })).catch(() => null);
+      return {
+        put: (k, v) => tx('readwrite', (s) => s.put(v, k)),
+        get: (k) => tx('readonly', (s) => s.get(k)),
+        del: (k) => tx('readwrite', (s) => s.delete(k))
+      };
+    })();
+
+    function ssImgToDataUrl(img, maxDim, q) {
+      const w0 = img.naturalWidth || img.width, h0 = img.naturalHeight || img.height;
+      const k = Math.min(1, (maxDim || 2000) / Math.max(w0, h0));
+      const c = document.createElement('canvas');
+      c.width = Math.round(w0 * k); c.height = Math.round(h0 * k);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      return c.toDataURL('image/jpeg', q || 0.88);
+    }
+
+    // ---------- progress overlay with live step words ----------
+    const ssProg = (() => {
+      const $ = (id) => document.getElementById(id);
+      let steps = [];
+      const paint = () => {
+        $('ssProgSteps').innerHTML = steps.map((s, i) =>
+          `<li class="${i === steps.length - 1 ? 'active' : 'done'}">${escapeHtml(s)}</li>`).join('');
+        const box = $('ssProgSteps'); box.scrollTop = box.scrollHeight;
+      };
+      return {
+        start(title) {
+          steps = [];
+          $('ssProgTitle').textContent = title || 'Processing';
+          $('ssProgWord').textContent = 'Starting';
+          $('ssProgDetail').textContent = '';
+          $('ssProgBar').style.width = '3%';
+          $('ssProgPct').textContent = '3%';
+          $('ssProgSteps').innerHTML = '';
+          $('ssProg').classList.add('open');
+        },
+        async step(word, pct) {
+          steps.push(word);
+          $('ssProgWord').textContent = word;
+          $('ssProgDetail').textContent = '';
+          if (typeof pct === 'number') { $('ssProgBar').style.width = pct + '%'; $('ssProgPct').textContent = Math.round(pct) + '%'; }
+          paint();
+          await ssTick();
+        },
+        pct(p) { $('ssProgBar').style.width = p + '%'; $('ssProgPct').textContent = Math.round(p) + '%'; },
+        detail(t) { $('ssProgDetail').textContent = t || ''; },
+        end() { $('ssProg').classList.remove('open'); }
+      };
+    })();
+
+    // ---------- ZIP writer (stored, no dependencies, works offline) ----------
+    const SS_CRC = (() => {
+      const t = new Uint32Array(256);
+      for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; }
+      return t;
+    })();
+    function ssCrc32(u8) { let c = 0xFFFFFFFF; for (let i = 0; i < u8.length; i++) c = SS_CRC[(c ^ u8[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+
+    function ssZipBlob(entries) {
+      const enc = new TextEncoder();
+      const parts = [], central = [];
+      let offset = 0, cdSize = 0;
+      const now = new Date();
+      const dosTime = (now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1);
+      const dosDate = ((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate();
+      entries.forEach((e) => {
+        const name = enc.encode(e.name), crc = ssCrc32(e.data), size = e.data.length;
+        const lh = new DataView(new ArrayBuffer(30));
+        lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, 0x0800, true); lh.setUint16(8, 0, true);
+        lh.setUint16(10, dosTime, true); lh.setUint16(12, dosDate, true); lh.setUint32(14, crc, true);
+        lh.setUint32(18, size, true); lh.setUint32(22, size, true); lh.setUint16(26, name.length, true); lh.setUint16(28, 0, true);
+        parts.push(lh.buffer, name, e.data);
+        const ch = new DataView(new ArrayBuffer(46));
+        ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true); ch.setUint16(8, 0x0800, true);
+        ch.setUint16(10, 0, true); ch.setUint16(12, dosTime, true); ch.setUint16(14, dosDate, true); ch.setUint32(16, crc, true);
+        ch.setUint32(20, size, true); ch.setUint32(24, size, true); ch.setUint16(28, name.length, true);
+        ch.setUint16(30, 0, true); ch.setUint16(32, 0, true); ch.setUint16(34, 0, true); ch.setUint16(36, 0, true);
+        ch.setUint32(38, 0, true); ch.setUint32(42, offset, true);
+        central.push(ch.buffer, name);
+        cdSize += 46 + name.length;
+        offset += 30 + name.length + size;
+      });
+      const end = new DataView(new ArrayBuffer(22));
+      end.setUint32(0, 0x06054b50, true); end.setUint16(8, entries.length, true); end.setUint16(10, entries.length, true);
+      end.setUint32(12, cdSize, true); end.setUint32(16, offset, true);
+      return new Blob([...parts, ...central, end.buffer], { type: 'application/zip' });
+    }
+
+    async function ssSpecToU8(s) {
+      if (s.u8) return s.u8;
+      if (s.text != null) return new TextEncoder().encode(s.text);
+      if (s.blob) return new Uint8Array(await s.blob.arrayBuffer());
+      if (s.url) { const r = await fetch(s.url); return new Uint8Array(await r.arrayBuffer()); }
+      return new Uint8Array(0);
+    }
+    // specs: [{name, url|text|blob|u8}] → { blob, names }
+    async function ssZipFromSpecs(specs) {
+      const used = new Set(), entries = [];
+      for (const s of specs) {
+        let n = s.name, i = 1;
+        while (used.has(n)) { n = s.name.replace(/(\.[^.]*)?$/, `_${++i}$1`); }
+        used.add(n);
+        entries.push({ name: n, data: await ssSpecToU8(s) });
+      }
+      return { blob: ssZipBlob(entries), names: entries.map((e) => e.name) };
+    }
+
+    function ssPdfSpec(pages, name) {
+      try {
+        const pdf = makePdf(pages);
+        return { name, u8: new Uint8Array(pdf.output('arraybuffer')) };
+      } catch (_) { return null; }
+    }
+
+    function ssShowResult(doc, zip, zipName, names, opts) {
+      opts = opts || {};
+      docModalTitle.textContent = 'Ready ✓';
+      docModalBody.innerHTML = `
+        <div class="ss-res">
+          <img src="${doc.pages[0]}" alt="" />
+          <div>
+            <div class="ss-res-t">${escapeHtml(doc.title)}</div>
+            <div class="ss-res-s">${doc.pages.length} page${doc.pages.length === 1 ? '' : 's'} · ZIP ${fmtSize(zip.size)}</div>
+          </div>
+        </div>
+        <ul class="ss-res-list">${names.slice(0, 12).map((n) => `<li>${escapeHtml(n)}</li>`).join('')}${names.length > 12 ? `<li>+ ${names.length - 12} more</li>` : ''}</ul>
+        <button type="button" class="btn-emerald" id="ssResZip">⬇ Download ZIP</button>
+        <button type="button" class="btn-dark" id="ssResOpen" style="margin-top:8px;">Open document${opts.sign ? ' & sign' : ''}</button>`;
+      docModalBody.querySelector('#ssResZip').addEventListener('click', () => { downloadBlob(zip, zipName); showToast('ZIP saved'); });
+      docModalBody.querySelector('#ssResOpen').addEventListener('click', () => { docModal.classList.remove('open'); openDocumentViewer(doc.id); });
+      docModal.classList.add('open');
+    }
+
+    // ---------- OCR helpers (text-type features) ----------
+    const SS_TEXT_MODES = { 'extract-text': 'txt', 'translate': 'txt', 'formula': 'txt', 'incorrect-question': 'txt', 'to-word': 'doc', 'to-excel': 'csv' };
+
+    async function ssOcrPages(doc) {
+      if (!window.Tesseract) { showToast('Text engine not loaded — check connection'); return null; }
+      const out = [];
+      for (let i = 0; i < doc.pages.length; i++) {
+        await ssProg.step(`Reading words — page ${i + 1} of ${doc.pages.length}`, 35 + (40 * i) / doc.pages.length);
+        try {
+          const res = await window.Tesseract.recognize(doc.pages[i], 'eng', {
+            logger: (m) => { if (m && m.status === 'recognizing text') ssProg.detail(`Recognizing ${Math.round(m.progress * 100)}%`); }
+          });
+          const t = ((res && res.data && res.data.text) || '').trim();
+          out.push(t);
+          ssProg.detail(t ? '“' + t.replace(/\s+/g, ' ').slice(0, 70) + '…”' : 'No readable text on this page');
+          await ssTick();
+        } catch (_) { out.push(''); }
+      }
+      return out;
+    }
+
+    function ssTextSpecs(doc, mode, texts) {
+      const base = safeName(doc.title);
+      const specs = [{ name: `text/${base}.txt`, text: texts.map((t, i) => `--- Page ${i + 1} ---\n${t}`).join('\n\n') }];
+      const kind = SS_TEXT_MODES[mode];
+      if (kind === 'doc') {
+        const html = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"></head><body>' +
+          texts.map((t) => '<p>' + escapeHtml(t).replace(/\n/g, '<br>') + '</p>').join('<br clear="all" style="page-break-before:always">') + '</body></html>';
+        specs.push({ name: `${base}.doc`, text: html });
+      }
+      if (kind === 'csv') {
+        const q = (v) => '"' + String(v).replace(/"/g, '""') + '"';
+        const rows = [];
+        texts.forEach((t) => t.split(/\n+/).forEach((line) => { if (line.trim()) rows.push(line.trim().split(/\t| {2,}/).map(q).join(',')); }));
+        specs.push({ name: `${base}.csv`, text: '\ufeff' + rows.join('\r\n') });
+      }
+      return specs;
+    }
+
+    // ---------- build ZIP for any saved document ----------
+    async function ssBuildDocZip(doc, mode, preTexts) {
+      const specs = [];
+      const base = safeName(doc.title);
+      await ssProg.step('Collecting pages', 20);
+      doc.pages.forEach((p, i) => specs.push({ name: `pages/${base}_page_${String(i + 1).padStart(2, '0')}.jpg`, url: p }));
+      await ssProg.step('Adding original photos', 40);
+      if (doc.kind === 'id') {
+        for (const side of ['front', 'back']) {
+          const o = await OrigStore.get(`${doc.id}:${side}`);
+          if (o) specs.push({ name: `originals/${side}_original.jpg`, url: o });
+        }
+      } else {
+        for (let i = 0; i < doc.pages.length; i++) {
+          const o = await OrigStore.get(`${doc.id}:${i}`);
+          if (o) specs.push({ name: `originals/${base}_original_${String(i + 1).padStart(2, '0')}.jpg`, url: o });
+        }
+      }
+      if (SS_TEXT_MODES[mode]) {
+        const texts = preTexts || await ssOcrPages(doc);
+        if (texts) { doc.ocrText = texts.join('\n\n'); ssTextSpecs(doc, mode, texts).forEach((s) => specs.push(s)); }
+      } else if (doc.ocrText) {
+        specs.push({ name: `text/${base}.txt`, text: doc.ocrText });
+      }
+      await ssProg.step('Building PDF', 80);
+      const pdf = ssPdfSpec(doc.pages, `${base}.pdf`);
+      if (pdf) specs.unshift(pdf);
+      await ssProg.step('Packing ZIP file', 92);
+      return ssZipFromSpecs(specs);
+    }
+
+    async function ssDownloadZipForDoc(doc) {
+      ssProg.start('Creating ZIP');
+      try {
+        const z = await ssBuildDocZip(doc, doc.kind === 'id' ? 'scan' : 'scan');
+        ssProg.end();
+        downloadBlob(z.blob, `${safeName(doc.title)}.zip`);
+        showToast(`ZIP ready (${fmtSize(z.blob.size)})`);
+      } catch (e) { ssProg.end(); showToast('Could not build ZIP'); }
+    }
+
+    // =========================================================================
+    // ACCURATE PAPER-EDGE DETECTION — coarse blob result refined at higher
+    // resolution with per-side gradient snapping + RANSAC line fits
+    // =========================================================================
+    function ssRefineCorners(img, norm) {
+      if (!norm || norm.length !== 4) return norm;
+      if (Math.abs(norm[0].x - 0.08) < 1e-3 && Math.abs(norm[0].y - 0.08) < 1e-3 && Math.abs(norm[2].x - 0.92) < 1e-3) return norm; // fallback rect, nothing found
+      const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
+      const k = Math.min(1, 900 / Math.max(iw, ih));
+      const W = Math.max(48, Math.round(iw * k)), H = Math.max(48, Math.round(ih * k));
+      const c = document.createElement('canvas'); c.width = W; c.height = H;
+      const ctx = c.getContext('2d'); ctx.drawImage(img, 0, 0, W, H);
+      const d = ctx.getImageData(0, 0, W, H).data;
+      let g = new Float32Array(W * H);
+      for (let i = 0; i < W * H; i++) g[i] = 0.299 * d[i * 4] + 0.587 * d[i * 4 + 1] + 0.114 * d[i * 4 + 2];
+      const bl = new Float32Array(W * H);
+      for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) {
+        const i = y * W + x;
+        bl[i] = (g[i - W - 1] + g[i - W] + g[i - W + 1] + g[i - 1] + g[i] + g[i + 1] + g[i + W - 1] + g[i + W] + g[i + W + 1]) / 9;
+      }
+      g = bl;
+      const grad = (x, y) => {
+        x = Math.round(x); y = Math.round(y);
+        if (x < 2 || y < 2 || x >= W - 2 || y >= H - 2) return null;
+        const i = y * W + x;
+        const gx = (g[i - W + 1] + 2 * g[i + 1] + g[i + W + 1]) - (g[i - W - 1] + 2 * g[i - 1] + g[i + W - 1]);
+        const gy = (g[i + W - 1] + 2 * g[i + W] + g[i + W + 1]) - (g[i - W - 1] + 2 * g[i - W] + g[i - W + 1]);
+        return [gx, gy];
+      };
+      const P = norm.map((p) => [p.x * W, p.y * H]);
+      const band = Math.max(5, Math.min(W, H) * 0.035);
+      const lineThrough = (a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1; return { x: a[0], y: a[1], dx: dx / l, dy: dy / l }; };
+      const distTo = (L, p) => Math.abs((p[0] - L.x) * -L.dy + (p[1] - L.y) * L.dx);
+      let failed = 0;
+
+      const fitSide = (A, B) => {
+        const dx = B[0] - A[0], dy = B[1] - A[1], len = Math.hypot(dx, dy) || 1;
+        const ux = dx / len, uy = dy / len, nx = -uy, ny = ux;
+        const n = Math.max(20, Math.min(90, Math.round(len / 5)));
+        const cand = [];
+        for (let s = 0; s <= n; s++) {
+          const t = 0.08 + (0.84 * s) / n;
+          const bx = A[0] + dx * t, by = A[1] + dy * t;
+          let best = 0, bp = null;
+          for (let off = -band; off <= band; off += 1) {
+            const px = bx + nx * off, py = by + ny * off;
+            let sum = 0, cnt = 0;
+            for (let j = -1; j <= 1; j++) {
+              const gg = grad(px + ux * j * 1.5, py + uy * j * 1.5);
+              if (gg) { sum += Math.abs(gg[0] * nx + gg[1] * ny); cnt++; }
+            }
+            if (!cnt) continue;
+            const v = (sum / cnt) * (1 - Math.abs(off) / (band * 1.5));
+            if (v > best) { best = v; bp = [px, py]; }
+          }
+          if (bp && best > 40) cand.push({ p: bp, v: best });
+        }
+        if (cand.length < 8) { failed++; return lineThrough(A, B); }
+        const sorted = cand.map((q) => q.v).sort((a, b) => a - b);
+        const thr = sorted[sorted.length >> 1] * 0.5;
+        const pts = cand.filter((q) => q.v >= thr).map((q) => q.p);
+        if (pts.length < 8) { failed++; return lineThrough(A, B); }
+        let bestIn = [], bestN = 0;
+        for (let it = 0; it < 90; it++) {
+          const a = pts[(Math.random() * pts.length) | 0], b = pts[(Math.random() * pts.length) | 0];
+          if (Math.hypot(a[0] - b[0], a[1] - b[1]) < len * 0.25) continue;
+          const L = lineThrough(a, b);
+          const inl = pts.filter((p) => distTo(L, p) < 1.7);
+          if (inl.length > bestN) { bestN = inl.length; bestIn = inl; }
+        }
+        if (bestN < Math.max(8, pts.length * 0.4)) { failed++; return lineThrough(A, B); }
+        let sel = bestIn, L = null;
+        for (let it = 0; it < 2; it++) {
+          let mx = 0, my = 0; sel.forEach((p) => { mx += p[0]; my += p[1]; }); mx /= sel.length; my /= sel.length;
+          let sxx = 0, sxy = 0, syy = 0;
+          sel.forEach((p) => { const a = p[0] - mx, b = p[1] - my; sxx += a * a; sxy += a * b; syy += b * b; });
+          const ang = 0.5 * Math.atan2(2 * sxy, sxx - syy);
+          L = { x: mx, y: my, dx: Math.cos(ang), dy: Math.sin(ang) };
+          const tight = pts.filter((p) => distTo(L, p) < 1.2);
+          if (tight.length >= 8) sel = tight;
+        }
+        return L;
+      };
+
+      const inter = (L1, L2) => {
+        const det = L1.dx * -L2.dy - L1.dy * -L2.dx;
+        if (Math.abs(det) < 1e-6) return null;
+        const rx = L2.x - L1.x, ry = L2.y - L1.y;
+        const t = (rx * -L2.dy - ry * -L2.dx) / det;
+        return [L1.x + L1.dx * t, L1.y + L1.dy * t];
+      };
+      const top = fitSide(P[0], P[1]), right = fitSide(P[1], P[2]), bottom = fitSide(P[2], P[3]), left = fitSide(P[3], P[0]);
+      if (failed >= 3) return norm;
+      const q = [inter(left, top), inter(top, right), inter(right, bottom), inter(bottom, left)];
+      if (q.some((p) => !p)) return norm;
+      if (!q.every((p, i) => Math.hypot(p[0] - P[i][0], p[1] - P[i][1]) < band * 3)) return norm;
+      const cr = (a, b, c) => (b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0]);
+      const sg = [cr(q[0], q[1], q[2]), cr(q[1], q[2], q[3]), cr(q[2], q[3], q[0]), cr(q[3], q[0], q[1])];
+      if (!(sg.every((v) => v > 0) || sg.every((v) => v < 0))) return norm;
+      const area = (pp) => { let a = 0; for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; a += pp[i][0] * pp[j][1] - pp[j][0] * pp[i][1]; } return Math.abs(a) / 2; };
+      const ratio = area(q) / Math.max(1, area(P));
+      if (ratio < 0.85 || ratio > 1.15) return norm;
+      const cl = (v) => Math.min(0.997, Math.max(0.003, v));
+      return q.map((p) => ({ x: cl(p[0] / W), y: cl(p[1] / H) }));
+    }
+
+    function detectDocumentCorners(img) {
+      const base = detectDocumentCornersBase(img);
+      try { return ssRefineCorners(img, base); } catch (_) { return base; }
+    }
+
+    // =========================================================================
+    // ORIGINAL EDITOR — edit the untouched photo BEFORE crop (corners, rotate,
+    // flip, brightness, contrast), reusable from every place
+    // =========================================================================
+    function ssApplyParams(img, p, maxDim) {
+      const sw = img.naturalWidth || img.width, sh = img.naturalHeight || img.height;
+      const k = Math.min(1, maxDim / Math.max(sw, sh));
+      const w = Math.round(sw * k), h = Math.round(sh * k);
+      const odd = p.rot % 2 === 1;
+      const c = document.createElement('canvas');
+      c.width = odd ? h : w; c.height = odd ? w : h;
+      const x = c.getContext('2d');
+      x.translate(c.width / 2, c.height / 2);
+      x.rotate((p.rot * Math.PI) / 2);
+      if (p.flip) x.scale(-1, 1);
+      x.drawImage(img, -w / 2, -h / 2, w, h);
+      if (p.bright || p.contrast) {
+        const cf = (259 * (p.contrast + 255)) / (255 * (259 - p.contrast));
+        const lut = new Uint8ClampedArray(256);
+        for (let i = 0; i < 256; i++) lut[i] = (i - 128) * cf + 128 + p.bright * 2.55;
+        const id = x.getImageData(0, 0, c.width, c.height), d = id.data;
+        for (let i = 0; i < d.length; i += 4) { d[i] = lut[d[i]]; d[i + 1] = lut[d[i + 1]]; d[i + 2] = lut[d[i + 2]]; }
+        x.putImageData(id, 0, 0);
+      }
+      return c;
+    }
+
+    let ssEdS = null;
+    function ssEditOriginal(o) {
+      return new Promise((resolve) => {
+        const s = ssEdS = {
+          base: o.img,
+          params: Object.assign({ rot: 0, flip: 0, bright: 0, contrast: 0 }, o.params || {}),
+          corners: null, init: o.corners || null, drag: -1, last: null,
+          work: null, preview: false, prevImg: null, k: 1, cw: 0, ch: 0, resolve
+        };
+        document.getElementById('ssEdTitle').textContent = o.title || 'Edit original';
+        document.getElementById('ssEdBright').value = s.params.bright;
+        document.getElementById('ssEdContrast').value = s.params.contrast;
+        document.getElementById('ssEdPrev').classList.remove('active');
+        document.getElementById('ssEd').classList.add('open');
+        ssEdRebuild(true);
+      });
+    }
+    function ssEdRebuild(geom) {
+      const s = ssEdS; if (!s) return;
+      s.work = ssApplyParams(s.base, s.params, 1200);
+      if (geom || !s.corners) {
+        s.corners = (s.init && s.init.length === 4) ? s.init.map((c) => ({ x: c.x, y: c.y })) : detectDocumentCorners(s.work);
+        s.init = null;
+      }
+      ssEdDraw();
+    }
+    async function ssEdDraw() {
+      const s = ssEdS; if (!s) return;
+      const stage = document.getElementById('ssEdStage'), cv = document.getElementById('ssEdCanvas');
+      const maxW = Math.max(200, stage.clientWidth - 16), maxH = Math.max(200, stage.clientHeight - 16);
+      let src = s.work;
+      if (s.preview) {
+        try { src = s.prevImg = await loadImageFromUrl(warpAndFilterDocument(s.work, s.corners, 'original', 900)); } catch (_) { src = s.work; }
+      }
+      const w = src.naturalWidth || src.width, h = src.naturalHeight || src.height;
+      const k = Math.min(maxW / w, maxH / h);
+      const cw = Math.round(w * k), ch = Math.round(h * k);
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      cv.width = cw * dpr; cv.height = ch * dpr; cv.style.width = cw + 'px'; cv.style.height = ch + 'px';
+      const x = cv.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0);
+      x.drawImage(src, 0, 0, cw, ch);
+      if (s.preview) return;
+      s.k = k; s.cw = cw; s.ch = ch;
+      const pts = s.corners.map((c) => [c.x * cw, c.y * ch]);
+      x.save();
+      x.beginPath(); x.rect(0, 0, cw, ch);
+      x.moveTo(pts[0][0], pts[0][1]); pts.slice(1).forEach((p) => x.lineTo(p[0], p[1])); x.closePath();
+      x.fillStyle = 'rgba(0,0,0,0.55)'; x.fill('evenodd');
+      x.restore();
+      x.beginPath(); x.moveTo(pts[0][0], pts[0][1]); pts.slice(1).forEach((p) => x.lineTo(p[0], p[1])); x.closePath();
+      x.strokeStyle = '#10b981'; x.lineWidth = 2.5; x.stroke();
+      for (let i = 0; i < 4; i++) {
+        const a = pts[i], b = pts[(i + 1) % 4];
+        x.beginPath(); x.arc((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, 7, 0, 7);
+        x.fillStyle = '#10b981'; x.fill(); x.strokeStyle = '#fff'; x.lineWidth = 1.5; x.stroke();
+      }
+      pts.forEach((p, i) => {
+        x.beginPath(); x.arc(p[0], p[1], s.drag === i ? 14 : 11, 0, 7);
+        x.fillStyle = 'rgba(255,255,255,0.92)'; x.fill(); x.strokeStyle = '#10b981'; x.lineWidth = 3; x.stroke();
+      });
+      if (s.drag >= 0 && s.drag < 4) { // magnifier loupe
+        const p = pts[s.drag], R = 58, Z = 3;
+        let lx = Math.min(cw - R, Math.max(R, p[0])), ly = p[1] - 100 > R ? p[1] - 100 : p[1] + 100;
+        ly = Math.min(ch - R, Math.max(R, ly));
+        const sw = (2 * R) / (Z * k), sx = p[0] / k - sw / 2, sy = p[1] / k - sw / 2;
+        x.save(); x.beginPath(); x.arc(lx, ly, R, 0, 7); x.clip();
+        x.fillStyle = '#000'; x.fillRect(lx - R, ly - R, 2 * R, 2 * R);
+        x.drawImage(s.work, sx, sy, sw, sw, lx - R, ly - R, 2 * R, 2 * R);
+        x.strokeStyle = 'rgba(16,185,129,0.9)'; x.lineWidth = 1;
+        x.beginPath(); x.moveTo(lx - R, ly); x.lineTo(lx + R, ly); x.moveTo(lx, ly - R); x.lineTo(lx, ly + R); x.stroke();
+        x.restore();
+        x.beginPath(); x.arc(lx, ly, R, 0, 7); x.strokeStyle = '#fff'; x.lineWidth = 3; x.stroke();
+      }
+    }
+    (function ssEdWire() {
+      const cv = document.getElementById('ssEdCanvas');
+      const pos = (e) => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+      cv.addEventListener('pointerdown', (e) => {
+        const s = ssEdS; if (!s || s.preview) return;
+        const [px, py] = pos(e);
+        let best = -1, bd = 34;
+        for (let i = 0; i < 8; i++) {
+          let hx, hy;
+          if (i < 4) { hx = s.corners[i].x * s.cw; hy = s.corners[i].y * s.ch; }
+          else { const a = s.corners[i - 4], b = s.corners[(i - 3) % 4]; hx = ((a.x + b.x) / 2) * s.cw; hy = ((a.y + b.y) / 2) * s.ch; }
+          const dd = Math.hypot(hx - px, hy - py) + (i >= 4 ? 6 : 0);
+          if (dd < bd) { bd = dd; best = i; }
+        }
+        if (best < 0) return;
+        s.drag = best; s.last = [px, py];
+        cv.setPointerCapture(e.pointerId); e.preventDefault(); ssEdDraw();
+      });
+      cv.addEventListener('pointermove', (e) => {
+        const s = ssEdS; if (!s || s.drag < 0) return;
+        const [px, py] = pos(e);
+        const cl = (v) => Math.min(0.998, Math.max(0.002, v));
+        if (s.drag < 4) { s.corners[s.drag] = { x: cl(px / s.cw), y: cl(py / s.ch) }; }
+        else {
+          const dx = (px - s.last[0]) / s.cw, dy = (py - s.last[1]) / s.ch;
+          [s.drag - 4, (s.drag - 3) % 4].forEach((i) => { s.corners[i] = { x: cl(s.corners[i].x + dx), y: cl(s.corners[i].y + dy) }; });
+        }
+        s.last = [px, py]; ssEdDraw();
+      });
+      const up = () => { const s = ssEdS; if (s && s.drag >= 0) { s.drag = -1; ssEdDraw(); } };
+      cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+
+      const on = (id, fn) => document.getElementById(id).addEventListener('click', fn);
+      on('ssEdAuto', () => { const s = ssEdS; s.corners = detectDocumentCorners(s.work); s.preview = false; document.getElementById('ssEdPrev').classList.remove('active'); ssEdDraw(); showToast('Edges re-detected'); });
+      on('ssEdFull', () => { const s = ssEdS; s.corners = [{ x: .02, y: .02 }, { x: .98, y: .02 }, { x: .98, y: .98 }, { x: .02, y: .98 }]; s.preview = false; ssEdDraw(); });
+      on('ssEdRotL', () => { const s = ssEdS; s.params.rot = (s.params.rot + 3) % 4; ssEdRebuild(true); });
+      on('ssEdRotR', () => { const s = ssEdS; s.params.rot = (s.params.rot + 1) % 4; ssEdRebuild(true); });
+      on('ssEdFlip', () => { const s = ssEdS; s.params.flip ^= 1; ssEdRebuild(true); });
+      on('ssEdReset', () => {
+        const s = ssEdS; s.params = { rot: 0, flip: 0, bright: 0, contrast: 0 };
+        document.getElementById('ssEdBright').value = 0; document.getElementById('ssEdContrast').value = 0;
+        s.preview = false; document.getElementById('ssEdPrev').classList.remove('active'); ssEdRebuild(true);
+      });
+      on('ssEdPrev', () => { const s = ssEdS; s.preview = !s.preview; document.getElementById('ssEdPrev').classList.toggle('active', s.preview); ssEdDraw(); });
+      let raf = 0;
+      const slide = () => { const s = ssEdS; if (!s) return; s.params.bright = +document.getElementById('ssEdBright').value; s.params.contrast = +document.getElementById('ssEdContrast').value; cancelAnimationFrame(raf); raf = requestAnimationFrame(() => ssEdRebuild(false)); };
+      document.getElementById('ssEdBright').addEventListener('input', slide);
+      document.getElementById('ssEdContrast').addEventListener('input', slide);
+      const close = (val) => { const s = ssEdS; ssEdS = null; document.getElementById('ssEd').classList.remove('open'); if (s) s.resolve(val); };
+      on('ssEdCancel', () => close(null));
+      on('ssEdDone', async () => {
+        const s = ssEdS; if (!s) return;
+        const full = ssApplyParams(s.base, s.params, 2400);
+        const img = await loadImageFromUrl(full.toDataURL('image/jpeg', 0.92));
+        close({ img, corners: s.corners.map((c) => ({ x: c.x, y: c.y })), params: Object.assign({}, s.params) });
+      });
+      window.addEventListener('resize', () => { if (ssEdS) ssEdDraw(); });
+    })();
+
+    // ---------- Edit original inside the studio ----------
+    async function ssStudioEditOriginal() {
+      const s = studioSession; if (!s.currentImg) return;
+      const r = await ssEditOriginal({ img: s.baseImg || s.currentImg, params: s.params, corners: s.corners, title: 'Edit original photo' });
+      if (!r) return;
+      if (!s.baseImg) s.baseImg = s.currentImg;
+      s.currentImg = r.img; s.corners = r.corners; s.params = r.params;
+      s.showEdgeOverlay = true;
+      document.getElementById('stCropModeLbl').textContent = 'Apply Crop';
+      refreshFilterThumbs(); drawStudioCanvas();
+    }
+    (function () {
+      const rot = document.getElementById('stRotateBtn');
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'st-tool-btn'; b.id = 'stEditOrigBtn';
+      b.innerHTML = '<span style="font-size:1.1rem;">✎</span><span>Original</span>';
+      rot.parentNode.insertBefore(b, rot);
+      b.addEventListener('click', ssStudioEditOriginal);
+    })();
+
+    // ---------- Studio save with progress words + ZIP ----------
+    async function commitCurrentStudioPageAndAdvance(saveAndClose = false) {
+      ssProg.start(saveAndClose ? 'Processing your scan' : 'Processing page');
+      try { await commitCurrentStudioPageAndAdvanceBase(saveAndClose); }
+      catch (e) { console.error(e); showToast('Something went wrong — please try again'); }
+      finally { ssProg.end(); }
+    }
+
+    async function ssAfterSave(doc, sess) {
+      const mode = (sess && sess.mode) || 'scan';
+      await ssProg.step('Saving original photos', 55);
+      const metas = [];
+      for (let i = 0; i < (sess.origs || []).length; i++) {
+        const o = sess.origs[i];
+        await OrigStore.put(`${doc.id}:${i}`, o.url);
+        metas.push({ params: o.params, corners: o.corners });
+      }
+      doc.origMeta = metas; doc.hasOrig = true; saveState();
+      const z = await ssBuildDocZip(doc, mode);
+      saveState(); renderAll();
+      await ssProg.step('Done', 100);
+      ssProg.end();
+      ssShowResult(doc, z.blob, `${safeName(doc.title)}.zip`, z.names, { sign: mode === 'sign' });
+    }
+
+    // ---------- Edit original from the document viewer ----------
+    async function ssViewerEditOriginal() {
+      const doc = state.docs.find((d) => d.id === activeRecordId);
+      if (!doc) return;
+      if (doc.kind === 'id') { await ssReopenId(doc); return; }
+      const idx = activeRecordPageIdx || 0;
+      const url = (await OrigStore.get(`${doc.id}:${idx}`)) || (doc.rawPages && doc.rawPages[idx]) || doc.pages[idx];
+      const meta = (doc.origMeta && doc.origMeta[idx]) || {};
+      const base = await loadImageFromUrl(url);
+      const r = await ssEditOriginal({ img: base, params: meta.params, corners: meta.corners, title: `Edit original — page ${idx + 1}` });
+      if (!r) return;
+      ssProg.start('Updating page');
+      try {
+        await ssProg.step('Straightening page', 35);
+        const raw = warpAndFilterDocument(r.img, r.corners, 'original', 1350);
+        await ssProg.step('Applying filter', 65);
+        const out = warpAndFilterDocument(r.img, r.corners, doc.filter || state.defaultFilter || 'magic', 1350);
+        await ssProg.step('Saving', 90);
+        doc.pages[idx] = out;
+        if (!doc.rawPages) doc.rawPages = doc.pages.slice();
+        doc.rawPages[idx] = raw;
+        await OrigStore.put(`${doc.id}:${idx}`, ssImgToDataUrl(base, 2000, 0.88));
+        doc.origMeta = doc.origMeta || []; doc.origMeta[idx] = { params: r.params, corners: r.corners };
+        doc.hasOrig = true;
+        saveState(); renderAll(); renderRecordPages();
+      } finally { ssProg.end(); }
+      showToast(`Page ${idx + 1} updated`);
+    }
+
+    function ssInjectMoreTiles() {
+      const body = document.getElementById('docModalBody');
+      const doc = state.docs.find((d) => d.id === activeRecordId);
+      if (!body || !doc) return;
+      const wrap = document.createElement('div');
+      wrap.innerHTML = `
+        <div class="more-sec-lbl">Original &amp; Export</div>
+        <div class="more-grid-4">
+          <button type="button" class="more-tile" id="moreEditOrigBtn"><span>✂️</span><span>Edit Original</span></button>
+          <button type="button" class="more-tile" id="moreZipBtn"><span>🗜️</span><span>Download ZIP</span></button>
+        </div>`;
+      body.appendChild(wrap);
+      wrap.querySelector('#moreEditOrigBtn').addEventListener('click', () => { docModal.classList.remove('open'); ssViewerEditOriginal(); });
+      wrap.querySelector('#moreZipBtn').addEventListener('click', () => { docModal.classList.remove('open'); ssDownloadZipForDoc(doc); });
+    }
+
+    // =========================================================================
+    // FILE-FIRST FLOW — "Make it now" / Import always opens the file picker
+    // =========================================================================
+    async function ssMakeFromFiles(mode, fileList) {
+      const all = Array.from(fileList || []);
+      const pdfs = all.filter((f) => /pdf/i.test(f.type) || /\.pdf$/i.test(f.name));
+      const imgs = all.filter((f) => f.type && f.type.startsWith('image/'));
+      if (!imgs.length && !pdfs.length) return;
+      if (mode === 'id-cards' && !imgs.length) { showToast('ID Cards needs photos (JPG / PNG)'); return; }
+      if (imgs.length) { camState.mode = mode; await handleCapturedCameraFiles(imgs); }
+      if (mode !== 'id-cards') for (const p of pdfs) await importPdfFile(p);
+    }
+    document.getElementById('ssFeatureInput').addEventListener('change', (e) => {
+      const files = Array.from(e.target.files || []); const mode = camState.mode || 'scan';
+      e.target.value = '';
+      ssMakeFromFiles(mode, files);
+    });
+    document.getElementById('camMakeNowBtn').addEventListener('click', () => document.getElementById('ssFeatureInput').click());
+
+    // =========================================================================
+    // ID CARD — edit original + progress + ZIP
+    // =========================================================================
+    async function idLoadSide(side, file) {
+      if (!file) return;
+      ssProg.start(`${side === 'front' ? 'Front' : 'Back'} side`);
+      try {
+        await ssProg.step('Reading photo', 8);
+        const img = await readImageFile(file);
+        await ssProg.step('Detecting paper edges', 30);
+        const det = detectCardCorners(img);
+        let corners, found = det.found;
+        if (det.found) { try { corners = ssRefineCorners(img, det.corners); } catch (_) { corners = det.corners; } }
+        else {
+          corners = detectDocumentCorners(img);
+          found = !(Math.abs(corners[0].x - 0.08) < 1e-3 && Math.abs(corners[2].x - 0.92) < 1e-3);
+        }
+        await ssProg.step('Straightening & cropping', 60);
+        const url = warpAndFilterDocument(img, corners, 'original', 1500);
+        const warped = await loadImageFromUrl(url);
+        await ssProg.step('Placing on A4', 88);
+        idMaker[side] = {
+          warped, rot: warped.height > warped.width ? 1 : 0,
+          base: img, params: { rot: 0, flip: 0, bright: 0, contrast: 0 }, corners
+        };
+        showToast(found ? `${side === 'front' ? 'Front' : 'Back'} cropped ✓ — tap ✎ to edit the original` : 'Edges not clear — tap ✎ Edit original to place the corners');
+      } catch (err) {
+        showToast('Could not read that photo. Please try again.');
+      }
+      ssProg.end();
+      idRenderUI();
+    }
+
+    async function idEditOriginal(side) {
+      const it = idMaker[side]; if (!it || !it.base) return;
+      const r = await ssEditOriginal({ img: it.base, params: it.params, corners: it.corners, title: `Edit original — ${side}` });
+      if (!r) return;
+      ssProg.start('Updating card');
+      try {
+        await ssProg.step('Straightening & cropping', 50);
+        it.warped = await loadImageFromUrl(warpAndFilterDocument(r.img, r.corners, 'original', 1500));
+        it.edited = r.img; it.params = r.params; it.corners = r.corners;
+        it.rot = it.warped.height > it.warped.width ? 1 : 0;
+      } finally { ssProg.end(); }
+      idRenderUI();
+    }
+
+    async function idSaveSheet() {
+      const cfg = ID_TYPES[idType];
+      if (!idMaker.front || (cfg.sides === 2 && !cfg.optional && !idMaker.back)) return;
+      ssProg.start('Making your ID copy');
+      try {
+        await ssProg.step('Placing cards on A4', 20);
+        const sheet = idComposeSheet();
+        const sheetUrl = sheet.toDataURL('image/jpeg', 0.92);
+        const now = Date.now();
+        const existing = idMaker.docId && state.docs.find((d) => d.id === idMaker.docId);
+        const title = existing ? existing.title : `${cfg.label.replace(/\s+/g, '_')}_${formatScanTimestamp(now)}`;
+        const doc = existing || { id: 'doc_' + now, title, createdAt: now, filter: 'original', ocrText: '' };
+        doc.pages = [sheetUrl]; doc.rawPages = [sheetUrl]; doc.kind = 'id'; doc.idType = idType; doc.idMeta = {};
+        await ssProg.step('Saving original photos', 42);
+        const specs = [];
+        const base = safeName(title);
+        for (const side of ['front', 'back']) {
+          const it = idMaker[side];
+          if (!it || (side === 'back' && cfg.sides === 1)) continue;
+          const origUrl = ssImgToDataUrl(it.base, 2000, 0.88);
+          await OrigStore.put(`${doc.id}:${side}`, origUrl);
+          doc.idMeta[side] = { params: it.params, corners: it.corners, rot: it.rot };
+          specs.push({ name: `originals/${side}_original.jpg`, url: origUrl });
+          const cc = document.createElement('canvas');
+          const odd = it.rot % 2 === 1;
+          cc.width = odd ? it.warped.height : it.warped.width; cc.height = odd ? it.warped.width : it.warped.height;
+          const cx = cc.getContext('2d'); cx.translate(cc.width / 2, cc.height / 2); cx.rotate(it.rot * Math.PI / 2);
+          cx.drawImage(it.warped, -it.warped.width / 2, -it.warped.height / 2);
+          specs.push({ name: `cropped/${side}_cropped.jpg`, url: cc.toDataURL('image/jpeg', 0.92) });
+        }
+        if (!existing) state.docs.unshift(doc);
+        saveState(); renderAll();
+        specs.unshift({ name: `${base}_A4.jpg`, url: sheetUrl });
+        await ssProg.step('Building PDF', 68);
+        const pdf = ssPdfSpec([sheetUrl], `${base}.pdf`);
+        if (pdf) specs.unshift(pdf);
+        await ssProg.step('Packing ZIP file', 88);
+        const z = await ssZipFromSpecs(specs);
+        await ssProg.step('Done', 100);
+        ssProg.end();
+        idMaker.docId = doc.id;
+        docModal.classList.remove('open');
+        ssShowResult(doc, z.blob, `${base}.zip`, z.names);
+      } catch (e) {
+        console.error(e); ssProg.end(); showToast('Could not save — please try again');
+      }
+    }
+
+    async function ssReopenId(doc) {
+      ssProg.start('Opening originals');
+      try {
+        const prefill = { docId: doc.id };
+        idType = doc.idType || idType;
+        for (const side of ['front', 'back']) {
+          const meta = doc.idMeta && doc.idMeta[side]; if (!meta) continue;
+          await ssProg.step(`Loading ${side} original`, side === 'front' ? 30 : 65);
+          const url = await OrigStore.get(`${doc.id}:${side}`); if (!url) continue;
+          const base = await loadImageFromUrl(url);
+          const edited = ssApplyParams(base, meta.params || { rot: 0, flip: 0, bright: 0, contrast: 0 }, 2400);
+          const warped = await loadImageFromUrl(warpAndFilterDocument(edited, meta.corners, 'original', 1500));
+          prefill[side] = { warped, rot: meta.rot != null ? meta.rot : (warped.height > warped.width ? 1 : 0), base, params: meta.params, corners: meta.corners };
+        }
+        if (!prefill.front && !prefill.back) { ssProg.end(); showToast('Originals not found on this device'); return; }
+        ssProg.end();
+        recordViewerOverlay.classList.remove('open');
+        openIdMaker(prefill);
+      } catch (e) { ssProg.end(); showToast('Could not open originals'); }
+    }
+
     requireUnlock();
     setTimeout(() => checkForUpdates(true), 4000);
 
